@@ -1,22 +1,23 @@
 #!/usr/bin/env bash
+source "$(dirname "$0")/common.sh"
 
-PROJECT_ID="mitre-default"
-PROJECT_NUMBER=$(gcloud projects describe ${PROJECT_ID} --format="get(projectNumber)")
-gcloud config set project $PROJECT_ID
+PROJECT_ID="${PROJECT_DEFAULT:-mitre-default}"
+PROJECT_NUMBER=$(get_project_number ${PROJECT_ID})
+run_gcloud config set project $PROJECT_ID
 
-gcloud services enable storage.googleapis.com \
+run_gcloud services enable storage.googleapis.com \
     --project ${PROJECT_ID}
 
 # create bucket and upload files
-gsutil mb gs://${PROJECT_ID}-sensitive-ab16
-gsutil cp -R . gs://${PROJECT_ID}-sensitive-ab16/
-gsutil ls gs://${PROJECT_ID}-sensitive-ab16/
+run_gsutil mb gs://${PROJECT_ID}-sensitive-ab16
+run_gsutil cp -R . gs://${PROJECT_ID}-sensitive-ab16/
+run_gsutil ls gs://${PROJECT_ID}-sensitive-ab16/
 
 # check exfil bucket
-gsutil ls gs://exfiltrater-gcs
+run_gsutil ls gs://exfiltrater-gcs
 
 # create instance
-gcloud beta compute \
+run_gcloud beta compute \
     --project=${PROJECT_ID} instances create instance-1 \
     --zone=us-central1-a --machine-type=e2-medium --subnet=default \
     --network-tier=PREMIUM --maintenance-policy=MIGRATE \

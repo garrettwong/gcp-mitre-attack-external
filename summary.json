@@ -1,0 +1,20 @@
+{
+  "status": "Success",
+  "metrics": {
+    "total": 30,
+    "ok": 28,
+    "errors": 2,
+    "pending": 0,
+    "success_rate": "93",
+    "coverage": "100"
+  },
+  "projects_segmentation": {
+    "Default (Vulnerable)": 48,
+    "Secure (Hardened)": 137
+  },
+  "audit_summary": {
+    "gcloud": 164,
+    "gsutil": 21
+  },
+  "image_file": "visual_results.svg"
+}

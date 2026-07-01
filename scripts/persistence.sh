@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
+source "$(dirname "$0")/common.sh"
 
 function deploy_vm() {
     PROJECT_ID=$1
     ZONE=$2
 
-    PROJECT_NUMBER=$(gcloud projects describe ${PROJECT_ID} --format="get(projectNumber)")
+    PROJECT_NUMBER=$(get_project_number ${PROJECT_ID})
     SERVICE_ACCOUNT_EMAIL="${PROJECT_NUMBER}-compute@developer.gserviceaccount.com"
     RAND=$(hexdump -n 2 -e '2/2 "%04X" 1 "\n"' /dev/random | tr '[:upper:]' '[:lower:]' | tr -d '[:space:]')
 
-    gcloud beta compute --project=$PROJECT_ID \
+    run_gcloud beta compute --project=$PROJECT_ID \
         instances create instance-${RAND} \
         --zone=$ZONE \
         --machine-type=e2-medium \

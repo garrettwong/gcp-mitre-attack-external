@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
+source "$(dirname "$0")/common.sh"
 
-PROJECT_ID="mitre-secure"
-PROJECT_NUMBER=$(gcloud projects describe ${PROJECT_ID} --format="get(projectNumber)")
-gcloud config set project $PROJECT_ID
+PROJECT_ID="${PROJECT_SECURE:-mitre-secure}"
+PROJECT_NUMBER=$(get_project_number ${PROJECT_ID})
+run_gcloud config set project $PROJECT_ID
 
-gcloud compute project-info add-metadata \
+run_gcloud compute project-info add-metadata \
     --metadata="enable-oslogin=TRUE"
 
 cat > compute.requireOsLogin.json <<EOF
@@ -20,14 +21,14 @@ cat > compute.requireOsLogin.json <<EOF
 }
 EOF
 
-gcloud org-policies set-policy compute.requireOsLogin.json
-gcloud org-policies describe compute.requireOsLogin --project ${PROJECT_ID} --format=json
+run_gcloud org-policies set-policy compute.requireOsLogin.json
+run_gcloud org-policies describe compute.requireOsLogin --project ${PROJECT_ID} --format=json
 
-# gcloud org-policies delete compute.requireOsLogin --project $PROJECT_ID
+# run_gcloud org-policies delete compute.requireOsLogin --project $PROJECT_ID
 
 
 # create instance
-gcloud beta compute \
+run_gcloud beta compute \
     --project=${PROJECT_ID} instances create instance-1 \
     --zone=us-central1-a --machine-type=e2-medium --subnet=default \
     --network-tier=PREMIUM --maintenance-policy=MIGRATE \

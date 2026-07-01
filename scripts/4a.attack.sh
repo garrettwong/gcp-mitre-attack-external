@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
+source "$(dirname "$0")/common.sh"
 
-PROJECT_ID="mitre-default"
-PROJECT_NUMBER=$(gcloud projects describe ${PROJECT_ID} --format="get(projectNumber)")
-gcloud config set project $PROJECT_ID
+PROJECT_ID="${PROJECT_DEFAULT:-mitre-default}"
+PROJECT_NUMBER=$(get_project_number ${PROJECT_ID})
+run_gcloud config set project $PROJECT_ID
 
 # auth
-gcloud auth activate-service-account --key-file key.json
+run_gcloud auth activate-service-account --key-file key.json
 
-gcloud beta compute \
+run_gcloud beta compute \
     --project=${PROJECT_ID} instances create instance-2 \
     --zone=us-central1-a --machine-type=e2-medium \
     --subnet=default --maintenance-policy=MIGRATE \

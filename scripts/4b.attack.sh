@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
+source "$(dirname "$0")/common.sh"
 
-PROJECT_ID="mitre-secure"
-PROJECT_NUMBER=$(gcloud projects describe ${PROJECT_ID} --format="get(projectNumber)")
-gcloud config set project $PROJECT_ID
+PROJECT_ID="${PROJECT_SECURE:-mitre-secure}"
+PROJECT_NUMBER=$(get_project_number ${PROJECT_ID})
+run_gcloud config set project $PROJECT_ID
 
 # auth
-gcloud auth activate-service-account --key-file key2.json
+run_gcloud auth activate-service-account --key-file key2.json
 
 # this fails to due constraints/gcp.resourceLocations (only allows: us-west1 and us-east1)
-gcloud beta compute \
+run_gcloud beta compute \
     --project=${PROJECT_ID} instances create instance-4 \
     --zone=us-central1-a --machine-type=e2-medium \
     --subnet=default --maintenance-policy=MIGRATE \
@@ -20,7 +21,7 @@ gcloud beta compute \
     --no-shielded-secure-boot --shielded-vtpm --shielded-integrity-monitoring --reservation-affinity=any
 
 # this fails to due constraints/compute.vmExternalIpAccess (only allows: --no-address)
-gcloud beta compute \
+run_gcloud beta compute \
     --project=${PROJECT_ID} instances create instance-4 \
     --zone=us-west1-a --machine-type=e2-medium \
     --subnet=default --maintenance-policy=MIGRATE \
@@ -32,7 +33,7 @@ gcloud beta compute \
     --no-shielded-secure-boot --shielded-vtpm --shielded-integrity-monitoring --reservation-affinity=any
 
 # this is allowed, but then we realize we don't have internet access
-gcloud beta compute \
+run_gcloud beta compute \
     --project=${PROJECT_ID} instances create instance-4 \
     --zone=us-west1-a --machine-type=e2-medium \
     --subnet=default --maintenance-policy=MIGRATE \
@@ -46,12 +47,12 @@ gcloud beta compute \
     --no-address
 
 # VM UP, but no internet??? let's create a nat
-gcloud compute routers create crx-usw1 --network=default \
+run_gcloud compute routers create crx-usw1 --network=default \
     --region us-west1 \
     --advertisement-mode=default --asn=64512 --description "Create to allow internet access for Cloud NAT"
 
 # blocked by constraints/compute.restrictCloudNATUsage (NAT creation only allowed in us-central1 and us-east4 default subnets)
-gcloud compute routers nats create natx-usw1 \
+run_gcloud compute routers nats create natx-usw1 \
     --router=crx-usw1 \
     --region us-west1 \
     --auto-allocate-nat-external-ips \
