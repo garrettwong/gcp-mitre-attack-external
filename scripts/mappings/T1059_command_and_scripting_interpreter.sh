@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+source "$(dirname "$0")/../common.sh"
+# MITRE ATT&CK Active Simulation Script
+# Technique: T1059.004 - Command and Scripting Interpreter: Unix Shell
+# Tactics: execution
+# Platform: Google Cloud Platform (GCP)
+# 
+# Description:
+# Adversaries may abuse Unix shell interpreters to execute commands, scripts, or binaries. 
+# These interfaces provide ways of interacting with computer systems and are a common 
+# feature in many environments. In GCP, adversaries often use Bash scripts to automate 
+# discovery, persistence, or exfiltration tasks.
+#
+# This script simulates an adversary running a Bash script to perform automated 
+# reconnaissance of GCP infrastructure (Instances and Networks).
+
+PROJECT_ID="${PROJECT_SECURE:-mitre-secure}"
+DISCOVERY_SCRIPT="gcp_recon_simulation.sh"
+
+echo "====================================================================="
+echo "Active Simulation for T1059.004 (Unix Shell - Bash Scripting)..."
+echo "Tactics: execution"
+echo "====================================================================="
+
+# Setup cleanup trap
+cleanup() {
+    echo "[*] Phase 3: Teardown - Removing temporary discovery script..."
+    rm -f "${DISCOVERY_SCRIPT}"
+}
+trap cleanup EXIT
+
+# 0. Infrastructure Setup
+echo "[*] Phase 0: Setup - Preparing the discovery script..."
+cat <<EOF > "${DISCOVERY_SCRIPT}"
+#!/bin/bash
+# Source common.sh to inherit run_gcloud mock if SIMULATE_GCP is set
+source "\$(dirname "\$0")/../common.sh"
+echo "--- Starting Automated GCP Reconnaissance ---"
+echo "Listing Compute Instances..."
+run_gcloud compute instances list --project="${PROJECT_ID}" --limit=5
+echo "Listing VPC Networks..."
+run_gcloud compute networks list --project="${PROJECT_ID}" --limit=5
+echo "--- Reconnaissance Complete ---"
+EOF
+chmod +x "${DISCOVERY_SCRIPT}"
+
+# 1. Execution (The Attack Simulation)
+echo "[*] Phase 1: Execution - Running the malicious bash script..."
+# We execute the script directly, which is the core of T1059.004
+./"${DISCOVERY_SCRIPT}"
+
+# Give logs a few seconds to propagate
+echo "[*] Waiting for telemetry to propagate (15s)..."
+if [ "$SIMULATE_GCP" != "true" ]; then
+    sleep 15
+fi
+
+# 2. Validation / Telemetry
+echo "[*] Phase 2: Validation - Checking Cloud Audit Logs for discovery actions..."
+# Since the script ran run_gcloud commands, we look for those specific API calls in the logs.
+# Note: In a real environment, we'd also look for shell execution telemetry if available (e.g. from GCE OS Config or EDR).
+LOG_QUERY="logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND (protoPayload.methodName=\"v1.compute.instances.list\" OR protoPayload.methodName=\"v1.compute.networks.list\")"
+
+echo "[*] Querying Cloud Logging for reconnaissance activity..."
+# Use the helper to run run_gcloud
+run_gcloud logging read "${LOG_QUERY}" --project="${PROJECT_ID}" --limit=2
+
+echo "[+] Active simulation execution and validation complete."

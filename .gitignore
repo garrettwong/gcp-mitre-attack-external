@@ -1,1 +1,3 @@
 .json
+logs/
+config.env

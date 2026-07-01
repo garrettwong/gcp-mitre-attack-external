@@ -1,26 +1,27 @@
 #!/usr/bin/env bash
+source "$(dirname "$0")/common.sh"
 
-PROJECT_ID="mitre-secure"
-PROJECT_NUMBER=$(gcloud projects describe ${PROJECT_ID} --format="get(projectNumber)")
-gcloud config set project $PROJECT_ID
+PROJECT_ID="${PROJECT_SECURE:-mitre-secure}"
+PROJECT_NUMBER=$(get_project_number ${PROJECT_ID})
+run_gcloud config set project $PROJECT_ID
 
-gcloud services enable compute.googleapis.com \
+run_gcloud services enable compute.googleapis.com \
     --project ${PROJECT_ID}
 
 cat >compute.vmExternalIpAccess.json <<EOF
 {
   "name": "projects/${PROJECT_NUMBER}/policies/compute.vmExternalIpAccess",
-  "spec": {
+  "spec": { n
     "rules": [
-      {
+      {mm     +++0v e
         "denyAll": true
       }
     ]
   }
 }
 EOF
-gcloud org-policies set-policy compute.vmExternalIpAccess.json
-gcloud org-policies describe compute.vmExternalIpAccess --project ${PROJECT_ID} --format=json
+run_gcloud org-policies set-policy compute.vmExternalIpAccess.json
+run_gcloud org-policies describe compute.vmExternalIpAccess --project ${PROJECT_ID} --format=json
 
 
 
@@ -41,8 +42,8 @@ cat >gcp.resourceLocations.json <<EOF
   }
 }
 EOF
-gcloud org-policies set-policy gcp.resourceLocations.json
-gcloud org-policies describe gcp.resourceLocations --project ${PROJECT_ID} --format=json
+run_gcloud org-policies set-policy gcp.resourceLocations.json
+run_gcloud org-policies describe gcp.resourceLocations --project ${PROJECT_ID} --format=json
 
 
 
@@ -54,8 +55,8 @@ cat > compute.restrictCloudNATUsage.json <<EOF
       {
         "values": {
           "allowedValues": [
-            "projects/mitre-secure/regions/us-central1/subnetworks/default",
-            "projects/mitre-secure/regions/us-east4/subnetworks/default"
+            "projects/${PROJECT_ID}/regions/us-central1/subnetworks/default",
+            "projects/${PROJECT_ID}/regions/us-east4/subnetworks/default"
           ]
         }
       }
@@ -64,5 +65,5 @@ cat > compute.restrictCloudNATUsage.json <<EOF
 }
 EOF
 
-gcloud org-policies set-policy compute.restrictCloudNATUsage.json
-gcloud org-policies describe compute.restrictCloudNATUsage --project ${PROJECT_ID} --format=json
+run_gcloud org-policies set-policy compute.restrictCloudNATUsage.json
+run_gcloud org-policies describe compute.restrictCloudNATUsage --project ${PROJECT_ID} --format=json

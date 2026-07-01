@@ -1,0 +1,86 @@
+#!/usr/bin/env bash
+
+source "$(dirname "$0")/../../common.sh"
+# MITRE ATT&CK Mapping Script
+# Technique: T1136.003 - Cloud Account
+# Tactics: persistence
+# Platform: Google Cloud Platform (GCP)
+# 
+# Description:
+# Adversaries may create a cloud account to maintain access to victim systems. 
+# In GCP, this often involves creating a Service Account to establish persistent access.
+
+PROJECT_ID="${PROJECT_SECURE:-mitre-secure-500915}"
+
+echo "====================================================================="
+echo "Evaluating GCP Coverage for T1136.003 (Cloud Account)..."
+echo "Tactics: persistence"
+echo "====================================================================="
+
+# 1. Prevention / Organization Policies
+echo "[*] Checking associated Organization Policies..."
+run_gcloud org-policies describe constraints/iam.disableServiceAccountKeyCreation --project ${PROJECT_ID} || echo "Policy not found or error."
+
+# 2. Detection / Security Command Center (SCC)
+echo "[*] Querying Security Command Center for related findings..."
+if [ -n "${ORG_ID}" ]; then
+  run_gcloud scc findings list "${ORG_ID}" --location=global \
+    --filter="state=\"ACTIVE\" AND mute=\"UNMUTED\" AND category=\"PERSISTENCE: IAM ANOMALY\"" \
+    --limit=5
+else
+  echo "ORG_ID not set, skipping SCC query."
+fi
+
+# 3. Telemetry / Cloud Audit Logs
+echo "[*] Simulating Cloud Logging query for telemetry..."
+run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.admin.v1.CreateServiceAccount\"" --limit=5 --project ${PROJECT_ID}
+
+echo ""
+echo "====================================================================="
+echo "ACTIVE SIMULATION: T1136.003 - Cloud Account Creation"
+echo "====================================================================="
+
+# --- SETUP ---
+SA_NAME="ttp-sim-t1136-003-$(date +%s)"
+SA_EMAIL="${SA_NAME}@${PROJECT_ID}.iam.gserviceaccount.com"
+echo "[*] SETUP: Preparing to create a temporary service account: ${SA_EMAIL}"
+
+# --- EXECUTION ---
+echo "[*] EXECUTION: Creating a new Cloud Account (Service Account)..."
+run_gcloud iam service-accounts create "${SA_NAME}" \
+    --display-name="TTP Simulation T1136.003" \
+    --project "${PROJECT_ID}"
+
+# --- VALIDATION ---
+echo "[*] VALIDATION: Verifying the account exists and checking telemetry..."
+MAX_RETRIES=3
+RETRY_COUNT=0
+SUCCESS=false
+
+while [ $RETRY_COUNT -lt $MAX_RETRIES ]; do
+    sleep 5
+    if run_gcloud iam service-accounts list --project "${PROJECT_ID}" --filter="email:${SA_EMAIL}" --format="value(email)" | grep -q "${SA_EMAIL}"; then
+        echo "[+] SUCCESS: Service account ${SA_EMAIL} was created and verified."
+        SUCCESS=true
+        break
+    fi
+    RETRY_COUNT=$((RETRY_COUNT+1))
+    echo "[*] Validation retry $RETRY_COUNT/$MAX_RETRIES..."
+done
+
+if [ "$SUCCESS" = false ]; then
+    echo "[-] FAILURE: Service account ${SA_EMAIL} was not found in listing after $MAX_RETRIES retries."
+fi
+
+echo "Waiting 15 seconds for logs to propagate..."
+sleep 15
+echo "Checking logs for CreateServiceAccount events..."
+run_gcloud logging read "protoPayload.methodName=\"google.iam.admin.v1.CreateServiceAccount\" AND protoPayload.request.account_id=\"${SA_NAME}\"" \
+    --project "${PROJECT_ID}" --limit 1 --format="table(timestamp, protoPayload.methodName, protoPayload.authenticationInfo.principalEmail)"
+
+# --- TEARDOWN ---
+echo "[*] TEARDOWN: Removing temporary service account..."
+run_gcloud iam service-accounts delete "${SA_EMAIL}" --project "${PROJECT_ID}" --quiet
+
+echo ""
+echo "[+] T1136.003 Simulation and Coverage mapping complete."

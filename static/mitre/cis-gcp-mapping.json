@@ -1,0 +1,54 @@
+{
+  "benchmark": "CIS Google Cloud Platform Foundation Benchmark",
+  "version": "2.0.0",
+  "mappings": [
+    {
+      "cis_id": "1.1",
+      "cis_title": "Ensure that corporate login credentials are used",
+      "mitre_attack": {
+        "tactics": ["TA0001 - Initial Access"],
+        "techniques": ["T1078 - Valid Accounts"]
+      }
+    },
+    {
+      "cis_id": "1.2",
+      "cis_title": "Ensure that multi-factor authentication is enabled for all IAM users",
+      "mitre_attack": {
+        "tactics": ["TA0001 - Initial Access", "TA0003 - Persistence"],
+        "techniques": ["T1078 - Valid Accounts", "T1556 - Modify Authentication Process"]
+      }
+    },
+    {
+      "cis_id": "2.1",
+      "cis_title": "Ensure that Cloud Audit Logging is configured properly",
+      "mitre_attack": {
+        "tactics": ["TA0005 - Defense Evasion"],
+        "techniques": ["T1562.001 - Impair Defenses: Disable Cloud Logs"]
+      }
+    },
+    {
+      "cis_id": "3.1",
+      "cis_title": "Ensure that VPC Flow Logs are enabled",
+      "mitre_attack": {
+        "tactics": ["TA0007 - Discovery", "TA0010 - Exfiltration"],
+        "techniques": ["T1071 - Application Layer Protocol", "T1043 - Commonly Used Port"]
+      }
+    },
+    {
+      "cis_id": "3.6",
+      "cis_title": "Ensure that SSH access is restricted from the internet",
+      "mitre_attack": {
+        "tactics": ["TA0001 - Initial Access", "TA0008 - Lateral Movement"],
+        "techniques": ["T1133 - External Remote Services", "T1021.004 - Remote Services: SSH"]
+      }
+    },
+    {
+      "cis_id": "4.1",
+      "cis_title": "Ensure that no instances have public IP addresses",
+      "mitre_attack": {
+        "tactics": ["TA0001 - Initial Access"],
+        "techniques": ["T1190 - Exploit Public-Facing Application"]
+      }
+    }
+  ]
+}
