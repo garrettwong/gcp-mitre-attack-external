@@ -101,8 +101,8 @@ run_gcloud logging read "protoPayload.methodName:\"CreateWorkloadIdentityPoolPro
 
 # --- TEARDOWN ---
 echo "[*] TEARDOWN: Cleaning up resources..."
-run_gcloud iam workload-identity-pools providers delete "${PROVIDER_ID}" --workload-identity-pool="${POOL_ID}" --location="global" --project "${PROJECT_ID}" --quiet
-run_gcloud iam workload-identity-pools delete "${POOL_ID}" --location="global" --project "${PROJECT_ID}" --quiet
+run_gcloud iam workload-identity-pools providers delete "${PROVIDER_ID}" --workload-identity-pool="${POOL_ID}" --location="global" --project "${PROJECT_ID}"
+run_gcloud iam workload-identity-pools delete "${POOL_ID}" --location="global" --project "${PROJECT_ID}"
 rm saml-metadata.xml saml.key saml.crt
 
 echo ""

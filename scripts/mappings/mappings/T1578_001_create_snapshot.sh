@@ -29,7 +29,7 @@ echo "====================================================================="
 echo "[*] Checking associated Organization Policies..."
 # Snapshots themselves don't have a direct "disable snapshots" policy usually, 
 # but there are policies around snapshot settings or data residency.
-run_gcloud org-policies describe constraints/compute.restrictSnapshotLocation --project ${PROJECT_ID} || echo "Policy compute.restrictSnapshotLocation not found or error."
+run_gcloud org-policies describe constraints/compute.restrictSnapshotLocation --project "${PROJECT_ID}" || echo "Policy compute.restrictSnapshotLocation not found or error."
 
 # 2. Detection / Security Command Center (SCC)
 echo "[*] Querying Security Command Center for related findings..."
@@ -43,7 +43,7 @@ fi
 
 # 3. Telemetry / Cloud Audit Logs
 echo "[*] Simulating Cloud Logging query for telemetry..."
-run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.disks.createSnapshot\"" --limit=5 --project ${PROJECT_ID}
+run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.disks.createSnapshot\"" --limit=5 --project "${PROJECT_ID}"
 
 echo ""
 echo "====================================================================="
@@ -81,8 +81,8 @@ run_gcloud logging read "protoPayload.methodName:\"compute.disks.createSnapshot\
 
 # --- TEARDOWN ---
 echo "[*] TEARDOWN: Removing temporary snapshot and disk..."
-run_gcloud compute snapshots delete "${SNAPSHOT_NAME}" --project "${PROJECT_ID}" --quiet
-run_gcloud compute disks delete "${DISK_NAME}" --zone="${ZONE}" --project "${PROJECT_ID}" --quiet
+run_gcloud compute snapshots delete "${SNAPSHOT_NAME}" --project "${PROJECT_ID}"
+run_gcloud compute disks delete "${DISK_NAME}" --zone="${ZONE}" --project "${PROJECT_ID}"
 
 echo ""
 echo "[+] T1578.001 Simulation and Coverage mapping complete."

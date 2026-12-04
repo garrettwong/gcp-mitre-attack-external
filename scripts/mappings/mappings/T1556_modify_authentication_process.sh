@@ -32,7 +32,7 @@ echo "====================================================================="
 # 1. Prevention / Organization Policies
 echo "[*] Checking associated Organization Policies..."
 # Disabling serial port access can prevent some authentication bypasses
-run_gcloud org-policies describe constraints/compute.disableSerialPortAccess --project ${PROJECT_ID} || echo "Policy not found or error."
+run_gcloud org-policies describe constraints/compute.disableSerialPortAccess --project "${PROJECT_ID}" || echo "Policy not found or error."
 
 # 2. Detection / Security Command Center (SCC)
 echo "[*] Querying Security Command Center for related findings..."
@@ -47,7 +47,7 @@ fi
 # 3. Telemetry / Cloud Audit Logs
 echo "[*] Simulating Cloud Logging query for telemetry..."
 # Look for metadata changes which are often used to deploy PAM backdoors via startup scripts
-run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName:\"v1.compute.instances.setMetadata\"" --limit=5 --project ${PROJECT_ID}
+run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName:\"v1.compute.instances.setMetadata\"" --limit=5 --project "${PROJECT_ID}"
 
 echo ""
 echo "====================================================================="
@@ -69,7 +69,9 @@ run_gcloud compute instances create "${INSTANCE_NAME}" \
 echo "[*] EXECUTION: Simulating PAM modification via startup-script..."
 # This script appends a comment to /etc/pam.d/common-auth to simulate an adversary 
 # modifying the PAM configuration (e.g., to log passwords or add a backdoor).
-cat <<EOF > /tmp/t1556_startup_script.sh
+# Use mktemp so concurrent runs cannot clobber each other's script.
+STARTUP_SCRIPT=$(mktemp /tmp/t1556_startup_script.XXXXXXXX.sh)
+cat <<EOF > "${STARTUP_SCRIPT}"
 #! /bin/bash
 echo "# Modified by T1556 Simulation" >> /etc/pam.d/common-auth
 logger "T1556 Simulation: Modified PAM configuration in /etc/pam.d/common-auth"
@@ -78,7 +80,7 @@ EOF
 run_gcloud compute instances add-metadata "${INSTANCE_NAME}" \
     --zone="${ZONE}" \
     --project "${PROJECT_ID}" \
-    --metadata-from-file="startup-script=/tmp/t1556_startup_script.sh" --quiet
+    --metadata-from-file="startup-script=${STARTUP_SCRIPT}" --quiet
 
 # --- VALIDATION ---
 echo "[*] VALIDATION: Verifying simulation intent and telemetry..."
@@ -99,8 +101,8 @@ run_gcloud logging read "protoPayload.methodName=\"v1.compute.instances.setMetad
 
 # --- TEARDOWN ---
 echo "[*] TEARDOWN: Removing temporary instance and files..."
-run_gcloud compute instances delete "${INSTANCE_NAME}" --zone="${ZONE}" --project "${PROJECT_ID}" --quiet
-rm -f /tmp/t1556_startup_script.sh
+run_gcloud compute instances delete "${INSTANCE_NAME}" --zone="${ZONE}" --project "${PROJECT_ID}"
+rm -f "${STARTUP_SCRIPT}"
 
 echo ""
 echo "[+] T1556 Simulation and Coverage mapping complete."

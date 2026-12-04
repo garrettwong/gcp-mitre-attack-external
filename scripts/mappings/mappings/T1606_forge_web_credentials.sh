@@ -31,7 +31,7 @@ echo "====================================================================="
 # Setup cleanup trap
 cleanup() {
     echo "[*] Phase 3: Teardown - Cleaning up resources..."
-    run_gcloud iam service-accounts delete "${SA_EMAIL}" --project="${PROJECT_ID}" --quiet || true
+    run_gcloud iam service-accounts delete "${SA_EMAIL}" --project="${PROJECT_ID}" || true
 }
 trap cleanup EXIT
 
@@ -58,7 +58,7 @@ ID_TOKEN=""
 for ((i=1; i<=MAX_RETRIES; i++)); do
     echo "[*] Attempting to generate Identity Token (Attempt $i/$MAX_RETRIES)..."
     # We use auth print-identity-token as a common way to get an OIDC JWT.
-    ID_TOKEN=$(run_gcloud auth print-identity-token --impersonate-service-account="${SA_EMAIL}" --audiences="https://example.com" 2>/dev/null)
+    ID_TOKEN=$(run_gcloud auth print-identity-token --impersonate-service-account="${SA_EMAIL}" --audiences="https://example.com" 2>/dev/null) || true
     
     if [[ -n "${ID_TOKEN}" ]]; then
         break
@@ -66,7 +66,7 @@ for ((i=1; i<=MAX_RETRIES; i++)); do
     
     SLEEP_TIME=$((i * 15))
     echo "[!] Token generation failed (likely IAM propagation). Retrying in ${SLEEP_TIME}s..."
-    sleep ${SLEEP_TIME}
+    sleep "${SLEEP_TIME}"
 done
 
 if [[ -z "${ID_TOKEN}" ]]; then

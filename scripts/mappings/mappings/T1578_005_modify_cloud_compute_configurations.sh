@@ -30,7 +30,7 @@ echo "====================================================================="
 
 # 1. Prevention / Organization Policies
 echo "[*] Checking associated Organization Policies..."
-run_gcloud org-policies describe constraints/compute.disableSerialPortAccess --project ${PROJECT_ID} || echo "Policy compute.disableSerialPortAccess not found or error."
+run_gcloud org-policies describe constraints/compute.disableSerialPortAccess --project "${PROJECT_ID}" || echo "Policy compute.disableSerialPortAccess not found or error."
 
 # 2. Detection / Security Command Center (SCC)
 echo "[*] Querying Security Command Center for related findings..."
@@ -44,7 +44,7 @@ fi
 
 # 3. Telemetry / Cloud Audit Logs
 echo "[*] Simulating Cloud Logging query for telemetry..."
-run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName:\"v1.compute.instances.setMetadata\"" --limit=5 --project ${PROJECT_ID}
+run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName:\"v1.compute.instances.setMetadata\"" --limit=5 --project "${PROJECT_ID}"
 
 echo ""
 echo "====================================================================="
@@ -74,7 +74,7 @@ echo "[*] VALIDATION: Verifying metadata change and telemetry..."
 METADATA_VALUE=$(run_gcloud compute instances describe "${INSTANCE_NAME}" \
     --zone="${ZONE}" \
     --project "${PROJECT_ID}" \
-    --format="json" | jq -r '.metadata.items[] | select(.key=="serial-port-enable") | .value')
+    --format="json" | jq -r '.metadata.items[] | select(.key=="serial-port-enable") | .value') || true
 
 if [ "${METADATA_VALUE}" == "true" ]; then
     echo "[+] SUCCESS: Metadata 'serial-port-enable' was set to 'true'."
@@ -90,7 +90,7 @@ run_gcloud logging read "protoPayload.methodName:\"v1.compute.instances.setMetad
 
 # --- TEARDOWN ---
 echo "[*] TEARDOWN: Deleting the temporary instance..."
-run_gcloud compute instances delete "${INSTANCE_NAME}" --zone="${ZONE}" --project "${PROJECT_ID}" --quiet
+run_gcloud compute instances delete "${INSTANCE_NAME}" --zone="${ZONE}" --project "${PROJECT_ID}"
 
 echo ""
 echo "[+] T1578.005 Simulation and Coverage mapping complete."

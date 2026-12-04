@@ -19,7 +19,7 @@ echo "====================================================================="
 # 1. Prevention / Organization Policies
 echo "[*] Checking associated Organization Policies..."
 # There aren't many direct "Secret Manager" org policies, but iam.disableServiceAccountKeyCreation is relevant to credentials.
-run_gcloud org-policies describe constraints/iam.disableServiceAccountKeyCreation --project ${PROJECT_ID} 2>/dev/null || echo "Policy constraints/iam.disableServiceAccountKeyCreation not found."
+run_gcloud org-policies describe constraints/iam.disableServiceAccountKeyCreation --project "${PROJECT_ID}" 2>/dev/null || echo "Policy constraints/iam.disableServiceAccountKeyCreation not found."
 
 # 2. Detection / Security Command Center (SCC)
 if [ -n "${ORG_ID}" ]; then
@@ -33,7 +33,7 @@ fi
 
 # 3. Telemetry / Cloud Audit Logs
 echo "[*] Simulating Cloud Logging query for telemetry..."
-run_gcloud logging read "protoPayload.serviceName=\"secretmanager.googleapis.com\"" --limit=5 --project ${PROJECT_ID}
+run_gcloud logging read "protoPayload.serviceName=\"secretmanager.googleapis.com\"" --limit=5 --project "${PROJECT_ID}"
 
 echo ""
 echo "====================================================================="
@@ -86,7 +86,7 @@ run_gcloud logging read "resource.type=\"secretmanager_secret\" AND protoPayload
 # --- TEARDOWN ---
 echo "[*] TEARDOWN: Cleaning up temporary resources..."
 if [ "$CREATED_RESOURCES" = true ]; then
-    run_gcloud secrets delete "${SECRET_NAME}" --project "${PROJECT_ID}" --quiet
+    run_gcloud secrets delete "${SECRET_NAME}" --project "${PROJECT_ID}"
 fi
 
 echo ""

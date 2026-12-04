@@ -23,7 +23,7 @@ echo "====================================================================="
 # 1. Prevention / Organization Policies
 echo "[*] Checking associated Organization Policies..."
 # Note: constraints/iam.disableServiceAccountKeyCreation is used as a proxy for IAM-related hardening
-run_gcloud org-policies describe constraints/iam.disableServiceAccountKeyCreation --project ${PROJECT_ID} || echo "Policy not found or error."
+run_gcloud org-policies describe constraints/iam.disableServiceAccountKeyCreation --project "${PROJECT_ID}" || echo "Policy not found or error."
 
 # 2. Detection / Security Command Center (SCC)
 if [ -n "${ORG_ID}" ]; then
@@ -37,7 +37,7 @@ fi
 
 # 3. Telemetry / Cloud Audit Logs
 echo "[*] Simulating Cloud Logging query for telemetry..."
-run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND (protoPayload.methodName:\"SetIamPolicy\" OR protoPayload.methodName:\"UpdateUser\")" --limit=5 --project ${PROJECT_ID}
+run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND (protoPayload.methodName:\"SetIamPolicy\" OR protoPayload.methodName:\"UpdateUser\")" --limit=5 --project "${PROJECT_ID}"
 
 echo ""
 echo "====================================================================="
@@ -91,8 +91,8 @@ echo "[*] TEARDOWN: Cleaning up..."
 run_gcloud projects remove-iam-policy-binding "${PROJECT_ID}" \
     --member="serviceAccount:${SA_EMAIL}" \
     --role="roles/viewer" \
-    --project "${PROJECT_ID}" --quiet
-run_gcloud iam service-accounts delete "${SA_EMAIL}" --project "${PROJECT_ID}" --quiet
+    --project "${PROJECT_ID}"
+run_gcloud iam service-accounts delete "${SA_EMAIL}" --project "${PROJECT_ID}"
 
 echo ""
 echo "[+] T1556.006 Simulation and Coverage mapping complete."

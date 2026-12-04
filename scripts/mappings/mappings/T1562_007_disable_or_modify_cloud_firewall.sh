@@ -20,7 +20,7 @@ echo "====================================================================="
 # 1. Prevention / Organization Policies
 echo "[*] Checking associated Organization Policies..."
 # Example: Check for restricted VPC peering or other network-related policies
-run_gcloud org-policies describe constraints/compute.restrictVpcPeering --project ${PROJECT_ID} || echo "Policy not found or error."
+run_gcloud org-policies describe constraints/compute.restrictVpcPeering --project "${PROJECT_ID}" || echo "Policy not found or error."
 
 # 2. Detection / Security Command Center (SCC)
 if [ -n "${ORG_ID}" ]; then
@@ -34,7 +34,7 @@ fi
 
 # 3. Telemetry / Cloud Audit Logs
 echo "[*] Simulating Cloud Logging query for telemetry..."
-run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND (protoPayload.methodName:\"compute.firewalls.patch\" OR protoPayload.methodName:\"compute.firewalls.delete\" OR protoPayload.methodName:\"compute.firewalls.insert\")" --limit=5 --project ${PROJECT_ID}
+run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND (protoPayload.methodName:\"compute.firewalls.patch\" OR protoPayload.methodName:\"compute.firewalls.delete\" OR protoPayload.methodName:\"compute.firewalls.insert\")" --limit=5 --project "${PROJECT_ID}"
 
 echo ""
 echo "====================================================================="
@@ -69,7 +69,7 @@ run_gcloud compute firewall-rules update "${FIREWALL_NAME}" \
     --project "${PROJECT_ID}"
 
 echo "Finally, deleting the firewall rule (common way to 'disable' protection)..."
-run_gcloud compute firewall-rules delete "${FIREWALL_NAME}" --project "${PROJECT_ID}" --quiet
+run_gcloud compute firewall-rules delete "${FIREWALL_NAME}" --project "${PROJECT_ID}"
 
 # --- VALIDATION ---
 echo "[*] VALIDATION: Verifying telemetry..."
@@ -81,7 +81,7 @@ run_gcloud logging read "protoPayload.methodName:\"compute.firewalls\" AND resou
 
 # --- TEARDOWN ---
 echo "[*] TEARDOWN: Ensuring temporary firewall rule is removed (if not already deleted)..."
-run_gcloud compute firewall-rules delete "${FIREWALL_NAME}" --project "${PROJECT_ID}" --quiet 2>/dev/null || echo "Firewall rule already deleted."
+run_gcloud compute firewall-rules delete "${FIREWALL_NAME}" --project "${PROJECT_ID}" 2>/dev/null || echo "Firewall rule already deleted."
 
 echo ""
 echo "[+] T1562.007 Simulation and Coverage mapping complete."

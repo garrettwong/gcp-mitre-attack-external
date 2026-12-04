@@ -19,7 +19,7 @@ echo "====================================================================="
 
 # 1. Prevention / Organization Policies
 echo "[*] Checking associated Organization Policies..."
-run_gcloud org-policies describe constraints/compute.disableSerialPortAccess --project ${PROJECT_ID} 2>/dev/null || echo "Policy not found or error."
+run_gcloud org-policies describe constraints/compute.disableSerialPortAccess --project "${PROJECT_ID}" 2>/dev/null || echo "Policy not found or error."
 
 # 2. Detection / Security Command Center (SCC)
 if [ -n "${ORG_ID}" ]; then
@@ -33,7 +33,7 @@ fi
 
 # 3. Telemetry / Cloud Audit Logs
 echo "[*] Simulating Cloud Logging query for telemetry..."
-run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName:\"compute.firewalls\"" --limit=5 --project ${PROJECT_ID}
+run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName:\"compute.firewalls\"" --limit=5 --project "${PROJECT_ID}"
 
 echo ""
 echo "====================================================================="
@@ -52,7 +52,7 @@ run_gcloud compute firewall-rules create "${RULE_NAME}" \
 
 # --- EXECUTION ---
 echo "[*] EXECUTION: Impairing defenses (Deleting the firewall rule)..."
-run_gcloud compute firewall-rules delete "${RULE_NAME}" --project "${PROJECT_ID}" --quiet
+run_gcloud compute firewall-rules delete "${RULE_NAME}" --project "${PROJECT_ID}"
 
 # --- VALIDATION ---
 echo "[*] VALIDATION: Verifying telemetry..."
@@ -64,7 +64,7 @@ run_gcloud logging read "protoPayload.methodName=\"v1.compute.firewalls.delete\"
 
 # --- TEARDOWN ---
 echo "[*] TEARDOWN: Ensuring temporary firewall rule is removed..."
-run_gcloud compute firewall-rules delete "${RULE_NAME}" --project "${PROJECT_ID}" --quiet 2>/dev/null || echo "Rule already deleted."
+run_gcloud compute firewall-rules delete "${RULE_NAME}" --project "${PROJECT_ID}" 2>/dev/null || echo "Rule already deleted."
 
 echo ""
 echo "[+] T1562 Simulation and Coverage mapping complete."

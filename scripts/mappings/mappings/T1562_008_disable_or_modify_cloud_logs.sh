@@ -19,7 +19,7 @@ echo "====================================================================="
 # 1. Prevention / Organization Policies
 echo "[*] Checking associated Organization Policies..."
 # No specific "disable logging" policy, but we can check related IAM policies
-run_gcloud org-policies describe constraints/iam.disableServiceAccountKeyCreation --project ${PROJECT_ID} 2>/dev/null || echo "Policy not found or error."
+run_gcloud org-policies describe constraints/iam.disableServiceAccountKeyCreation --project "${PROJECT_ID}" 2>/dev/null || echo "Policy not found or error."
 
 # 2. Detection / Security Command Center (SCC)
 if [ -n "${ORG_ID}" ]; then
@@ -33,7 +33,7 @@ fi
 
 # 3. Telemetry / Cloud Audit Logs
 echo "[*] Simulating Cloud Logging query for telemetry..."
-run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND (protoPayload.methodName=\"google.logging.v2.ConfigServiceV2.UpdateSink\" OR protoPayload.methodName=\"google.logging.v2.ConfigServiceV2.DeleteSink\")" --limit=5 --project ${PROJECT_ID}
+run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND (protoPayload.methodName=\"google.logging.v2.ConfigServiceV2.UpdateSink\" OR protoPayload.methodName=\"google.logging.v2.ConfigServiceV2.DeleteSink\")" --limit=5 --project "${PROJECT_ID}"
 
 echo ""
 echo "====================================================================="
@@ -52,7 +52,7 @@ TOPIC_NAME="ttp-sim-topic-$(date +%s)"
 run_gcloud pubsub topics create "${TOPIC_NAME}" --project "${PROJECT_ID}"
 
 run_gcloud logging sinks create "${SINK_NAME}" \
-    pubsub.googleapis.com/projects/${PROJECT_ID}/topics/${TOPIC_NAME} \
+    pubsub.googleapis.com/projects/"${PROJECT_ID}"/topics/"${TOPIC_NAME}" \
     --log-filter="severity>=ERROR" \
     --project "${PROJECT_ID}" --quiet
 
@@ -65,7 +65,7 @@ run_gcloud logging sinks update "${SINK_NAME}" \
     --project "${PROJECT_ID}"
 
 echo "2. Deleting the sink..."
-run_gcloud logging sinks delete "${SINK_NAME}" --project "${PROJECT_ID}" --quiet
+run_gcloud logging sinks delete "${SINK_NAME}" --project "${PROJECT_ID}"
 
 # --- VALIDATION ---
 echo "[*] VALIDATION: Verifying telemetry..."
@@ -77,8 +77,8 @@ run_gcloud logging read "protoPayload.methodName=(\"google.logging.v2.ConfigServ
 
 # --- TEARDOWN ---
 echo "[*] TEARDOWN: Cleaning up resources..."
-run_gcloud logging sinks delete "${SINK_NAME}" --project "${PROJECT_ID}" --quiet 2>/dev/null
-run_gcloud pubsub topics delete "${TOPIC_NAME}" --project "${PROJECT_ID}" --quiet 2>/dev/null
+run_gcloud logging sinks delete "${SINK_NAME}" --project "${PROJECT_ID}" 2>/dev/null
+run_gcloud pubsub topics delete "${TOPIC_NAME}" --project "${PROJECT_ID}" 2>/dev/null
 
 echo ""
 echo "[+] T1562.008 Simulation and Coverage mapping complete."
