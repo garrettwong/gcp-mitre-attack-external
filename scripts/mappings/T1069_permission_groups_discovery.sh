@@ -18,7 +18,7 @@ echo "====================================================================="
 # 1. Prevention / Organization Policies
 echo "[*] Checking associated Organization Policies..."
 # Common policy that restricts IAM changes/visibility
-run_gcloud org-policies describe constraints/iam.disableServiceAccountKeyCreation --project ${PROJECT_ID} || echo "Policy not found or error."
+run_gcloud org-policies describe constraints/iam.disableServiceAccountKeyCreation --project "${PROJECT_ID}" || echo "Policy not found or error."
 
 # 2. Detection / Security Command Center (SCC)
 echo "[*] Querying Security Command Center for related findings..."
@@ -33,7 +33,7 @@ fi
 # 3. Telemetry / Cloud Audit Logs
 echo "[*] Simulating Cloud Logging query for telemetry..."
 # Search for IAM policy retrieval which is a primary telemetry source for T1069
-run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.v1.IAMPolicy.GetIamPolicy\"" --limit=3 --project ${PROJECT_ID} --format="table(timestamp, protoPayload.methodName)"
+run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.v1.IAMPolicy.GetIamPolicy\"" --limit=3 --project "${PROJECT_ID}" --format="table(timestamp, protoPayload.methodName)"
 
 echo ""
 echo "====================================================================="
@@ -53,7 +53,9 @@ run_gcloud iam roles create "${ROLE_ID}" \
 echo "[*] EXECUTION: Performing Permission Groups discovery..."
 
 echo "[1] Listing project-level IAM policy (Discovery of groups and members)..."
-run_gcloud projects get-iam-policy "${PROJECT_ID}" --format="json" > /tmp/t1069_iam_policy.json
+# Use mktemp so concurrent runs cannot clobber each other's policy dump.
+POLICY_FILE=$(mktemp /tmp/t1069_iam_policy.XXXXXXXX.json)
+run_gcloud projects get-iam-policy "${PROJECT_ID}" --format="json" > "${POLICY_FILE}"
 
 echo "[2] Listing custom IAM roles in the project..."
 # Fixed: --show-deleted doesn't take a value in some run_gcloud versions, or requires --no-show-deleted
@@ -77,7 +79,8 @@ run_gcloud logging read "protoPayload.methodName:\"ListRoles\" AND resource.labe
 
 # --- TEARDOWN ---
 echo "[*] TEARDOWN: Removing temporary custom role..."
-run_gcloud iam roles delete "${ROLE_ID}" --project "${PROJECT_ID}" --quiet
+run_gcloud iam roles delete "${ROLE_ID}" --project "${PROJECT_ID}"
+rm -f "${POLICY_FILE}"
 
 echo ""
 echo "[+] T1069 Simulation and Coverage mapping complete."

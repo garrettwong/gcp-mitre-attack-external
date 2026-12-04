@@ -23,9 +23,9 @@ echo "====================================================================="
 # 1. Prevention / Organization Policies
 echo "[*] Checking associated Organization Policies..."
 # iam.disableServiceAccountKeyCreation prevents creation of user-managed keys
-run_gcloud org-policies describe constraints/iam.disableServiceAccountKeyCreation --project ${PROJECT_ID} || echo "Policy not found or error."
+run_gcloud org-policies describe constraints/iam.disableServiceAccountKeyCreation --project "${PROJECT_ID}" || echo "Policy not found or error."
 # storage.publicAccessPrevention prevents public access to buckets
-run_gcloud org-policies describe constraints/storage.publicAccessPrevention --project ${PROJECT_ID} || echo "Policy not found or error."
+run_gcloud org-policies describe constraints/storage.publicAccessPrevention --project "${PROJECT_ID}" || echo "Policy not found or error."
 
 # 2. Detection / Security Command Center (SCC)
 echo "[*] Querying Security Command Center for related findings..."
@@ -39,7 +39,7 @@ fi
 
 # 3. Telemetry / Cloud Audit Logs
 echo "[*] Simulating Cloud Logging query for telemetry..."
-run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName:\"google.iam.admin.v1.CreateServiceAccountKey\"" --limit=5 --project ${PROJECT_ID}
+run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName:\"google.iam.admin.v1.CreateServiceAccountKey\"" --limit=5 --project "${PROJECT_ID}"
 
 echo ""
 echo "====================================================================="
@@ -48,34 +48,34 @@ echo "====================================================================="
 
 # --- SETUP ---
 echo "[*] PHASE 0: SETUP - Creating service account and bucket..."
-run_gcloud iam service-accounts create ${SERVICE_ACCOUNT_NAME} --display-name="T1081 Simulation SA" --project=${PROJECT_ID} --quiet
+run_gcloud iam service-accounts create "${SERVICE_ACCOUNT_NAME}" --display-name="T1081 Simulation SA" --project="${PROJECT_ID}" --quiet
 
 # Cleanup trap
 cleanup() {
     echo ""
     echo "[*] PHASE 3: TEARDOWN - Cleaning up resources..."
-    run_gsutil rm gs://${BUCKET_NAME}/${KEY_FILE} 2>/dev/null || true
-    run_gsutil rb gs://${BUCKET_NAME} 2>/dev/null || true
-    run_gcloud iam service-accounts delete ${SERVICE_ACCOUNT_NAME}@${PROJECT_ID}.iam.gserviceaccount.com --project=${PROJECT_ID} --quiet 2>/dev/null || true
-    rm -f ${KEY_FILE}
+    run_gsutil rm gs://"${BUCKET_NAME}"/"${KEY_FILE}" 2>/dev/null || true
+    run_gsutil rb gs://"${BUCKET_NAME}" 2>/dev/null || true
+    run_gcloud iam service-accounts delete "${SERVICE_ACCOUNT_NAME}"@"${PROJECT_ID}".iam.gserviceaccount.com --project="${PROJECT_ID}" 2>/dev/null || true
+    rm -f "${KEY_FILE}"
 }
 trap cleanup EXIT
 
 # Create a bucket
-run_gsutil mb -p ${PROJECT_ID} gs://${BUCKET_NAME}
+run_gsutil mb -p "${PROJECT_ID}" gs://"${BUCKET_NAME}"
 
 # Create a service account key (this is the "credential in a file" we will "discover")
 echo "[*] Creating service account key..."
-run_gcloud iam service-accounts keys create ${KEY_FILE} --iam-account=${SERVICE_ACCOUNT_NAME}@${PROJECT_ID}.iam.gserviceaccount.com --project=${PROJECT_ID}
+run_gcloud iam service-accounts keys create "${KEY_FILE}" --iam-account="${SERVICE_ACCOUNT_NAME}"@"${PROJECT_ID}".iam.gserviceaccount.com --project="${PROJECT_ID}"
 
 # --- EXECUTION ---
 echo "[*] PHASE 1: EXECUTION - Uploading credential to bucket and then 'discovering' it..."
 # Upload the key to a bucket (simulating putting credentials in a remote file share/bucket)
-run_gsutil cp ${KEY_FILE} gs://${BUCKET_NAME}/${KEY_FILE}
+run_gsutil cp "${KEY_FILE}" gs://"${BUCKET_NAME}"/"${KEY_FILE}"
 
 # Simulate discovery by listing objects in the bucket
 echo "[*] Searching for credentials in bucket (simulating discovery)..."
-run_gsutil ls gs://${BUCKET_NAME}/*.json
+run_gsutil ls gs://"${BUCKET_NAME}"/*.json
 
 # --- VALIDATION ---
 echo "[*] PHASE 2: VALIDATION - Checking Cloud Audit Logs for telemetry..."

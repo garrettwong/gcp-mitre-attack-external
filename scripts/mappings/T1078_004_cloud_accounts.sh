@@ -25,7 +25,7 @@ echo "====================================================================="
 # --- SETUP ---
 echo "[*] Phase 1: Setup..."
 echo "[+] Creating service account: ${SA_NAME}"
-run_gcloud iam service-accounts create ${SA_NAME} --display-name="MITRE Test Account" --project="${PROJECT_ID}"
+run_gcloud iam service-accounts create "${SA_NAME}" --display-name="MITRE Test Account" --project="${PROJECT_ID}"
 
 echo "[+] Waiting for SA propagation (10s)..."
 sleep 10
@@ -72,7 +72,7 @@ run_gcloud logging read "protoPayload.authenticationInfo.principalEmail=\"${SA_E
 # --- TEARDOWN ---
 echo "[*] Phase 4: Teardown..."
 echo "[+] Deleting service account from GCP"
-run_gcloud iam service-accounts delete "${SA_EMAIL}" --project="${PROJECT_ID}" --quiet
+run_gcloud iam service-accounts delete "${SA_EMAIL}" --project="${PROJECT_ID}"
 
 echo "====================================================================="
 echo "[+] Simulation complete for T1078.004."

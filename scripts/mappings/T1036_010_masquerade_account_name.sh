@@ -24,7 +24,7 @@ echo "[*] Phase 1: Setup..."
 # Ensure the SA doesn't already exist from a previous failed run
 SA_EMAIL="${MASQUERADE_SA_NAME}@${PROJECT_ID}.iam.gserviceaccount.com"
 echo "[*] Ensuring clean state for ${SA_EMAIL}..."
-run_gcloud iam service-accounts delete "${SA_EMAIL}" --project="${PROJECT_ID}" --quiet 2>/dev/null || true
+run_gcloud iam service-accounts delete "${SA_EMAIL}" --project="${PROJECT_ID}" 2>/dev/null || true
 
 # --- 2. EXECUTION ---
 echo "[*] Phase 2: Execution - Creating masqueraded Service Account..."
@@ -62,7 +62,7 @@ run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.google
 
 # --- 4. TEARDOWN ---
 echo "[*] Phase 4: Teardown - Deleting masqueraded Service Account..."
-run_gcloud iam service-accounts delete "${SA_EMAIL}" --project="${PROJECT_ID}" --quiet
+run_gcloud iam service-accounts delete "${SA_EMAIL}" --project="${PROJECT_ID}"
 
 echo "====================================================================="
 echo "[+] Simulation and Coverage mapping complete for T1036.010."

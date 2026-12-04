@@ -22,7 +22,7 @@ echo "====================================================================="
 # 1. Prevention / Organization Policies (If Applicable)
 # Map to relevant org policies (e.g. constraints/compute.disableSerialPortAccess)
 echo "[*] Checking associated Organization Policies..."
-run_gcloud org-policies describe constraints/iam.disableServiceAccountKeyCreation --project ${PROJECT_ID}
+run_gcloud org-policies describe constraints/iam.disableServiceAccountKeyCreation --project "${PROJECT_ID}"
 
 # 2. Detection / Security Command Center (SCC)
 # Map to SCC Premium findings (e.g., Event Threat Detection, Container Threat Detection)
@@ -34,6 +34,6 @@ run_gcloud scc findings list "${ORG_ID}" --location=global \
 # 3. Telemetry / Cloud Audit Logs
 # Map to Cloud Logging queries for hunt/investigation
 echo "[*] Simulating Cloud Logging query for telemetry..."
-run_gcloud logging read 'logName="projects/'${PROJECT_ID}'/logs/cloudaudit.googleapis.com%2Factivity" AND protoPayload.methodName="google.compute.v1.Instances.Insert"' --limit=5
+run_gcloud logging read 'logName="projects/'"${PROJECT_ID}"'/logs/cloudaudit.googleapis.com%2Factivity" AND protoPayload.methodName="google.compute.v1.Instances.Insert"' --limit=5
 
 echo "[+] Coverage mapping complete for T1020.001."

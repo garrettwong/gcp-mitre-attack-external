@@ -1,9 +1,21 @@
 #!/usr/bin/env bash
 
 # common.sh - Shared logic for GCP MITRE ATT&CK scripts
+#
+# Fail fast: an unexpected command failure, an unset variable, or a
+# failed pipeline stage aborts the script instead of letting later
+# commands run against a half-configured project. Commands that
+# legitimately tolerate failure use `cmd || true` (with a comment
+# explaining why) or an explicit `if` test.
+set -euo pipefail
 
 # 1. Environment Setup
 export PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+# Ambient variables read (but not always set) across the repo. Default
+# them here so `set -u` doesn't trip scripts that only read them —
+# ORG_ID is optional and normally comes from config.env.
+export ORG_ID="${ORG_ID:-}"
 
 # 2. Configuration
 if [ -f "${PROJECT_ROOT}/config.env" ]; then
@@ -15,16 +27,35 @@ else
 fi
 
 # 3. Simulation Mode Detection
-if [ "$FORCE_SIMULATE" = "true" ] || [ "$SIMULATE_GCP" = "true" ]; then
+if [ "${FORCE_SIMULATE:-}" = "true" ] || [ "${SIMULATE_GCP:-}" = "true" ]; then
     export SIMULATE_GCP=true
 else
     export SIMULATE_GCP=false
 fi
 
 # 4. Helper Functions
+
+# require_cmd <command> [hint] — fail fast with a clear message when a
+# required external tool is missing from PATH.
+require_cmd() {
+    if ! command -v "$1" >/dev/null 2>&1; then
+        echo "ERROR: required command '$1' not found in PATH${2:+ ($2)}" >&2
+        exit 1
+    fi
+}
+
+# gcloud is needed by nearly every script in real (non-simulation) mode,
+# so check for it once here. Simulation mode mocks gcloud/gsutil and
+# needs no real tools. Other tools (gsutil, bq, ssh-keygen, curl) are
+# checked lazily where they are used (see run_gsutil below and the
+# require_cmd calls in the scripts that call them directly).
+if [ "$SIMULATE_GCP" != "true" ]; then
+    require_cmd gcloud "install the Google Cloud SDK: https://cloud.google.com/sdk/docs/install"
+fi
+
 run_gcloud() {
     if [ "$SIMULATE_GCP" = "true" ]; then
-        echo -e "\033[34m[MOCK gcloud]\033[0m $@"
+        echo -e "\033[34m[MOCK gcloud]\033[0m $*"
         generate_mock_audit_log "gcloud" "$@"
         return 0
     else
@@ -34,13 +65,29 @@ run_gcloud() {
 
 run_gsutil() {
     if [ "$SIMULATE_GCP" = "true" ]; then
-        echo -e "\033[34m[MOCK gsutil]\033[0m $@"
+        echo -e "\033[34m[MOCK gsutil]\033[0m $*"
         generate_mock_audit_log "gsutil" "$@"
         return 0
     else
+        require_cmd gsutil "install the Google Cloud SDK: https://cloud.google.com/sdk/docs/install"
         gsutil "$@"
     fi
 }
+
+# Resolve the default project once, here, so the
+# `${PROJECT_SECURE:-$(run_gcloud config get-value project)}` idiom used
+# by the mapping scripts never has to run a failing command substitution
+# under `set -e` (which would abort the script with no message). In
+# simulation mode the mock answers; in real mode a missing project is a
+# clear error, not a silent abort.
+if [ -z "${PROJECT_SECURE:-}" ]; then
+    PROJECT_SECURE=$(run_gcloud config get-value project 2>/dev/null) || true
+    if [ -z "${PROJECT_SECURE}" ]; then
+        echo "ERROR: no GCP project configured: set PROJECT_SECURE in config.env or run 'gcloud config set project <project-id>'." >&2
+        exit 1
+    fi
+    export PROJECT_SECURE
+fi
 
 generate_mock_audit_log() {
     local tool=$1
@@ -65,10 +112,14 @@ generate_mock_audit_log() {
 }
 
 get_project_number() {
-    local project_id=$1
+    local project_id="${1:?get_project_number requires a project ID}"
     if [ "$SIMULATE_GCP" = "true" ]; then
-        echo "1234567890" 
-    else
-        gcloud projects describe ${project_id} --format="get(projectNumber)" 2>/dev/null || echo "1234567890"
+        echo "1234567890"
+        return 0
     fi
+    # Fail fast: never proceed with a fake project number. Under
+    # `set -e`, a failure here aborts the calling script; callers
+    # that tolerate failure must handle the exit status explicitly.
+    gcloud projects describe "${project_id}" --format="get(projectNumber)" 2>/dev/null \
+        || { echo "ERROR: cannot resolve project number for '${project_id}' (does the project exist, and do you have permission to describe it?)" >&2; return 1; }
 }

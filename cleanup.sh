@@ -39,12 +39,12 @@ delete_resource() {
 cleanup_sa_keys() {
     local project=$1
     echo -n "Cleaning up SA keys in $project... "
-    local project_num=$(run_gcloud projects describe $project --format="get(projectNumber)" 2>/dev/null)
+    local project_num=$(run_gcloud projects describe "$project" --format="get(projectNumber)" 2>/dev/null) || true
     if [ ! -z "$project_num" ]; then
         local sa_email="${project_num}-compute@developer.gserviceaccount.com"
-        local keys=$(run_gcloud iam service-accounts keys list --iam-account=$sa_email --project=$project --managed-by=user --format="value(name)" 2>/dev/null)
+        local keys=$(run_gcloud iam service-accounts keys list --iam-account="$sa_email" --project="$project" --managed-by=user --format="value(name)" 2>/dev/null) || true
         for key in $keys; do
-            run_gcloud iam service-accounts keys delete $key --iam-account=$sa_email --project=$project --quiet > /dev/null 2>&1
+            run_gcloud iam service-accounts keys delete "$key" --iam-account="$sa_email" --project="$project" > /dev/null 2>&1
         done
         echo -e "${COLOR_GREEN}Done${COLOR_RESET}"
     else
@@ -54,16 +54,16 @@ cleanup_sa_keys() {
 
 # 1. Cleanup PROJECT_DEFAULT
 echo -e "\n[*] Cleaning up project: ${PROJECT_DEFAULT}"
-run_gcloud config set project $PROJECT_DEFAULT > /dev/null 2>&1
+run_gcloud config set project "$PROJECT_DEFAULT" > /dev/null 2>&1
 
 # Delete instances
-delete_resource "run_gcloud compute instances delete instance-1 --zone=us-central1-a --quiet" "instance-1"
+delete_resource "run_gcloud compute instances delete instance-1 --zone=us-central1-a" "instance-1"
 
 # Delete buckets
 delete_resource "run_gsutil rm -r gs://${PROJECT_DEFAULT}-sensitive-ab16" "bucket ${PROJECT_DEFAULT}-sensitive-ab16"
 
 # Delete Service Account Keys
-cleanup_sa_keys $PROJECT_DEFAULT
+cleanup_sa_keys "$PROJECT_DEFAULT"
 
 # Reset metadata
 echo -n "Resetting project metadata... "
@@ -72,16 +72,16 @@ echo -e "${COLOR_GREEN}Done${COLOR_RESET}"
 
 # 2. Cleanup PROJECT_SECURE
 echo -e "\n[*] Cleaning up project: ${PROJECT_SECURE}"
-run_gcloud config set project $PROJECT_SECURE > /dev/null 2>&1
+run_gcloud config set project "$PROJECT_SECURE" > /dev/null 2>&1
 
 # Delete instances
-delete_resource "run_gcloud compute instances delete instance-1 --zone=us-central1-a --quiet" "instance-1 in ${PROJECT_SECURE}"
+delete_resource "run_gcloud compute instances delete instance-1 --zone=us-central1-a" "instance-1 in ${PROJECT_SECURE}"
 
 # Delete buckets
 delete_resource "run_gsutil rm -r gs://${PROJECT_SECURE}-sensitive-ab16" "bucket ${PROJECT_SECURE}-sensitive-ab16"
 
 # Delete Service Account Keys
-cleanup_sa_keys $PROJECT_SECURE
+cleanup_sa_keys "$PROJECT_SECURE"
 
 # Reset metadata
 echo -n "Resetting project metadata... "
@@ -94,11 +94,11 @@ echo -e "\n[*] Cleaning up Global Resources..."
 delete_resource "run_gsutil rm -r gs://exfiltrater-gcs" "exfiltration bucket"
 
 # Delete VPC Perimeter
-ORG_ID=$(run_gcloud organizations list --format='value(ID)' 2>/dev/null)
+ORG_ID=$(run_gcloud organizations list --format='value(ID)' 2>/dev/null) || true
 if [ ! -z "$ORG_ID" ]; then
-    POLICY_ID=$(run_gcloud access-context-manager policies list --organization $ORG_ID --format="value(name)" 2>/dev/null)
+    POLICY_ID=$(run_gcloud access-context-manager policies list --organization "$ORG_ID" --format="value(name)" 2>/dev/null) || true
     if [ ! -z "$POLICY_ID" ]; then
-        delete_resource "run_gcloud access-context-manager perimeters delete MITRESecureDemo --policy=${POLICY_ID} --quiet" "VPC Perimeter MITRESecureDemo"
+        delete_resource "run_gcloud access-context-manager perimeters delete MITRESecureDemo --policy=${POLICY_ID}" "VPC Perimeter MITRESecureDemo"
     fi
 fi
 
@@ -115,7 +115,7 @@ POLICIES=(
 
 for policy in "${POLICIES[@]}"; do
     echo -n "Resetting $policy... "
-    if run_gcloud org-policies reset $policy --project=$PROJECT_SECURE > /dev/null 2>&1; then
+    if run_gcloud org-policies reset "$policy" --project="$PROJECT_SECURE" > /dev/null 2>&1; then
         echo -e "${COLOR_GREEN}Done${COLOR_RESET}"
     else
         echo -e "${COLOR_YELLOW}Skip/Error${COLOR_RESET}"

@@ -6,7 +6,7 @@ function discover_iam() {
     SERVICE_ACCOUNT_EMAIL=$2
     
     run_gcloud beta asset search-all-iam-policies \
-        --scope=organizations/$ORG_ID \
+        --scope=organizations/"$ORG_ID" \
         --query="policy:${SERVICE_ACCOUNT_EMAIL}"
 
     run_gcloud beta asset search-all-resources --scope="organizations/${ORG_ID}" --format=json --asset-types="*/Project" --query='location:us-central1'

@@ -9,7 +9,7 @@
 
 # Fallback for run_gcloud if common.sh is missing or not sourced
 
-PROJECT_ID=$(run_gcloud config get-value project)
+PROJECT_ID=$(run_gcloud config get-value project) || true
 if [ -z "${PROJECT_ID}" ]; then
     echo "[!] Error: PROJECT_ID not found. Please run 'run_gcloud config set project [PROJECT_ID]'"
     exit 1
@@ -101,7 +101,7 @@ run_gcloud logging read "protoPayload.authenticationInfo.principalEmail=\"${ORIG
 
 # --- TEARDOWN ---
 echo "[*] Phase 4: TEARDOWN - Cleaning up temporary resources..."
-run_gcloud iam service-accounts delete "${SA_EMAIL}" --project="${PROJECT_ID}" --quiet
+run_gcloud iam service-accounts delete "${SA_EMAIL}" --project="${PROJECT_ID}"
 
 echo ""
 echo "[+] T1078 Valid Accounts Simulation and Coverage mapping complete."

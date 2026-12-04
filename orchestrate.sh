@@ -38,10 +38,10 @@ run_scenario() {
         echo "=== Scenario: $label ==="
         echo "Timestamp: $(date)"
         echo "[*] Running Setup: $setup"
-        ./scripts/$setup
+        ./scripts/"$setup"
         
         echo "[*] Running Attack: $attack"
-        ./scripts/$attack
+        ./scripts/"$attack"
         echo -e "${COLOR_GREEN}[+] Scenario $label completed.${COLOR_RESET}"
         echo "=========================="
     } 2>&1 | tee "$log_file"
