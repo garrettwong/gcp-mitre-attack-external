@@ -1,9 +1,12 @@
 #!/usr/bin/env bash
 source "$(dirname "$0")/common.sh"
 
+# ssh-keygen is called directly below (host-side key generation).
+require_cmd ssh-keygen
+
 PROJECT_ID="${PROJECT_SECURE:-mitre-secure}"
-PROJECT_NUMBER=$(get_project_number ${PROJECT_ID})
-run_gcloud config set project $PROJECT_ID
+PROJECT_NUMBER=$(get_project_number "${PROJECT_ID}")
+run_gcloud config set project "$PROJECT_ID"
 
 # authenticate
 run_gcloud auth activate-service-account --key-file key2.json
@@ -38,7 +41,7 @@ FIRST_IP=$(run_gcloud compute instances list \
 VM_NAME=$(run_gcloud compute instances list \
     --format="value(name)" | head -1)
 
-ssh -vvvv -i $SSH_KEY_PATH -l persistence-user ${FIRST_IP}
+ssh -vvvv -i "$SSH_KEY_PATH" -l persistence-user "${FIRST_IP}"
 
 run_gcloud compute project-info add-metadata \
     --metadata="enable-oslogin=FALSE"

@@ -74,7 +74,7 @@ if grep -q "CRITICAL BUSINESS DATA" "${DOWNLOADED_FILE}"; then
     echo "[-] FAILURE: Data is still in plain text!"
 else
     echo "[+] SUCCESS: Data has been overwritten and is no longer plain text."
-    echo "[*] Content of file in GCS: $(cat ${DOWNLOADED_FILE})"
+    echo "[*] Content of file in GCS: $(cat "${DOWNLOADED_FILE}")"
 fi
 
 # --- TEARDOWN ---

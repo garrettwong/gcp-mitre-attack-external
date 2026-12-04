@@ -21,7 +21,7 @@ echo "====================================================================="
 # 1. Prevention / Organization Policies
 echo "[*] Checking associated Organization Policies..."
 # Constraints that might limit discovery or console access indirectly
-run_gcloud org-policies describe constraints/iam.disableServiceAccountKeyCreation --project ${PROJECT_ID} 2>/dev/null || echo "Policy iam.disableServiceAccountKeyCreation not found or error."
+run_gcloud org-policies describe constraints/iam.disableServiceAccountKeyCreation --project "${PROJECT_ID}" 2>/dev/null || echo "Policy iam.disableServiceAccountKeyCreation not found or error."
 
 # 2. Detection / Security Command Center (SCC)
 if [ -n "${ORG_ID}" ]; then
@@ -36,7 +36,7 @@ fi
 # 3. Telemetry / Cloud Audit Logs
 echo "[*] Simulating Cloud Logging query for telemetry..."
 # Dashboard activity often results in many "List" or "Get" calls
-run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName:(\"List\" OR \"Get\")" --limit=5 --project ${PROJECT_ID}
+run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName:(\"List\" OR \"Get\")" --limit=5 --project "${PROJECT_ID}"
 
 echo ""
 echo "====================================================================="

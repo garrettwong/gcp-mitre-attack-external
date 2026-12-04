@@ -22,7 +22,7 @@ echo "====================================================================="
 
 # 1. Prevention / Organization Policies
 echo "[*] Checking associated Organization Policies..."
-run_gcloud org-policies describe constraints/iam.disableServiceAccountKeyCreation --project ${PROJECT_ID} || echo "Policy not found or error."
+run_gcloud org-policies describe constraints/iam.disableServiceAccountKeyCreation --project "${PROJECT_ID}" || echo "Policy not found or error."
 
 # 2. Detection / Security Command Center (SCC)
 echo "[*] Querying Security Command Center for related findings..."
@@ -36,7 +36,7 @@ fi
 
 # 3. Telemetry / Cloud Audit Logs
 echo "[*] Simulating Cloud Logging query for telemetry..."
-run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.v1.IAMPolicy.CreateServiceAccountKey\"" --limit=5 --project ${PROJECT_ID}
+run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.v1.IAMPolicy.CreateServiceAccountKey\"" --limit=5 --project "${PROJECT_ID}"
 
 echo ""
 echo "====================================================================="
@@ -60,7 +60,9 @@ echo "[*] EXECUTION: Creating redundant access paths..."
 
 # 1. Attempt to create an additional service account key for the primary SA
 echo "[*] Attempting to create an additional service account key..."
-if run_gcloud iam service-accounts keys create /tmp/t1108_key.json \
+# Use mktemp so concurrent runs cannot clobber each other's key file.
+KEY_FILE=$(mktemp /tmp/t1108_key.XXXXXXXX.json)
+if run_gcloud iam service-accounts keys create "${KEY_FILE}" \
     --iam-account="${PRIMARY_SA_EMAIL}" \
     --project "${PROJECT_ID}"; then
     echo "[+] Successfully created a redundant service account key."
@@ -87,9 +89,9 @@ run_gcloud iam service-accounts describe "${SECONDARY_SA_EMAIL}" --project "${PR
 
 # --- TEARDOWN ---
 echo "[*] TEARDOWN: Removing redundant access paths and temporary accounts..."
-rm -f /tmp/t1108_key.json
-run_gcloud iam service-accounts delete "${PRIMARY_SA_EMAIL}" --project "${PROJECT_ID}" --quiet
-run_gcloud iam service-accounts delete "${SECONDARY_SA_EMAIL}" --project "${PROJECT_ID}" --quiet
+rm -f "${KEY_FILE}"
+run_gcloud iam service-accounts delete "${PRIMARY_SA_EMAIL}" --project "${PROJECT_ID}"
+run_gcloud iam service-accounts delete "${SECONDARY_SA_EMAIL}" --project "${PROJECT_ID}"
 
 echo ""
 echo "[+] T1108 Simulation and Coverage mapping complete."

@@ -19,7 +19,7 @@ echo "====================================================================="
 
 # 1. Prevention / Organization Policies
 echo "[*] Checking associated Organization Policies..."
-run_gcloud org-policies describe constraints/storage.publicAccessPrevention --project ${PROJECT_ID} || echo "Policy not found or error."
+run_gcloud org-policies describe constraints/storage.publicAccessPrevention --project "${PROJECT_ID}" || echo "Policy not found or error."
 
 # 2. Detection / Security Command Center (SCC)
 echo "[*] Querying Security Command Center for related findings..."
@@ -33,7 +33,7 @@ fi
 
 # 3. Telemetry / Cloud Audit Logs
 echo "[*] Simulating Cloud Logging query for telemetry..."
-run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"storage.objects.copy\"" --limit=5 --project ${PROJECT_ID}
+run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"storage.objects.copy\"" --limit=5 --project "${PROJECT_ID}"
 
 echo ""
 echo "====================================================================="

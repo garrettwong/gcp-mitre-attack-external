@@ -35,12 +35,12 @@ for i in {1..5}; do
     # Simulating a failed authentication attempt
     # In reality, run_gcloud auth login or similar would be used.
     # Here we use run_gcloud to generate mock telemetry if SIMULATE_GCP is true.
-    run_gcloud auth activate-service-account ${TEST_SA} --key-file=/tmp/non_existent_key.json 2>/dev/null || true
+    run_gcloud auth activate-service-account "${TEST_SA}" --key-file=/tmp/non_existent_key.json 2>/dev/null || true
 done
 
 # --- 3. Prevention / Organization Policies ---
 echo "[*] Checking associated Organization Policies..."
-run_gcloud org-policies describe constraints/iam.disableServiceAccountKeyCreation --project ${PROJECT_ID} || echo "Policy not found or error."
+run_gcloud org-policies describe constraints/iam.disableServiceAccountKeyCreation --project "${PROJECT_ID}" || echo "Policy not found or error."
 
 # --- 4. Detection / Security Command Center (SCC) ---
 echo "[*] Querying Security Command Center for related findings..."
@@ -55,7 +55,7 @@ fi
 # --- 5. Telemetry / Cloud Audit Logs (Validation) ---
 echo "[*] Simulating Cloud Logging query for telemetry..."
 # Query for failed login attempts or IAM policy checks
-run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Fpolicy\" AND protoPayload.methodName=\"google.iam.admin.v1.CreateServiceAccountKey\"" --limit=5 --project ${PROJECT_ID}
+run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Fpolicy\" AND protoPayload.methodName=\"google.iam.admin.v1.CreateServiceAccountKey\"" --limit=5 --project "${PROJECT_ID}"
 
 # --- 6. Teardown ---
 echo "[*] Cleaning up simulation environment..."

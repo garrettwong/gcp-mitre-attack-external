@@ -69,7 +69,9 @@ TARGET_IP=$(run_gcloud compute instances describe "${TARGET_NAME}" --zone="${ZON
 echo "[*] SETUP: Target Internal IP: ${TARGET_IP}"
 
 # Create a temporary startup script for the attacker to perform resource exhaustion
-cat <<EOF > /tmp/startup_script_t1499.sh
+# Use mktemp so concurrent runs cannot clobber each other's script.
+STARTUP_SCRIPT=$(mktemp /tmp/startup_script_t1499.XXXXXXXX.sh)
+cat <<EOF > "${STARTUP_SCRIPT}"
 #! /bin/bash
 # Install tool for DoS simulation (slowloris or similar for connection exhaustion)
 apt-get update && apt-get install -y slowhttptest hping3
@@ -92,7 +94,7 @@ run_gcloud compute instances create "${ATTACKER_NAME}" \
     --network="${NETWORK}" \
     --subnet="${SUBNET}" \
     --shielded-secure-boot \
-    --metadata-from-file="startup-script=/tmp/startup_script_t1499.sh" \
+    --metadata-from-file="startup-script=${STARTUP_SCRIPT}" \
     --no-address --quiet || { echo "Failed to create attacker instance. Exiting."; exit 1; }
 
 # --- EXECUTION ---
@@ -110,9 +112,9 @@ run_gcloud logging read "resource.type=\"gce_subnetwork\" AND jsonPayload.connec
 
 # --- TEARDOWN ---
 echo "[*] TEARDOWN: Removing temporary instances..."
-run_gcloud compute instances delete "${ATTACKER_NAME}" --zone="${ZONE}" --project "${PROJECT_ID}" --quiet
-run_gcloud compute instances delete "${TARGET_NAME}" --zone="${ZONE}" --project "${PROJECT_ID}" --quiet
-rm -f /tmp/startup_script_t1499.sh
+run_gcloud compute instances delete "${ATTACKER_NAME}" --zone="${ZONE}" --project "${PROJECT_ID}"
+run_gcloud compute instances delete "${TARGET_NAME}" --zone="${ZONE}" --project "${PROJECT_ID}"
+rm -f "${STARTUP_SCRIPT}"
 
 echo ""
 echo "[+] T1499 Simulation and Coverage mapping complete."

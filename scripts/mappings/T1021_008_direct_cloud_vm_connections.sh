@@ -23,10 +23,10 @@ echo "====================================================================="
 # Setup cleanup trap
 cleanup() {
     echo "[*] Phase 3: Teardown - Cleaning up resources..."
-    run_gcloud compute instances delete "${INSTANCE_NAME}" --zone="${ZONE}" --project="${PROJECT_ID}" --quiet || true
-    run_gcloud compute firewall-rules delete "${NETWORK_NAME}-allow-ssh-iap" --project="${PROJECT_ID}" --quiet || true
-    run_gcloud compute networks subnets delete "${NETWORK_NAME}-subnet" --region="${REGION}" --project="${PROJECT_ID}" --quiet || true
-    run_gcloud compute networks delete "${NETWORK_NAME}" --project="${PROJECT_ID}" --quiet || true
+    run_gcloud compute instances delete "${INSTANCE_NAME}" --zone="${ZONE}" --project="${PROJECT_ID}" || true
+    run_gcloud compute firewall-rules delete "${NETWORK_NAME}-allow-ssh-iap" --project="${PROJECT_ID}" || true
+    run_gcloud compute networks subnets delete "${NETWORK_NAME}-subnet" --region="${REGION}" --project="${PROJECT_ID}" || true
+    run_gcloud compute networks delete "${NETWORK_NAME}" --project="${PROJECT_ID}" || true
 }
 trap cleanup EXIT
 

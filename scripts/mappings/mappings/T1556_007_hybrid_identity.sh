@@ -19,13 +19,10 @@ echo "====================================================================="
 
 # --- 1. Setup ---
 echo "[*] Phase 1: Setup - Creating temporary Workload Identity Pool..."
-run_gcloud iam workload-identity-pools create "${POOL_ID}" \
+if ! run_gcloud iam workload-identity-pools create "${POOL_ID}" \
     --location="global" \
-    --display-name="MITRE TTP Simulation Pool" \
-    --project "${PROJECT_ID}"
-SETUP_STATUS=$?
-
-if [ $SETUP_STATUS -ne 0 ]; then
+    --display-name="MITRE ATT&CK TTP Simulation Pool" \
+    --project "${PROJECT_ID}"; then
     echo "[-] Setup FAILED: Could not create Workload Identity Pool."
     exit 1
 fi
@@ -33,13 +30,13 @@ fi
 # --- 2. Execution ---
 echo "[*] Phase 2: Execution - Adding a malicious Workload Identity Provider..."
 # Adversaries may add an unauthorized provider to trust identities they control.
+EXEC_STATUS=0
 EXEC_OUTPUT=$(run_gcloud iam workload-identity-pools providers create-oidc "${PROVIDER_ID}" \
     --location="global" \
     --workload-identity-pool="${POOL_ID}" \
     --issuer-uri="${ISSUER_URL}" \
     --attribute-mapping="google.subject=assertion.sub" \
-    --project "${PROJECT_ID}" 2>&1)
-EXEC_STATUS=$?
+    --project "${PROJECT_ID}" 2>&1) || EXEC_STATUS=$?
 
 # --- 3. Validation ---
 echo "[*] Phase 3: Validation - Analyzing results..."
@@ -73,12 +70,12 @@ echo "[*] Phase 4: Teardown - Cleaning up resources..."
 run_gcloud iam workload-identity-pools providers delete "${PROVIDER_ID}" \
     --location="global" \
     --workload-identity-pool="${POOL_ID}" \
-    --project "${PROJECT_ID}" --quiet > /dev/null 2>&1
+    --project "${PROJECT_ID}" > /dev/null 2>&1
 echo "[+] Deleted Workload Identity Provider ${PROVIDER_ID}."
 
 run_gcloud iam workload-identity-pools delete "${POOL_ID}" \
     --location="global" \
-    --project "${PROJECT_ID}" --quiet > /dev/null 2>&1
+    --project "${PROJECT_ID}" > /dev/null 2>&1
 echo "[+] Deleted Workload Identity Pool ${POOL_ID}."
 
 echo "====================================================================="

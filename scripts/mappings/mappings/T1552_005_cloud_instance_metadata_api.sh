@@ -25,7 +25,7 @@ echo "====================================================================="
 
 # 1. Prevention / Organization Policies
 echo "[*] Checking associated Organization Policies..."
-run_gcloud org-policies describe constraints/iam.disableServiceAccountKeyCreation --project ${PROJECT_ID} || echo "Policy not found."
+run_gcloud org-policies describe constraints/iam.disableServiceAccountKeyCreation --project "${PROJECT_ID}" || echo "Policy not found."
 
 # 2. Detection / Security Command Center (SCC)
 echo "[*] Querying Security Command Center for related findings..."
@@ -39,7 +39,7 @@ fi
 
 # 3. Telemetry / Cloud Audit Logs
 echo "[*] Simulating Cloud Logging query for telemetry..."
-run_gcloud logging read "protoPayload.methodName=\"google.compute.v1.Instances.Insert\"" --limit=5 --project ${PROJECT_ID}
+run_gcloud logging read "protoPayload.methodName=\"google.compute.v1.Instances.Insert\"" --limit=5 --project "${PROJECT_ID}"
 
 echo ""
 echo "====================================================================="
@@ -57,7 +57,9 @@ echo "[*] SETUP: Creating a temporary VM to simulate Metadata API access: ${INST
 echo "[*] Using network: ${NETWORK}, subnet: ${SUBNET}"
 
 # Create the startup script file
-cat <<EOF > /tmp/startup_script_t1552_005.sh
+# Use mktemp so concurrent runs cannot clobber each other's script.
+STARTUP_SCRIPT=$(mktemp /tmp/startup_script_t1552_005.XXXXXXXX.sh)
+cat <<EOF > "${STARTUP_SCRIPT}"
 #!/bin/bash
 echo "--- Starting TTP Simulation T1552.005 ---"
 # Attempt to retrieve the default service account token
@@ -80,7 +82,7 @@ run_gcloud compute instances create "${INSTANCE_NAME}" \
     --subnet="${SUBNET}" \
     --no-address \
     --shielded-secure-boot \
-    --metadata-from-file="startup-script=/tmp/startup_script_t1552_005.sh" \
+    --metadata-from-file="startup-script=${STARTUP_SCRIPT}" \
     --project "${PROJECT_ID}" \
     --scopes="https://www.googleapis.com/auth/cloud-platform" \
     --quiet
@@ -89,9 +91,9 @@ run_gcloud compute instances create "${INSTANCE_NAME}" \
 echo "[*] EXECUTION: Waiting for instance to start and run startup script..."
 MAX_RETRIES=20
 RETRY_COUNT=0
-while [ $RETRY_COUNT -lt $MAX_RETRIES ]; do
+while [ "$RETRY_COUNT" -lt "$MAX_RETRIES" ]; do
     echo "Checking serial port output (Attempt $((RETRY_COUNT+1))/$MAX_RETRIES)..."
-    OUTPUT=$(run_gcloud compute instances get-serial-port-output "${INSTANCE_NAME}" --zone="${ZONE}" --project "${PROJECT_ID}" 2>/dev/null)
+    OUTPUT=$(run_gcloud compute instances get-serial-port-output "${INSTANCE_NAME}" --zone="${ZONE}" --project "${PROJECT_ID}" 2>/dev/null) || true
     if echo "$OUTPUT" | grep -q "Simulation complete."; then
         echo "[+] Simulation finished on instance."
         echo "$OUTPUT" | grep -E "TTP Simulation|SUCCESS: Retrieved service account token"
@@ -103,8 +105,8 @@ done
 
 # --- TEARDOWN ---
 echo "[*] TEARDOWN: Removing temporary VM and local script..."
-run_gcloud compute instances delete "${INSTANCE_NAME}" --zone="${ZONE}" --project "${PROJECT_ID}" --quiet
-rm /tmp/startup_script_t1552_005.sh
+run_gcloud compute instances delete "${INSTANCE_NAME}" --zone="${ZONE}" --project "${PROJECT_ID}"
+rm -f "${STARTUP_SCRIPT}"
 
 echo ""
 echo "[+] T1552.005 Simulation and Coverage mapping complete."

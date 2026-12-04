@@ -17,7 +17,7 @@ echo "====================================================================="
 
 # 1. Prevention / Organization Policies
 echo "[*] Checking associated Organization Policies..."
-run_gcloud org-policies describe constraints/storage.publicAccessPrevention --project ${PROJECT_ID} 2>/dev/null || echo "Policy constraints/storage.publicAccessPrevention not found or error."
+run_gcloud org-policies describe constraints/storage.publicAccessPrevention --project "${PROJECT_ID}" 2>/dev/null || echo "Policy constraints/storage.publicAccessPrevention not found or error."
 
 # 2. Detection / Security Command Center (SCC)
 if [ -n "${ORG_ID}" ]; then
@@ -31,7 +31,7 @@ fi
 
 # 3. Telemetry / Cloud Audit Logs
 echo "[*] Simulating Cloud Logging query for telemetry..."
-run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"storage.objects.list\"" --limit=5 --project ${PROJECT_ID} 2>/dev/null || echo "No storage.objects.list data access logs found."
+run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"storage.objects.list\"" --limit=5 --project "${PROJECT_ID}" 2>/dev/null || echo "No storage.objects.list data access logs found."
 
 echo ""
 echo "====================================================================="
@@ -73,7 +73,7 @@ run_gcloud logging read "protoPayload.methodName:\"storage.objects.list\" AND re
 # --- TEARDOWN ---
 if [ "$CREATED_BUCKET" = true ]; then
     echo "[*] TEARDOWN: Removing temporary resources..."
-    run_gcloud storage rm -r "gs://${BUCKET_NAME}" --project "${PROJECT_ID}" --quiet
+    run_gcloud storage rm -r "gs://${BUCKET_NAME}" --project "${PROJECT_ID}"
 fi
 
 echo ""

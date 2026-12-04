@@ -88,10 +88,10 @@ run_gcloud logging read "(resource.type=\"gcs_bucket\" OR resource.type=\"gcs_bu
 # --- TEARDOWN ---
 echo "[*] TEARDOWN: Cleaning up temporary resources..."
 if [ "$CREATED_RESOURCES" = true ]; then
-    run_gcloud storage rm "gs://${SOURCE_BUCKET}/${TEMP_FILE}" --quiet
-    run_gcloud storage rm "gs://${DEST_BUCKET}/${TEMP_FILE}" --quiet
-    run_gcloud storage buckets delete "gs://${SOURCE_BUCKET}" --quiet
-    run_gcloud storage buckets delete "gs://${DEST_BUCKET}" --quiet
+    run_gcloud storage rm "gs://${SOURCE_BUCKET}/${TEMP_FILE}"
+    run_gcloud storage rm "gs://${DEST_BUCKET}/${TEMP_FILE}"
+    run_gcloud storage buckets delete "gs://${SOURCE_BUCKET}"
+    run_gcloud storage buckets delete "gs://${DEST_BUCKET}"
 fi
 rm -f "${TEMP_FILE}"
 

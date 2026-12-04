@@ -2,8 +2,8 @@
 source "$(dirname "$0")/common.sh"
 
 PROJECT_ID="${PROJECT_DEFAULT:-mitre-default}"
-PROJECT_NUMBER=$(get_project_number ${PROJECT_ID})
-run_gcloud config set project $PROJECT_ID
+PROJECT_NUMBER=$(get_project_number "${PROJECT_ID}")
+run_gcloud config set project "$PROJECT_ID"
 
 run_gcloud services enable compute.googleapis.com \
-    --project ${PROJECT_ID}
+    --project "${PROJECT_ID}"

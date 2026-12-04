@@ -17,7 +17,7 @@ echo "====================================================================="
 
 # 1. Prevention / Organization Policies
 echo "[*] Checking associated Organization Policies..."
-run_gcloud org-policies describe constraints/serviceuser.services --project ${PROJECT_ID} 2>/dev/null || echo "Policy constraints/serviceuser.services not found or error."
+run_gcloud org-policies describe constraints/serviceuser.services --project "${PROJECT_ID}" 2>/dev/null || echo "Policy constraints/serviceuser.services not found or error."
 
 # 2. Detection / Security Command Center (SCC)
 if [ -n "${ORG_ID}" ]; then
@@ -31,7 +31,7 @@ fi
 
 # 3. Telemetry / Cloud Audit Logs
 echo "[*] Simulating Cloud Logging query for telemetry..."
-run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND (protoPayload.methodName=\"google.api.serviceusage.v1.ServiceUsage.ListServices\" OR protoPayload.methodName=\"google.compute.v1.Instances.List\")" --limit=5 --project ${PROJECT_ID}
+run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND (protoPayload.methodName=\"google.api.serviceusage.v1.ServiceUsage.ListServices\" OR protoPayload.methodName=\"google.compute.v1.Instances.List\")" --limit=5 --project "${PROJECT_ID}"
 
 echo ""
 echo "====================================================================="
@@ -78,7 +78,7 @@ run_gcloud logging read "protoPayload.methodName:(\"ListServices\" OR \"storage.
 # --- TEARDOWN ---
 if [ "$CREATED_BUCKET" = true ]; then
     echo "[*] TEARDOWN: Removing temporary resource..."
-    run_gcloud storage buckets delete "gs://${BUCKET_NAME}" --project "${PROJECT_ID}" --quiet
+    run_gcloud storage buckets delete "gs://${BUCKET_NAME}" --project "${PROJECT_ID}"
 fi
 
 echo ""

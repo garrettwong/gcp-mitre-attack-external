@@ -18,7 +18,7 @@ echo "====================================================================="
 # 1. Prevention / Organization Policies
 echo "[*] Checking associated Organization Policies..."
 # Example: Restricting public access to repositories or forcing signed images
-run_gcloud org-policies describe constraints/iam.disableServiceAccountKeyCreation --project ${PROJECT_ID} || echo "Policy not found or error."
+run_gcloud org-policies describe constraints/iam.disableServiceAccountKeyCreation --project "${PROJECT_ID}" || echo "Policy not found or error."
 
 # 2. Detection / Security Command Center (SCC)
 if [ -n "${ORG_ID}" ]; then
@@ -33,7 +33,7 @@ fi
 # 3. Telemetry / Cloud Audit Logs
 echo "[*] Simulating Cloud Logging query for telemetry..."
 # Query for listing repositories in Artifact Registry
-run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.devtools.artifactregistry.v1.ArtifactRegistry.ListRepositories\"" --limit=5 --project ${PROJECT_ID}
+run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.devtools.artifactregistry.v1.ArtifactRegistry.ListRepositories\"" --limit=5 --project "${PROJECT_ID}"
 
 echo ""
 echo "====================================================================="
@@ -73,7 +73,7 @@ run_gcloud logging read "protoPayload.methodName=(\"google.devtools.artifactregi
 
 # --- TEARDOWN ---
 echo "[*] TEARDOWN: Removing temporary Artifact Registry repository..."
-run_gcloud artifacts repositories delete "${REPO_NAME}" --location="${LOCATION}" --project "${PROJECT_ID}" --quiet
+run_gcloud artifacts repositories delete "${REPO_NAME}" --location="${LOCATION}" --project "${PROJECT_ID}"
 
 echo ""
 echo "[+] T1213 Simulation and Coverage mapping complete."

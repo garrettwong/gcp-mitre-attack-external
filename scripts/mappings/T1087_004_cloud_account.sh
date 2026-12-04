@@ -13,7 +13,7 @@
 # Fallback for run_gcloud if common.sh is missing
 
 # Determine Project ID
-PROJECT_ID=$(run_gcloud config get-value project 2>/dev/null)
+PROJECT_ID=$(run_gcloud config get-value project 2>/dev/null) || true
 if [ -z "${PROJECT_ID}" ]; then
     PROJECT_ID="${PROJECT_SECURE:-mitre-secure}"
 fi
@@ -44,9 +44,11 @@ run_gcloud iam service-accounts list --project "${PROJECT_ID}" --limit=10
 
 # 2. Listing project-level IAM policy (to see users/groups/service accounts and their roles)
 echo "[>] Listing project-level IAM policy for: ${PROJECT_ID}"
-run_gcloud projects get-iam-policy "${PROJECT_ID}" --format="json" > /tmp/t1087_004_iam_policy.json
+# Use mktemp so concurrent runs cannot clobber each other's policy dump.
+POLICY_FILE=$(mktemp /tmp/t1087_004_iam_policy.XXXXXXXX.json)
+run_gcloud projects get-iam-policy "${PROJECT_ID}" --format="json" > "${POLICY_FILE}"
 # Displaying a snippet of the members
-grep "member" /tmp/t1087_004_iam_policy.json | head -n 10
+grep "member" "${POLICY_FILE}" | head -n 10
 
 # 3. Listing details for the specifically created service account
 echo "[>] Describing specific service account: ${SA_EMAIL}"
@@ -63,8 +65,8 @@ run_gcloud logging read "protoPayload.methodName:(\"google.iam.v1.IAMPolicy.GetI
 
 # --- TEARDOWN ---
 echo "[*] TEARDOWN: Removing temporary service account..."
-run_gcloud iam service-accounts delete "${SA_EMAIL}" --project "${PROJECT_ID}" --quiet
-rm -f /tmp/t1087_004_iam_policy.json
+run_gcloud iam service-accounts delete "${SA_EMAIL}" --project "${PROJECT_ID}"
+rm -f "${POLICY_FILE}"
 
 echo "====================================================================="
 echo "[+] Simulation complete for T1087.004."

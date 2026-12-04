@@ -86,8 +86,8 @@ run_gcloud logging read "resource.labels.bucket_name=\"${BUCKET_NAME}\" AND prot
 # --- TEARDOWN ---
 echo "[*] TEARDOWN: Cleaning up temporary resources..."
 if [ "$CREATED_RESOURCES" = true ]; then
-    run_gcloud storage rm "gs://${BUCKET_NAME}/${INDEX_FILE}" --quiet
-    run_gcloud storage buckets delete "gs://${BUCKET_NAME}" --quiet
+    run_gcloud storage rm "gs://${BUCKET_NAME}/${INDEX_FILE}"
+    run_gcloud storage buckets delete "gs://${BUCKET_NAME}"
 fi
 rm -f "${INDEX_FILE}" "${DEFACED_FILE}"
 

@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
 source "$(dirname "$0")/../common.sh"
+
+# ssh-keygen is called directly below (host-side key generation).
+require_cmd ssh-keygen
 # MITRE ATT&CK Mapping Script
 # Technique: T1552 - Unsecured Credentials
 # Tactics: credential-access
@@ -65,7 +68,7 @@ run_gcloud storage cp "${KEY_FILE}" "gs://${BUCKET_NAME}/${KEY_FILE}"
 cleanup() {
     echo ""
     echo "[*] TEARDOWN: Cleaning up resources..."
-    run_gcloud storage rm -r "gs://${BUCKET_NAME}" --quiet 2>/dev/null || true
+    run_gcloud storage rm -r "gs://${BUCKET_NAME}" 2>/dev/null || true
     rm -f "${KEY_FILE}" "${KEY_FILE}.pub"
 }
 trap cleanup EXIT

@@ -86,18 +86,17 @@ RETRY_COUNT=0
 TOKEN_OUTPUT=""
 TOKEN=""
 
-while [ $RETRY_COUNT -lt $MAX_RETRIES ]; do
-    TOKEN_OUTPUT=$(run_gcloud auth print-access-token --impersonate-service-account="${SA_EMAIL}" --quiet 2>&1)
-    if [ $? -eq 0 ]; then
+while [ "$RETRY_COUNT" -lt "$MAX_RETRIES" ]; do
+    if TOKEN_OUTPUT=$(run_gcloud auth print-access-token --impersonate-service-account="${SA_EMAIL}" --quiet 2>&1); then
         # Filter out warnings from impersonation
-        TOKEN=$(echo "${TOKEN_OUTPUT}" | grep -v "WARNING" | tr -d '\n\r')
+        TOKEN=$(echo "${TOKEN_OUTPUT}" | grep -v "WARNING" | tr -d '\n\r') || true
         if [ -n "${TOKEN}" ]; then
             break
         fi
     else
         echo "[*] Token generation failed, waiting for IAM propagation... (Attempt $((RETRY_COUNT+1))/$MAX_RETRIES)"
         RETRY_COUNT=$((RETRY_COUNT+1))
-        if [ $RETRY_COUNT -lt $MAX_RETRIES ]; then
+        if [ "$RETRY_COUNT" -lt "$MAX_RETRIES" ]; then
             sleep 10
         fi
     fi
@@ -145,8 +144,8 @@ if [ "$CREATED_SA" = true ]; then
     echo "[*] TEARDOWN: Removing temporary Service Account..."
     run_gcloud projects remove-iam-policy-binding "${PROJECT_ID}" \
         --member="serviceAccount:${SA_EMAIL}" \
-        --role="roles/viewer" --condition=None --quiet > /dev/null
-    run_gcloud iam service-accounts delete "${SA_EMAIL}" --project "${PROJECT_ID}" --quiet
+        --role="roles/viewer" --condition=None > /dev/null
+    run_gcloud iam service-accounts delete "${SA_EMAIL}" --project "${PROJECT_ID}"
 fi
 
 echo ""

@@ -67,7 +67,7 @@ run_gcloud storage cp "${SECRET_FILE_2}" "gs://${BUCKET_NAME}/${SECRET_FILE_2}"
 cleanup() {
     echo ""
     echo "[*] TEARDOWN: Cleaning up resources..."
-    run_gcloud storage rm -r "gs://${BUCKET_NAME}" --quiet 2>/dev/null || true
+    run_gcloud storage rm -r "gs://${BUCKET_NAME}" 2>/dev/null || true
     rm -f "${SECRET_FILE_1}" "${SECRET_FILE_2}"
 }
 trap cleanup EXIT

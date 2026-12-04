@@ -19,7 +19,7 @@ echo "====================================================================="
 # 1. Prevention / Organization Policies
 echo "[*] Checking associated Organization Policies..."
 # Example: Check if there's a policy that might restrict modifying logging sinks or other security tools
-run_gcloud org-policies describe constraints/iam.disableServiceAccountKeyCreation --project ${PROJECT_ID} || echo "Policy not found or error."
+run_gcloud org-policies describe constraints/iam.disableServiceAccountKeyCreation --project "${PROJECT_ID}" || echo "Policy not found or error."
 
 # 2. Detection / Security Command Center (SCC)
 if [ -n "${ORG_ID}" ]; then
@@ -33,7 +33,7 @@ fi
 
 # 3. Telemetry / Cloud Audit Logs
 echo "[*] Simulating Cloud Logging query for telemetry..."
-run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND (protoPayload.methodName=\"google.logging.v2.ConfigServiceV2.UpdateSink\" OR protoPayload.methodName=\"google.logging.v2.ConfigServiceV2.DeleteSink\")" --limit=5 --project ${PROJECT_ID}
+run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND (protoPayload.methodName=\"google.logging.v2.ConfigServiceV2.UpdateSink\" OR protoPayload.methodName=\"google.logging.v2.ConfigServiceV2.DeleteSink\")" --limit=5 --project "${PROJECT_ID}"
 
 echo ""
 echo "====================================================================="
@@ -45,7 +45,7 @@ SINK_NAME="ttp-sim-sink-$(date +%s)"
 echo "[*] SETUP: Creating a temporary logging sink for simulation: ${SINK_NAME}"
 
 run_gcloud logging sinks create "${SINK_NAME}" \
-    storage.googleapis.com/projects/${PROJECT_ID}/buckets/non-existent-bucket \
+    storage.googleapis.com/projects/"${PROJECT_ID}"/buckets/non-existent-bucket \
     --log-filter="severity>=ERROR" \
     --project "${PROJECT_ID}" --quiet || echo "Sink creation failed (expected if bucket doesn't exist, but sink metadata should be created)"
 
@@ -58,7 +58,7 @@ run_gcloud logging sinks update "${SINK_NAME}" \
     --project "${PROJECT_ID}"
 
 echo "Alternatively, deleting the sink..."
-run_gcloud logging sinks delete "${SINK_NAME}" --project "${PROJECT_ID}" --quiet
+run_gcloud logging sinks delete "${SINK_NAME}" --project "${PROJECT_ID}"
 
 # --- VALIDATION ---
 echo "[*] VALIDATION: Verifying telemetry..."
@@ -70,7 +70,7 @@ run_gcloud logging read "protoPayload.methodName=(\"google.logging.v2.ConfigServ
 
 # --- TEARDOWN ---
 echo "[*] TEARDOWN: Ensuring temporary sink is removed (if not already deleted)..."
-run_gcloud logging sinks delete "${SINK_NAME}" --project "${PROJECT_ID}" --quiet 2>/dev/null || echo "Sink already deleted."
+run_gcloud logging sinks delete "${SINK_NAME}" --project "${PROJECT_ID}" 2>/dev/null || echo "Sink already deleted."
 
 echo ""
 echo "[+] T1562.001 Simulation and Coverage mapping complete."

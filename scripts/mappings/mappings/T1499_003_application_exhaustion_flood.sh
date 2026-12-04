@@ -41,12 +41,15 @@ echo -e "${BLUE}================================================================
 # Cleanup function
 cleanup() {
     echo -e "${YELLOW}[*] Phase 3: Teardown - Cleaning up resources...${NC}"
-    run_gcloud compute instances delete "${TARGET_NAME}" --zone="${ZONE}" --project="${PROJECT_ID}" --quiet || true
-    run_gcloud compute instances delete "${ATTACKER_NAME}" --zone="${ZONE}" --project="${PROJECT_ID}" --quiet || true
-    run_gcloud compute firewall-rules delete "${NETWORK_NAME}-allow-internal" --project="${PROJECT_ID}" --quiet || true
-    run_gcloud compute firewall-rules delete "${NETWORK_NAME}-allow-ssh-iap" --project="${PROJECT_ID}" --quiet || true
-    run_gcloud compute networks subnets delete "${SUBNET_NAME}" --region="${REGION}" --project="${PROJECT_ID}" --quiet || true
-    run_gcloud compute networks delete "${NETWORK_NAME}" --project="${PROJECT_ID}" --quiet || true
+    run_gcloud compute instances delete "${TARGET_NAME}" --zone="${ZONE}" --project="${PROJECT_ID}" || true
+    run_gcloud compute instances delete "${ATTACKER_NAME}" --zone="${ZONE}" --project="${PROJECT_ID}" || true
+    run_gcloud compute firewall-rules delete "${NETWORK_NAME}-allow-internal" --project="${PROJECT_ID}" || true
+    run_gcloud compute firewall-rules delete "${NETWORK_NAME}-allow-ssh-iap" --project="${PROJECT_ID}" || true
+    run_gcloud compute networks subnets delete "${SUBNET_NAME}" --region="${REGION}" --project="${PROJECT_ID}" || true
+    run_gcloud compute networks delete "${NETWORK_NAME}" --project="${PROJECT_ID}" || true
+    # Remove the mktemp'd app file if it was created (guarded: cleanup also
+    # runs when the script exits before the file is created).
+    [ -n "${TARGET_APP:-}" ] && rm -f "${TARGET_APP}"
     rm -f /tmp/target_app_t1499_003.py /tmp/attacker_script_t1499_003.sh
 }
 trap cleanup EXIT
@@ -76,7 +79,9 @@ run_gcloud compute firewall-rules create "${NETWORK_NAME}-allow-ssh-iap" \
     --project="${PROJECT_ID}"
 
 # Prepare resource-intensive application
-cat <<EOF > /tmp/target_app_t1499_003.py
+# Use mktemp so concurrent runs cannot clobber each other's app file.
+TARGET_APP=$(mktemp /tmp/target_app_t1499_003.XXXXXXXX.py)
+cat <<EOF > "${TARGET_APP}"
 from http.server import BaseHTTPRequestHandler, HTTPServer
 import time
 import math
@@ -113,8 +118,8 @@ run_gcloud compute instances create "${TARGET_NAME}" \
     --project="${PROJECT_ID}" \
     --subnet="${SUBNET_NAME}" \
     --shielded-secure-boot \
-    --metadata-from-file="startup-script-custom=/tmp/target_app_t1499_003.py" \
-    --metadata="startup-script=python3 /tmp/target_app_t1499_003.py &" \
+    --metadata-from-file="startup-script-custom=${TARGET_APP}" \
+    --metadata="startup-script=python3 ${TARGET_APP} &" \
     --no-address --quiet
 
 TARGET_IP=$(run_gcloud compute instances describe "${TARGET_NAME}" --zone="${ZONE}" --project="${PROJECT_ID}" --format="get(networkInterfaces[0].networkIP)")

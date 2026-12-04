@@ -44,7 +44,7 @@ echo "====================================================================="
 # 1. Prevention / Organization Policies
 echo "[*] Checking associated Organization Policies..."
 # Check for policies that might restrict external IPs or certain network behaviors
-run_gcloud org-policies describe constraints/compute.restrictExposedPorts --project ${PROJECT_ID} || echo "Policy constraints/compute.restrictExposedPorts not found or error."
+run_gcloud org-policies describe constraints/compute.restrictExposedPorts --project "${PROJECT_ID}" || echo "Policy constraints/compute.restrictExposedPorts not found or error."
 
 # 2. Detection / Security Command Center (SCC)
 echo "[*] Querying Security Command Center for related findings..."
@@ -58,7 +58,7 @@ fi
 
 # 3. Telemetry / Cloud Audit Logs
 echo "[*] Simulating Cloud Logging query for telemetry..."
-run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.insert\"" --limit=5 --project ${PROJECT_ID}
+run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.insert\"" --limit=5 --project "${PROJECT_ID}"
 
 echo ""
 echo "====================================================================="
@@ -81,7 +81,9 @@ echo "[*] SETUP: Victim Internal IP: ${VICTIM_IP}"
 
 # Create a temporary startup script for the Reflector
 # It will listen for a trigger on port 8888, then flood the victim.
-cat <<EOF > /tmp/reflector_startup_t1498_002.sh
+# Use mktemp so concurrent runs cannot clobber each other's script.
+REFLECTOR_STARTUP=$(mktemp /tmp/reflector_startup_t1498_002.XXXXXXXX.sh)
+cat <<EOF > "${REFLECTOR_STARTUP}"
 #! /bin/bash
 apt-get update && apt-get install -y netcat-openbsd
 
@@ -99,7 +101,7 @@ run_gcloud compute instances create "${REFLECTOR_NAME}" \
     --network="${NETWORK}" \
     --subnet="${SUBNET}" \
     --shielded-secure-boot \
-    --metadata-from-file="startup-script=/tmp/reflector_startup_t1498_002.sh" \
+    --metadata-from-file="startup-script=${REFLECTOR_STARTUP}" \
     --no-address --quiet || { echo "Failed to create reflector instance. Exiting."; exit 1; }
 
 REFLECTOR_IP=$(run_gcloud compute instances describe "${REFLECTOR_NAME}" --zone="${ZONE}" --project "${PROJECT_ID}" --format="get(networkInterfaces[0].networkIP)")
@@ -107,7 +109,9 @@ echo "[*] SETUP: Reflector Internal IP: ${REFLECTOR_IP}"
 
 # Create a temporary startup script for the Attacker
 # It will send the trigger to the reflector.
-cat <<EOF > /tmp/attacker_startup_t1498_002.sh
+# Use mktemp so concurrent runs cannot clobber each other's script.
+ATTACKER_STARTUP=$(mktemp /tmp/attacker_startup_t1498_002.XXXXXXXX.sh)
+cat <<EOF > "${ATTACKER_STARTUP}"
 #! /bin/bash
 apt-get update && apt-get install -y netcat-openbsd
 sleep 30 # Wait for reflector to be ready
@@ -122,7 +126,7 @@ run_gcloud compute instances create "${ATTACKER_NAME}" \
     --network="${NETWORK}" \
     --subnet="${SUBNET}" \
     --shielded-secure-boot \
-    --metadata-from-file="startup-script=/tmp/attacker_startup_t1498_002.sh" \
+    --metadata-from-file="startup-script=${ATTACKER_STARTUP}" \
     --no-address --quiet || { echo "Failed to create attacker instance. Exiting."; exit 1; }
 
 # --- EXECUTION ---
@@ -140,11 +144,11 @@ run_gcloud logging read "resource.type=\"gce_subnetwork\" AND jsonPayload.connec
 
 # --- TEARDOWN ---
 echo "[*] TEARDOWN: Removing temporary instances..."
-run_gcloud compute instances delete "${ATTACKER_NAME}" --zone="${ZONE}" --project "${PROJECT_ID}" --quiet
-run_gcloud compute instances delete "${REFLECTOR_NAME}" --zone="${ZONE}" --project "${PROJECT_ID}" --quiet
-run_gcloud compute instances delete "${VICTIM_NAME}" --zone="${ZONE}" --project "${PROJECT_ID}" --quiet
-rm -f /tmp/reflector_startup_t1498_002.sh
-rm -f /tmp/attacker_startup_t1498_002.sh
+run_gcloud compute instances delete "${ATTACKER_NAME}" --zone="${ZONE}" --project "${PROJECT_ID}"
+run_gcloud compute instances delete "${REFLECTOR_NAME}" --zone="${ZONE}" --project "${PROJECT_ID}"
+run_gcloud compute instances delete "${VICTIM_NAME}" --zone="${ZONE}" --project "${PROJECT_ID}"
+rm -f "${REFLECTOR_STARTUP}"
+rm -f "${ATTACKER_STARTUP}"
 
 echo ""
 echo "[+] T1498.002 Simulation and Coverage mapping complete."

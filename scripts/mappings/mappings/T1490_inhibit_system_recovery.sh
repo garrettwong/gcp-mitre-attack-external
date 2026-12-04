@@ -69,7 +69,7 @@ run_gcloud compute disks snapshot "${DISK_NAME}" \
 
 # --- EXECUTION ---
 echo "[*] EXECUTION: Deleting the snapshot to inhibit recovery..."
-run_gcloud compute snapshots delete "${SNAPSHOT_NAME}" --project "${PROJECT_ID}" --quiet || { echo "Failed to delete snapshot."; }
+run_gcloud compute snapshots delete "${SNAPSHOT_NAME}" --project "${PROJECT_ID}" || { echo "Failed to delete snapshot."; }
 
 # --- VALIDATION ---
 echo "[*] VALIDATION: Verifying the deletion event in logs..."
@@ -80,7 +80,7 @@ else
     sleep 20
     # Search for the snapshot deletion event
     LOG_RESULTS=$(run_gcloud logging read "protoPayload.methodName=\"v1.compute.snapshots.delete\" AND protoPayload.resourceName:\"${SNAPSHOT_NAME}\"" \
-        --project "${PROJECT_ID}" --limit 1 --format="table(timestamp, protoPayload.methodName, protoPayload.authenticationInfo.principalEmail)")
+        --project "${PROJECT_ID}" --limit 1 --format="table(timestamp, protoPayload.methodName, protoPayload.authenticationInfo.principalEmail)") || true
     
     if [[ -n "$LOG_RESULTS" && "$LOG_RESULTS" != *"TIMESTAMP"* ]]; then
         echo "[+] SUCCESS: Inhibit System Recovery (Snapshot deletion) event found in Cloud Audit Logs."
@@ -92,7 +92,7 @@ fi
 
 # --- TEARDOWN ---
 echo "[*] TEARDOWN: Removing temporary disk..."
-run_gcloud compute disks delete "${DISK_NAME}" --zone="${ZONE}" --project "${PROJECT_ID}" --quiet
+run_gcloud compute disks delete "${DISK_NAME}" --zone="${ZONE}" --project "${PROJECT_ID}"
 echo "[+] Cleanup complete."
 
 echo ""

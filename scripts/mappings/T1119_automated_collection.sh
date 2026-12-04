@@ -19,7 +19,7 @@ echo "====================================================================="
 
 # 1. Prevention / Organization Policies
 echo "[*] Checking associated Organization Policies..."
-run_gcloud org-policies describe constraints/iam.disableServiceAccountKeyCreation --project ${PROJECT_ID} || echo "Policy not found or error."
+run_gcloud org-policies describe constraints/iam.disableServiceAccountKeyCreation --project "${PROJECT_ID}" || echo "Policy not found or error."
 
 # 2. Detection / Security Command Center (SCC)
 echo "[*] Querying Security Command Center for related findings..."
@@ -33,7 +33,7 @@ fi
 
 # 3. Telemetry / Cloud Audit Logs
 echo "[*] Simulating Cloud Logging query for telemetry..."
-run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName:\"storage.objects.list\"" --limit=5 --project ${PROJECT_ID}
+run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName:\"storage.objects.list\"" --limit=5 --project "${PROJECT_ID}"
 
 echo ""
 echo "====================================================================="
@@ -45,7 +45,7 @@ echo "[*] SETUP: Creating multiple GCS buckets and sample data for automated col
 BUCKET_PREFIX="ttp-t1119-$(date +%s)"
 BUCKET1="${BUCKET_PREFIX}-1"
 BUCKET2="${BUCKET_PREFIX}-2"
-DATA_FILE="/tmp/collection_data.txt"
+DATA_FILE=$(mktemp /tmp/collection_data.XXXXXXXX.txt)
 echo "Automated Collection Target Data" > "${DATA_FILE}"
 
 run_gsutil mb -l us-central1 -p "${PROJECT_ID}" "gs://${BUCKET1}"
@@ -61,17 +61,18 @@ echo "[*] EXECUTION: Simulating automated collection by iterating through bucket
 # Automated listing of all buckets (limited to our simulation for safety)
 echo "Discovering buckets..."
 # Note: we use grep to only target our simulation buckets
-MY_BUCKETS=$(run_gsutil ls -p "${PROJECT_ID}" | grep "${BUCKET_PREFIX}")
+MY_BUCKETS=$(run_gsutil ls -p "${PROJECT_ID}" | grep "${BUCKET_PREFIX}") || true
 
-mkdir -p /tmp/collected_data/
+# Use mktemp -d so concurrent runs cannot clobber each other's collection.
+COLLECT_DIR=$(mktemp -d /tmp/collected_data.XXXXXXXX)
 for BUCKET in ${MY_BUCKETS}; do
   echo "Automatically collecting from ${BUCKET}..."
   # Automated listing and downloading of all objects in the bucket
-  run_gsutil -m cp -r "${BUCKET}*" /tmp/collected_data/
+  run_gsutil -m cp -r "${BUCKET}*" "${COLLECT_DIR}/"
 done
 
-echo "Collection complete. Files gathered in /tmp/collected_data/"
-ls -R /tmp/collected_data/
+echo "Collection complete. Files gathered in ${COLLECT_DIR}/"
+ls -R "${COLLECT_DIR}/"
 
 # --- VALIDATION ---
 echo "[*] VALIDATION: Verifying telemetry..."
@@ -93,7 +94,7 @@ run_gcloud logging read "protoPayload.methodName:\"storage.objects.get\" AND res
 echo "[*] TEARDOWN: Cleaning up simulation resources..."
 run_gsutil rm -r "gs://${BUCKET1}"
 run_gsutil rm -r "gs://${BUCKET2}"
-rm -rf /tmp/collected_data/
+rm -rf "${COLLECT_DIR}"
 rm "${DATA_FILE}"
 
 echo ""

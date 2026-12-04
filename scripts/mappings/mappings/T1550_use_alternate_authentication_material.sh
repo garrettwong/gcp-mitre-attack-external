@@ -102,14 +102,14 @@ MAX_RETRIES=5
 RETRY_COUNT=0
 TOKEN=""
 
-while [ $RETRY_COUNT -lt $MAX_RETRIES ]; do
-    TOKEN=$(run_gcloud auth print-access-token --impersonate-service-account="${SA_EMAIL}" --quiet 2>/dev/null | tr -d '\n\r')
+while [ "$RETRY_COUNT" -lt "$MAX_RETRIES" ]; do
+    TOKEN=$(run_gcloud auth print-access-token --impersonate-service-account="${SA_EMAIL}" --quiet 2>/dev/null | tr -d '\n\r') || true
     if [ -n "${TOKEN}" ] && [[ ! "${TOKEN}" =~ "ERROR" ]]; then
         break
     fi
     echo "[*] Waiting for impersonation permissions to propagate..."
     RETRY_COUNT=$((RETRY_COUNT+1))
-    [ $RETRY_COUNT -lt $MAX_RETRIES ] && sleep 10
+    [ "$RETRY_COUNT" -lt "$MAX_RETRIES" ] && sleep 10
 done
 
 if [ -n "${TOKEN}" ]; then
@@ -140,8 +140,8 @@ fi
 if [ "$CREATED_SA" = true ]; then
     run_gcloud projects remove-iam-policy-binding "${PROJECT_ID}" \
         --member="serviceAccount:${SA_EMAIL}" \
-        --role="roles/viewer" --condition=None --quiet > /dev/null
-    run_gcloud iam service-accounts delete "${SA_EMAIL}" --project "${PROJECT_ID}" --quiet
+        --role="roles/viewer" --condition=None > /dev/null
+    run_gcloud iam service-accounts delete "${SA_EMAIL}" --project "${PROJECT_ID}"
     echo "[+] Cleaned up SA: ${SA_EMAIL}"
 fi
 

@@ -23,14 +23,14 @@ echo "====================================================================="
 
 # 0. Setup / State Check
 echo "[*] Phase 0: Setup - Checking existing serial-port-enable metadata..."
-EXISTING_VALUE=$(run_gcloud compute project-info describe --project="${PROJECT_ID}" --format="value(commonInstanceMetadata.items.serial-port-enable)")
+EXISTING_VALUE=$(run_gcloud compute project-info describe --project="${PROJECT_ID}" --format="value(commonInstanceMetadata.items.serial-port-enable)") || true
 echo "    Current value: '${EXISTING_VALUE:-None}'"
 
 # Setup cleanup trap to ensure the original state is restored
 cleanup() {
     echo "[*] Phase 3: Teardown - Restoring original serial-port-enable state..."
     if [ -z "${EXISTING_VALUE}" ]; then
-        run_gcloud compute project-info remove-metadata --keys=serial-port-enable --project="${PROJECT_ID}" --quiet || true
+        run_gcloud compute project-info remove-metadata --keys=serial-port-enable --project="${PROJECT_ID}" || true
     else
         run_gcloud compute project-info add-metadata --metadata=serial-port-enable="${EXISTING_VALUE}" --project="${PROJECT_ID}" --quiet || true
     fi

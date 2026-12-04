@@ -28,9 +28,9 @@ echo "====================================================================="
 # Setup cleanup trap to ensure all resources are deleted
 cleanup() {
     echo "[*] Phase 3: Teardown - Cleaning up resources..."
-    run_gcloud compute instances delete "${INSTANCE_NAME}" --zone="${ZONE}" --project="${PROJECT_ID}" --quiet || true
-    run_gcloud compute networks subnets delete "${NETWORK_NAME}-subnet" --region="${REGION}" --project="${PROJECT_ID}" --quiet || true
-    run_gcloud compute networks delete "${NETWORK_NAME}" --project="${PROJECT_ID}" --quiet || true
+    run_gcloud compute instances delete "${INSTANCE_NAME}" --zone="${ZONE}" --project="${PROJECT_ID}" || true
+    run_gcloud compute networks subnets delete "${NETWORK_NAME}-subnet" --region="${REGION}" --project="${PROJECT_ID}" || true
+    run_gcloud compute networks delete "${NETWORK_NAME}" --project="${PROJECT_ID}" || true
 }
 trap cleanup EXIT
 
@@ -69,7 +69,7 @@ echo "[*] Phase 1: Execution - Simulating remote service usage (SSH attempt)..."
         --command="whoami" --quiet &
     SSH_PID=$!
     sleep 10
-    kill $SSH_PID 2>/dev/null || true
+    kill "$SSH_PID" 2>/dev/null || true
 )
 
 echo "[!] SSH attempt finished (expected timeout or failure)."

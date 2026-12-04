@@ -20,7 +20,7 @@ echo "====================================================================="
 echo "[*] Checking associated Organization Policies..."
 echo "Checking for Resource Location Restriction policy..."
 # constraints/gcp.resourceLocations is the policy that restricts where resources can be created.
-run_gcloud org-policies describe constraints/gcp.resourceLocations --project ${PROJECT_ID} 2>/dev/null || echo "Policy constraints/gcp.resourceLocations not enforced or error."
+run_gcloud org-policies describe constraints/gcp.resourceLocations --project "${PROJECT_ID}" 2>/dev/null || echo "Policy constraints/gcp.resourceLocations not enforced or error."
 
 # 2. Detection / Security Command Center (SCC)
 if [ -n "${ORG_ID}" ]; then
@@ -34,7 +34,7 @@ fi
 
 # 3. Telemetry / Cloud Audit Logs
 echo "[*] Simulating Cloud Logging query for telemetry..."
-run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.insert\"" --limit=5 --project ${PROJECT_ID}
+run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.insert\"" --limit=5 --project "${PROJECT_ID}"
 
 echo ""
 echo "====================================================================="
@@ -108,11 +108,11 @@ fi
 # --- TEARDOWN ---
 echo "[*] TEARDOWN: Cleaning up temporary resources..."
 if [ "$CREATED_INSTANCE" = true ]; then
-    run_gcloud compute instances delete "${INSTANCE_NAME}" --project "${PROJECT_ID}" --zone "${SIM_ZONE}" --quiet
+    run_gcloud compute instances delete "${INSTANCE_NAME}" --project "${PROJECT_ID}" --zone "${SIM_ZONE}"
 fi
 
 if [ "$CREATED_SUBNET" = true ]; then
-    run_gcloud compute networks subnets delete "${SUBNET_NAME}" --project "${PROJECT_ID}" --region "${SIM_REGION}" --quiet
+    run_gcloud compute networks subnets delete "${SUBNET_NAME}" --project "${PROJECT_ID}" --region "${SIM_REGION}"
 fi
 
 echo ""

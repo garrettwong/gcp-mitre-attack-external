@@ -33,7 +33,7 @@ echo "====================================================================="
 
 # 1. Prevention / Organization Policies
 echo "[*] Checking associated Organization Policies..."
-run_gcloud org-policies describe constraints/compute.disableInstanceAccessControlByEmail --project ${PROJECT_ID} || echo "Policy not found or error."
+run_gcloud org-policies describe constraints/compute.disableInstanceAccessControlByEmail --project "${PROJECT_ID}" || echo "Policy not found or error."
 
 # 2. Detection / Security Command Center (SCC)
 echo "[*] Querying Security Command Center for related findings..."
@@ -47,7 +47,7 @@ fi
 
 # 3. Telemetry / Cloud Audit Logs
 echo "[*] Simulating Cloud Logging query for telemetry..."
-run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.insert\"" --limit=5 --project ${PROJECT_ID}
+run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.insert\"" --limit=5 --project "${PROJECT_ID}"
 
 echo ""
 echo "====================================================================="
@@ -64,7 +64,9 @@ echo "[*] SETUP: Granting storage permissions to service account: ${SA_EMAIL}"
 run_gcloud storage buckets add-iam-policy-binding "gs://${BUCKET_NAME}" --member="serviceAccount:${SA_EMAIL}" --role="roles/storage.objectAdmin" --project "${PROJECT_ID}" --quiet
 
 # Create a temporary startup script file
-cat <<EOF > /tmp/startup_script_t1496_002.sh
+# Use mktemp so concurrent runs cannot clobber each other's script.
+STARTUP_SCRIPT=$(mktemp /tmp/startup_script_t1496_002.XXXXXXXX.sh)
+cat <<EOF > "${STARTUP_SCRIPT}"
 #! /bin/bash
 # Generate a 50MB file
 dd if=/dev/zero of=/tmp/largefile bs=1M count=50
@@ -83,7 +85,7 @@ run_gcloud compute instances create "${INSTANCE_NAME}" \
     --subnet="${SUBNET}" \
     --scopes="https://www.googleapis.com/auth/cloud-platform" \
     --shielded-secure-boot \
-    --metadata-from-file="startup-script=/tmp/startup_script_t1496_002.sh" \
+    --metadata-from-file="startup-script=${STARTUP_SCRIPT}" \
     --no-address --quiet || { echo "Failed to create instance. Exiting."; exit 1; }
 
 # --- EXECUTION ---
@@ -108,9 +110,9 @@ run_gcloud logging read "protoPayload.methodName=\"storage.objects.create\" AND 
 
 # --- TEARDOWN ---
 echo "[*] TEARDOWN: Removing temporary instance, bucket and files..."
-run_gcloud compute instances delete "${INSTANCE_NAME}" --zone="${ZONE}" --project "${PROJECT_ID}" --quiet
-run_gcloud storage rm --recursive "gs://${BUCKET_NAME}" --project "${PROJECT_ID}" --quiet
-rm -f /tmp/startup_script_t1496_002.sh
+run_gcloud compute instances delete "${INSTANCE_NAME}" --zone="${ZONE}" --project "${PROJECT_ID}"
+run_gcloud storage rm --recursive "gs://${BUCKET_NAME}" --project "${PROJECT_ID}"
+rm -f "${STARTUP_SCRIPT}"
 
 echo ""
 echo "[+] T1496.002 Simulation and Coverage mapping complete."

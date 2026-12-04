@@ -88,7 +88,7 @@ run_gcloud logging read "protoPayload.serviceName:\"compute.googleapis.com\" AND
 
 # --- TEARDOWN ---
 echo "[*] TEARDOWN: Removing temporary security policy..."
-run_gcloud compute security-policies delete "${POLICY_NAME}" --project "${PROJECT_ID}" --quiet
+run_gcloud compute security-policies delete "${POLICY_NAME}" --project "${PROJECT_ID}"
 
 echo ""
 echo "[+] T1518.001 Simulation and Coverage mapping complete."

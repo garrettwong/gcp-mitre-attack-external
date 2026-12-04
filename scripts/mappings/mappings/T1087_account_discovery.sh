@@ -18,7 +18,7 @@ echo "====================================================================="
 
 # 1. Prevention / Organization Policies
 echo "[*] Checking associated Organization Policies..."
-run_gcloud org-policies describe constraints/iam.disableServiceAccountKeyCreation --project ${PROJECT_ID} || echo "Policy not found or error."
+run_gcloud org-policies describe constraints/iam.disableServiceAccountKeyCreation --project "${PROJECT_ID}" || echo "Policy not found or error."
 
 # 2. Detection / Security Command Center (SCC)
 if [ -n "${ORG_ID}" ]; then
@@ -32,7 +32,7 @@ fi
 
 # 3. Telemetry / Cloud Audit Logs
 echo "[*] Simulating Cloud Logging query for telemetry..."
-run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND (protoPayload.methodName=\"google.iam.v1.IAMPolicy.GetIamPolicy\" OR protoPayload.methodName=\"google.iam.admin.v1.ListServiceAccounts\")" --limit=5 --project ${PROJECT_ID}
+run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND (protoPayload.methodName=\"google.iam.v1.IAMPolicy.GetIamPolicy\" OR protoPayload.methodName=\"google.iam.admin.v1.ListServiceAccounts\")" --limit=5 --project "${PROJECT_ID}"
 
 echo ""
 echo "====================================================================="
@@ -55,7 +55,9 @@ echo "Listing all service accounts in the project..."
 run_gcloud iam service-accounts list --project "${PROJECT_ID}" --format="table(email, displayName)"
 
 echo "Listing project-level IAM policy (reveals users, groups, and service accounts)..."
-run_gcloud projects get-iam-policy "${PROJECT_ID}" --format="json" > /tmp/t1087_iam_policy.json
+# Use mktemp so concurrent runs cannot clobber each other's policy dump.
+POLICY_FILE=$(mktemp /tmp/t1087_iam_policy.XXXXXXXX.json)
+run_gcloud projects get-iam-policy "${PROJECT_ID}" --format="json" > "${POLICY_FILE}"
 
 echo "Listing IAM roles to identify potential privilege escalation paths..."
 run_gcloud iam roles list --project "${PROJECT_ID}" --limit 10 --format="table(name, title)"
@@ -70,7 +72,8 @@ run_gcloud logging read "protoPayload.methodName=(\"google.iam.v1.IAMPolicy.GetI
 
 # --- TEARDOWN ---
 echo "[*] TEARDOWN: Removing temporary service account..."
-run_gcloud iam service-accounts delete "${SA_EMAIL}" --project "${PROJECT_ID}" --quiet
+run_gcloud iam service-accounts delete "${SA_EMAIL}" --project "${PROJECT_ID}"
+rm -f "${POLICY_FILE}"
 
 echo ""
 echo "[+] T1087 Simulation and Coverage mapping complete."

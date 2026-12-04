@@ -86,7 +86,7 @@ run_gcloud logging read "protoPayload.methodName=\"v1.compute.instances.insert\"
 
 # --- TEARDOWN ---
 echo "[*] TEARDOWN: Removing temporary VM instance..."
-run_gcloud compute instances delete "${INSTANCE_NAME}" --project "${PROJECT_ID}" --zone "${ZONE}" --quiet
+run_gcloud compute instances delete "${INSTANCE_NAME}" --project "${PROJECT_ID}" --zone "${ZONE}"
 
 echo ""
 echo "[+] T1204 Simulation and Coverage mapping complete."

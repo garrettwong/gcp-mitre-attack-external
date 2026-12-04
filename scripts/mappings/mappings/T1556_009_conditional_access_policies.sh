@@ -24,7 +24,7 @@ echo "====================================================================="
 
 # 1. Prevention / Organization Policies
 echo "[*] Checking associated Organization Policies..."
-run_gcloud org-policies describe constraints/compute.disableSerialPortAccess --project ${PROJECT_ID} || echo "Policy not found or error."
+run_gcloud org-policies describe constraints/compute.disableSerialPortAccess --project "${PROJECT_ID}" || echo "Policy not found or error."
 
 # 2. Detection / Security Command Center (SCC)
 if [ -n "${ORG_ID}" ]; then
@@ -38,7 +38,7 @@ fi
 
 # 3. Telemetry / Cloud Audit Logs
 echo "[*] Simulating Cloud Logging query for telemetry..."
-run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND (protoPayload.serviceName:\"accesscontextmanager.googleapis.com\" OR protoPayload.methodName:\"SetIamPolicy\")" --limit=5 --project ${PROJECT_ID}
+run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND (protoPayload.serviceName:\"accesscontextmanager.googleapis.com\" OR protoPayload.methodName:\"SetIamPolicy\")" --limit=5 --project "${PROJECT_ID}"
 
 echo ""
 echo "====================================================================="
@@ -78,7 +78,7 @@ if [ -z "${ORG_ID}" ]; then
         --member="serviceAccount:${SA_EMAIL}" \
         --role="roles/browser" \
         --condition="expression=${CONDITION_EXPR},title=${CONDITION_TITLE},description=Testing" \
-        --project "${PROJECT_ID}" --quiet
+        --project "${PROJECT_ID}"
     
     # We use a custom role or browser role here as well to avoid basic role restriction
     run_gcloud projects add-iam-policy-binding "${PROJECT_ID}" \
@@ -92,11 +92,11 @@ if [ -z "${ORG_ID}" ]; then
     # --- VALIDATION ---
     echo "[*] VALIDATION: Verifying the condition was removed..."
     # Check if the member has the role WITHOUT a condition.
-    POLICY=$(run_gcloud projects get-iam-policy "${PROJECT_ID}" --format="json")
+    POLICY=$(run_gcloud projects get-iam-policy "${PROJECT_ID}" --format="json") || true
     
     # Use jq if available for better parsing
     if command -v jq &> /dev/null; then
-        HAS_CONDITION=$(echo "${POLICY}" | jq -r ".bindings[] | select(.members[] | contains(\"${SA_EMAIL}\")) | .condition // empty")
+        HAS_CONDITION=$(echo "${POLICY}" | jq -r ".bindings[] | select(.members[] | contains(\"${SA_EMAIL}\")) | .condition // empty") || true
         if [ -z "${HAS_CONDITION}" ] && echo "${POLICY}" | grep -q "${SA_EMAIL}"; then
              echo "[+] SUCCESS: Conditional Access Policy modification (condition removal) verified."
         else
@@ -126,13 +126,13 @@ if [ -z "${ORG_ID}" ]; then
         run_gcloud projects remove-iam-policy-binding "${PROJECT_ID}" \
             --member="serviceAccount:${SA_EMAIL}" \
             --role="${ROLE}" \
-            --project "${PROJECT_ID}" --quiet
+            --project "${PROJECT_ID}"
     done
-    run_gcloud iam service-accounts delete "${SA_EMAIL}" --project "${PROJECT_ID}" --quiet
+    run_gcloud iam service-accounts delete "${SA_EMAIL}" --project "${PROJECT_ID}"
 
 else
     echo "[*] ORG_ID detected. Attempting to use Access Context Manager (ACM) for simulation..."
-    POLICY_NAME=$(run_gcloud access-context-manager policies list --organization="${ORG_ID}" --format="value(name)" --limit=1)
+    POLICY_NAME=$(run_gcloud access-context-manager policies list --organization="${ORG_ID}" --format="value(name)" --limit=1) || true
     
     if [ -z "${POLICY_NAME}" ]; then
         echo "[!] No Access Context Manager policy found for the organization. (Permissions might be restricted)"

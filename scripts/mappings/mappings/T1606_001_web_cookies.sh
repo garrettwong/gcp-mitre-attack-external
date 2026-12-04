@@ -30,7 +30,7 @@ echo "====================================================================="
 # Setup cleanup trap
 cleanup() {
     echo "[*] Phase 3: Teardown - Cleaning up resources..."
-    run_gcloud iam service-accounts delete "${SA_EMAIL}" --project="${PROJECT_ID}" --quiet || true
+    run_gcloud iam service-accounts delete "${SA_EMAIL}" --project="${PROJECT_ID}" || true
 }
 trap cleanup EXIT
 
@@ -63,14 +63,14 @@ ACCESS_TOKEN=""
 
 while [[ -z "${ACCESS_TOKEN}" && ${RETRY_COUNT} -lt ${MAX_RETRIES} ]]; do
     echo "[*] Attempting to generate access token (Attempt $((RETRY_COUNT + 1))/${MAX_RETRIES})..."
-    ACCESS_TOKEN=$(run_gcloud auth print-access-token --impersonate-service-account="${SA_EMAIL}" --project="${PROJECT_ID}" 2>/dev/null)
+    ACCESS_TOKEN=$(run_gcloud auth print-access-token --impersonate-service-account="${SA_EMAIL}" --project="${PROJECT_ID}" 2>/dev/null) || true
     
     if [[ -z "${ACCESS_TOKEN}" ]]; then
         RETRY_COUNT=$((RETRY_COUNT + 1))
         if [[ ${RETRY_COUNT} -lt ${MAX_RETRIES} ]]; then
             SLEEP_TIME=$((RETRY_COUNT * 20))
             echo "[!] Token generation failed. Retrying in ${SLEEP_TIME}s..."
-            sleep ${SLEEP_TIME}
+            sleep "${SLEEP_TIME}"
         fi
     fi
 done

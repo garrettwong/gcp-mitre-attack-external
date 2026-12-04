@@ -18,7 +18,7 @@ source "$(dirname "$0")/../common.sh"
 PROJECT_ID="${PROJECT_SECURE:-mitre-secure}"
 SA_NAME="mitre-test-sa-$(date +%s)"
 SA_EMAIL="${SA_NAME}@${PROJECT_ID}.iam.gserviceaccount.com"
-KEY_FILE="/tmp/${SA_NAME}-key.json"
+KEY_FILE=$(mktemp "/tmp/${SA_NAME}-key.XXXXXXXX.json")
 
 echo "====================================================================="
 echo "Active Simulation for T1059.009 (Cloud API Abuse)..."
@@ -28,7 +28,7 @@ echo "====================================================================="
 # Setup cleanup trap to ensure the SA and Key are deleted
 cleanup() {
     echo "[*] Phase 3: Teardown - Cleaning up Service Account and Key..."
-    run_gcloud iam service-accounts delete "${SA_EMAIL}" --project="${PROJECT_ID}" --quiet || true
+    run_gcloud iam service-accounts delete "${SA_EMAIL}" --project="${PROJECT_ID}" || true
     rm -f "${KEY_FILE}"
 }
 trap cleanup EXIT

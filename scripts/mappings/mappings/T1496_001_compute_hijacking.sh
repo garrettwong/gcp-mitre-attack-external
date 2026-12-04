@@ -33,7 +33,7 @@ echo "====================================================================="
 # 1. Prevention / Organization Policies
 echo "[*] Checking associated Organization Policies..."
 # Check for policies that might restrict resource usage or unauthorized instance creation
-run_gcloud org-policies describe constraints/compute.disableInstanceAccessControlByEmail --project ${PROJECT_ID} || echo "Policy not found or error."
+run_gcloud org-policies describe constraints/compute.disableInstanceAccessControlByEmail --project "${PROJECT_ID}" || echo "Policy not found or error."
 
 # 2. Detection / Security Command Center (SCC)
 echo "[*] Querying Security Command Center for related findings..."
@@ -47,7 +47,7 @@ fi
 
 # 3. Telemetry / Cloud Audit Logs
 echo "[*] Simulating Cloud Logging query for telemetry..."
-run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.insert\"" --limit=5 --project ${PROJECT_ID}
+run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.insert\"" --limit=5 --project "${PROJECT_ID}"
 
 echo ""
 echo "====================================================================="
@@ -68,7 +68,9 @@ run_gcloud compute instances create "${INSTANCE_NAME}" \
 # --- EXECUTION ---
 echo "[*] EXECUTION: Simulating hijacking via CPU-intensive startup-script..."
 # Create a temporary startup script file
-cat <<EOF > /tmp/startup_script.sh
+# Use mktemp so concurrent runs cannot clobber each other's script.
+STARTUP_SCRIPT=$(mktemp /tmp/startup_script.XXXXXXXX.sh)
+cat <<EOF > "${STARTUP_SCRIPT}"
 #! /bin/bash
 # Simulate resource hijacking (e.g., crypto mining)
 while true; do :; done &
@@ -77,7 +79,7 @@ EOF
 run_gcloud compute instances add-metadata "${INSTANCE_NAME}" \
     --zone="${ZONE}" \
     --project "${PROJECT_ID}" \
-    --metadata-from-file="startup-script=/tmp/startup_script.sh" --quiet
+    --metadata-from-file="startup-script=${STARTUP_SCRIPT}" --quiet
 
 # --- VALIDATION ---
 echo "[*] VALIDATION: Verifying simulation intent and telemetry..."
@@ -97,8 +99,8 @@ run_gcloud logging read "protoPayload.methodName=\"v1.compute.instances.setMetad
 
 # --- TEARDOWN ---
 echo "[*] TEARDOWN: Removing temporary instance and files..."
-run_gcloud compute instances delete "${INSTANCE_NAME}" --zone="${ZONE}" --project "${PROJECT_ID}" --quiet
-rm -f /tmp/startup_script.sh
+run_gcloud compute instances delete "${INSTANCE_NAME}" --zone="${ZONE}" --project "${PROJECT_ID}"
+rm -f "${STARTUP_SCRIPT}"
 
 echo ""
 echo "[+] T1496.001 Simulation and Coverage mapping complete."
