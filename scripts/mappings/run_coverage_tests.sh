@@ -49,7 +49,7 @@ echo "Execution Errors      : $FAILED"
 echo "Pending Implementation: $MISSING_IMPLEMENTATION (Placeholder controls)"
 echo "--------------------------------------------------------"
 
-if [ $TOTAL -gt 0 ]; then
+if [ "$TOTAL" -gt 0 ]; then
     EXEC_PERCENT=$((PASSED * 100 / TOTAL))
     IMPL_PERCENT=$(((TOTAL - MISSING_IMPLEMENTATION) * 100 / TOTAL))
     
@@ -62,9 +62,9 @@ if [ $TOTAL -gt 0 ]; then
     echo -e "Execution Success Rate : ${COLOR_GREEN}${EXEC_PERCENT}%${COLOR_RESET}"
     
     # The actual implementation metric (27% default vs 100% target)
-    if [ $IMPL_PERCENT -eq 100 ]; then
+    if [ "$IMPL_PERCENT" -eq 100 ]; then
         echo -e "Actual Covered TTPs    : ${COLOR_GREEN}${IMPL_PERCENT}%${COLOR_RESET} (Target Achieved!)"
-    elif [ $IMPL_PERCENT -gt 27 ]; then
+    elif [ "$IMPL_PERCENT" -gt 27 ]; then
         echo -e "Actual Covered TTPs    : ${COLOR_YELLOW}${IMPL_PERCENT}%${COLOR_RESET} (Progressing from 27%)"
     else
         echo -e "Actual Covered TTPs    : ${COLOR_RED}${IMPL_PERCENT}%${COLOR_RESET} (Baseline/Default state)"

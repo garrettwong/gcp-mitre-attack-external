@@ -47,7 +47,7 @@ done
 # --- 3. Prevention / Organization Policies ---
 echo "[*] Checking associated Organization Policies..."
 # MFA is often enforced via Org Policies or Identity Platform settings.
-run_gcloud org-policies describe constraints/iam.disableServiceAccountKeyCreation --project ${PROJECT_ID} || echo "Policy check complete."
+run_gcloud org-policies describe constraints/iam.disableServiceAccountKeyCreation --project "${PROJECT_ID}" || echo "Policy check complete."
 
 # --- 4. Detection / Security Command Center (SCC) ---
 echo "[*] Querying Security Command Center for related findings..."
@@ -62,7 +62,7 @@ fi
 # --- 5. Telemetry / Cloud Audit Logs (Validation) ---
 echo "[*] Simulating Cloud Logging query for telemetry..."
 # Query for failed login attempts or Identity Platform events
-run_gcloud logging read "protoPayload.serviceName=\"identitytoolkit.googleapis.com\"" --limit=5 --project ${PROJECT_ID} || echo "No identitytoolkit logs found."
+run_gcloud logging read "protoPayload.serviceName=\"identitytoolkit.googleapis.com\"" --limit=5 --project "${PROJECT_ID}" || echo "No identitytoolkit logs found."
 
 # --- 6. Teardown ---
 echo "[*] Cleaning up simulation environment..."

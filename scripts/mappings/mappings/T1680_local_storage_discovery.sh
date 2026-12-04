@@ -19,7 +19,7 @@ echo "====================================================================="
 
 # 1. Prevention / Organization Policies
 echo "[*] Checking associated Organization Policies..."
-run_gcloud org-policies describe constraints/compute.disableSerialPortAccess --project ${PROJECT_ID} 2>/dev/null || echo "Policy constraints/compute.disableSerialPortAccess not found or error."
+run_gcloud org-policies describe constraints/compute.disableSerialPortAccess --project "${PROJECT_ID}" 2>/dev/null || echo "Policy constraints/compute.disableSerialPortAccess not found or error."
 
 # 2. Detection / Security Command Center (SCC)
 # In a real environment, we'd query for findings. 
@@ -35,7 +35,7 @@ fi
 
 # 3. Telemetry / Cloud Audit Logs
 echo "[*] Simulating Cloud Logging query for telemetry..."
-run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.compute.v1.Disks.List\"" --limit=5 --project ${PROJECT_ID}
+run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.compute.v1.Disks.List\"" --limit=5 --project "${PROJECT_ID}"
 
 echo ""
 echo "====================================================================="
@@ -46,7 +46,7 @@ echo "====================================================================="
 echo "[*] SETUP: Creating a temporary disk to discover..."
 DISK_NAME="ttp-sim-t1680-$(date +%s)"
 # Dynamically detect a valid zone or default to us-east1-b
-ZONE=$(run_gcloud compute disks list --project "${PROJECT_ID}" --limit 1 --format="value(zone.basename())")
+ZONE=$(run_gcloud compute disks list --project "${PROJECT_ID}" --limit 1 --format="value(zone.basename())") || true
 ZONE="${ZONE:-us-east1-b}"
 
 echo "[*] Using zone: ${ZONE}"
@@ -88,7 +88,7 @@ run_gcloud logging read "protoPayload.methodName:(\"v1.Disks.Insert\" OR \"v1.Di
 # --- TEARDOWN ---
 if [ "$CREATED_DISK" = true ]; then
     echo "[*] TEARDOWN: Removing temporary resource..."
-    run_gcloud compute disks delete "${DISK_NAME}" --project "${PROJECT_ID}" --zone "${ZONE}" --quiet
+    run_gcloud compute disks delete "${DISK_NAME}" --project "${PROJECT_ID}" --zone "${ZONE}"
 fi
 
 echo ""

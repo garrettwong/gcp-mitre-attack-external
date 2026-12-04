@@ -20,7 +20,7 @@ echo "====================================================================="
 echo "[*] Checking associated Organization Policies..."
 # No specific org policy directly prevents log enumeration if the user has permissions, 
 # but constraints on logging might be relevant.
-run_gcloud org-policies describe constraints/compute.disableSerialPortLogging --project ${PROJECT_ID} || echo "Policy constraints/compute.disableSerialPortLogging not found or error."
+run_gcloud org-policies describe constraints/compute.disableSerialPortLogging --project "${PROJECT_ID}" || echo "Policy constraints/compute.disableSerialPortLogging not found or error."
 
 # 2. Detection / Security Command Center (SCC)
 if [ -n "${ORG_ID}" ]; then
@@ -34,7 +34,7 @@ fi
 
 # 3. Telemetry / Cloud Audit Logs
 echo "[*] Simulating Cloud Logging query for telemetry..."
-run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND (protoPayload.methodName=\"google.logging.v2.ConfigServiceV2.ListSinks\" OR protoPayload.methodName=\"google.logging.v2.LoggingServiceV2.ListLogs\")" --limit=5 --project ${PROJECT_ID}
+run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND (protoPayload.methodName=\"google.logging.v2.ConfigServiceV2.ListSinks\" OR protoPayload.methodName=\"google.logging.v2.LoggingServiceV2.ListLogs\")" --limit=5 --project "${PROJECT_ID}"
 
 echo ""
 echo "====================================================================="
@@ -82,7 +82,7 @@ run_gcloud logging read "protoPayload.serviceName=\"logging.googleapis.com\" AND
 
 # --- TEARDOWN ---
 echo "[*] TEARDOWN: Removing temporary log sink..."
-run_gcloud logging sinks delete "${SINK_NAME}" --project "${PROJECT_ID}" --quiet
+run_gcloud logging sinks delete "${SINK_NAME}" --project "${PROJECT_ID}"
 
 echo ""
 echo "[+] T1654 Simulation and Coverage mapping complete."

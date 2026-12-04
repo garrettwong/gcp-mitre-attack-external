@@ -28,7 +28,7 @@ echo "====================================================================="
 # 1. Prevention / Organization Policies
 echo "[*] Checking associated Organization Policies..."
 # For serverless, common policies might restrict allowed ingress or VPC SC
-run_gcloud org-policies describe constraints/cloudfunctions.allowedIngressSettings --project ${PROJECT_ID} || echo "Policy cloudfunctions.allowedIngressSettings not found or error."
+run_gcloud org-policies describe constraints/cloudfunctions.allowedIngressSettings --project "${PROJECT_ID}" || echo "Policy cloudfunctions.allowedIngressSettings not found or error."
 
 # 2. Detection / Security Command Center (SCC)
 echo "[*] Querying Security Command Center for related findings..."
@@ -42,7 +42,7 @@ fi
 
 # 3. Telemetry / Cloud Audit Logs
 echo "[*] Simulating Cloud Logging query for telemetry..."
-run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND protoPayload.serviceName=\"cloudfunctions.googleapis.com\"" --limit=5 --project ${PROJECT_ID}
+run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND protoPayload.serviceName=\"cloudfunctions.googleapis.com\"" --limit=5 --project "${PROJECT_ID}"
 
 echo ""
 echo "====================================================================="
@@ -109,7 +109,7 @@ run_gcloud logging read "protoPayload.serviceName=\"cloudfunctions.googleapis.co
 
 # --- TEARDOWN ---
 echo "[*] TEARDOWN: Deleting the temporary Cloud Function and local files..."
-run_gcloud functions delete "${FUNCTION_NAME}" --region "${REGION}" --project "${PROJECT_ID}" --quiet
+run_gcloud functions delete "${FUNCTION_NAME}" --region "${REGION}" --project "${PROJECT_ID}"
 rm -rf "${TEMP_DIR}"
 
 echo "[*] TEARDOWN: Removing temporary IAM bindings..."
@@ -118,7 +118,7 @@ for SA in "${PROJECT_NUMBER}-compute@developer.gserviceaccount.com" "${PROJECT_N
     run_gcloud projects remove-iam-policy-binding "${PROJECT_ID}" \
         --member="serviceAccount:${SA}" \
         --role="${ROLE}" \
-        --condition=None --quiet
+        --condition=None
   done
 done
 

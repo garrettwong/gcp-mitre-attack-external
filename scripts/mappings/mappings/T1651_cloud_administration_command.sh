@@ -45,7 +45,7 @@ echo "====================================================================="
 
 # --- SETUP ---
 echo "[*] SETUP: Finding a suitable network/subnet..."
-SUBNET=$(run_gcloud compute networks subnets list --regions="${ZONE%-*}" --format="value(name)" --limit=1)
+SUBNET=$(run_gcloud compute networks subnets list --regions="${ZONE%-*}" --format="value(name)" --limit=1) || true
 NETWORK_URL=$(run_gcloud compute networks subnets describe "$SUBNET" --region="${ZONE%-*}" --format="value(network)")
 NETWORK=$(echo "$NETWORK_URL" | rev | cut -d/ -f1 | rev)
 
@@ -114,7 +114,7 @@ if [ "$CREATED_INSTANCE" = true ]; then
     run_gcloud compute instances delete "${INSTANCE_NAME}" \
         --project "${PROJECT_ID}" \
         --zone "${ZONE}" \
-        --quiet
+       
 fi
 
 echo ""

@@ -5,12 +5,12 @@ source "$(dirname "$0")/common.sh"
 
 function __get_org_id() {
   ORG_ID=$(run_gcloud organizations list --format='value(ID)')
-  echo $ORG_ID
+  echo "$ORG_ID"
 }
 
 function org_policy_list() {
   ORG_ID=$(__get_org_id)
-  run_gcloud beta resource-manager org-policies list --organization $ORG_ID
+  run_gcloud beta resource-manager org-policies list --organization "$ORG_ID"
 }
 
 function org_iam_policy_modify() {
@@ -18,6 +18,6 @@ function org_iam_policy_modify() {
 
   run_gcloud beta resource-manager org-policies \
     enable-enforce  compute.disableSerialPortAccess \
-    --project=$PROJECT_ID
+    --project="$PROJECT_ID"
 }
 

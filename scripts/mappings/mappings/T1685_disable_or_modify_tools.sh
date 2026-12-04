@@ -20,7 +20,7 @@ echo "====================================================================="
 echo "[*] Checking associated Organization Policies..."
 # Note: There isn't a direct "Disable Asset Inventory" org policy, 
 # but we check general security posture policies.
-run_gcloud org-policies describe constraints/compute.disableSerialPortAccess --project ${PROJECT_ID} 2>/dev/null || echo "Policy not found or error."
+run_gcloud org-policies describe constraints/compute.disableSerialPortAccess --project "${PROJECT_ID}" 2>/dev/null || echo "Policy not found or error."
 
 # 2. Detection / Security Command Center (SCC)
 if [ -n "${ORG_ID}" ]; then
@@ -34,7 +34,7 @@ fi
 
 # 3. Telemetry / Cloud Audit Logs
 echo "[*] Simulating Cloud Logging query for telemetry..."
-run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND protoPayload.serviceName=\"cloudasset.googleapis.com\"" --limit=5 --project ${PROJECT_ID}
+run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND protoPayload.serviceName=\"cloudasset.googleapis.com\"" --limit=5 --project "${PROJECT_ID}"
 
 echo ""
 echo "====================================================================="
@@ -73,7 +73,7 @@ run_gcloud asset feeds update "${FEED_ID}" \
     --add-asset-types="compute.googleapis.com/Disk"
 
 echo "[!] Deleting the feed (Disabling the tool)..."
-run_gcloud asset feeds delete "${FEED_ID}" --project "${PROJECT_ID}" --quiet
+run_gcloud asset feeds delete "${FEED_ID}" --project "${PROJECT_ID}"
 
 # --- VALIDATION ---
 echo "[*] VALIDATION: Verifying telemetry..."
@@ -85,8 +85,8 @@ run_gcloud logging read "protoPayload.serviceName=\"cloudasset.googleapis.com\" 
 
 # --- TEARDOWN ---
 echo "[*] TEARDOWN: Cleaning up temporary resources..."
-run_gcloud asset feeds delete "${FEED_ID}" --project "${PROJECT_ID}" --quiet 2>/dev/null || echo "Feed already deleted."
-run_gcloud pubsub topics delete "${TOPIC_NAME}" --project "${PROJECT_ID}" --quiet
+run_gcloud asset feeds delete "${FEED_ID}" --project "${PROJECT_ID}" 2>/dev/null || echo "Feed already deleted."
+run_gcloud pubsub topics delete "${TOPIC_NAME}" --project "${PROJECT_ID}"
 
 echo ""
 echo "[+] T1685 Simulation and Coverage mapping complete."
