@@ -34,7 +34,7 @@ echo "====================================================================="
 # 1. Prevention / Organization Policies
 echo "[*] Checking associated Organization Policies..."
 # While there isn't a direct "Direct Network Flood" policy, we check for related network constraints
-run_gcloud org-policies describe constraints/compute.disableVpcExternalIpv6 --project ${PROJECT_ID} || echo "Policy not found or error."
+run_gcloud org-policies describe constraints/compute.disableVpcExternalIpv6 --project "${PROJECT_ID}" || echo "Policy not found or error."
 
 # 2. Detection / Security Command Center (SCC)
 echo "[*] Querying Security Command Center for related findings..."
@@ -48,7 +48,7 @@ fi
 
 # 3. Telemetry / Cloud Audit Logs
 echo "[*] Simulating Cloud Logging query for telemetry..."
-run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.insert\"" --limit=5 --project ${PROJECT_ID}
+run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.insert\"" --limit=5 --project "${PROJECT_ID}"
 
 echo ""
 echo "====================================================================="
@@ -70,7 +70,9 @@ TARGET_IP=$(run_gcloud compute instances describe "${TARGET_NAME}" --zone="${ZON
 echo "[*] SETUP: Target Internal IP: ${TARGET_IP}"
 
 # Create a temporary startup script for the attacker
-cat <<EOF > /tmp/startup_script_t1498_001.sh
+# Use mktemp so concurrent runs cannot clobber each other's script.
+STARTUP_SCRIPT=$(mktemp /tmp/startup_script_t1498_001.XXXXXXXX.sh)
+cat <<EOF > "${STARTUP_SCRIPT}"
 #! /bin/bash
 # Install tool for flooding (iperf3 or just use /dev/urandom with nc)
 apt-get update && apt-get install -y iperf3 netcat-openbsd
@@ -91,7 +93,7 @@ run_gcloud compute instances create "${ATTACKER_NAME}" \
     --network="${NETWORK}" \
     --subnet="${SUBNET}" \
     --shielded-secure-boot \
-    --metadata-from-file="startup-script=/tmp/startup_script_t1498_001.sh" \
+    --metadata-from-file="startup-script=${STARTUP_SCRIPT}" \
     --no-address --quiet || { echo "Failed to create attacker instance. Exiting."; exit 1; }
 
 # --- EXECUTION ---
@@ -109,9 +111,9 @@ run_gcloud logging read "resource.type=\"gce_subnetwork\" AND jsonPayload.connec
 
 # --- TEARDOWN ---
 echo "[*] TEARDOWN: Removing temporary instances..."
-run_gcloud compute instances delete "${ATTACKER_NAME}" --zone="${ZONE}" --project "${PROJECT_ID}" --quiet
-run_gcloud compute instances delete "${TARGET_NAME}" --zone="${ZONE}" --project "${PROJECT_ID}" --quiet
-rm -f /tmp/startup_script_t1498_001.sh
+run_gcloud compute instances delete "${ATTACKER_NAME}" --zone="${ZONE}" --project "${PROJECT_ID}"
+run_gcloud compute instances delete "${TARGET_NAME}" --zone="${ZONE}" --project "${PROJECT_ID}"
+rm -f "${STARTUP_SCRIPT}"
 
 echo ""
 echo "[+] T1498.001 Simulation and Coverage mapping complete."

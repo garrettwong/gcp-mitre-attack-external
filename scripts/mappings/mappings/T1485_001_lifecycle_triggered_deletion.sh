@@ -37,17 +37,17 @@ EOF
 # --- 2. Execution ---
 echo "[*] Phase 2: Execution - Applying aggressive lifecycle policy to trigger data deletion..."
 # Capture output and error
+EXEC_STATUS=0
 EXEC_OUTPUT=$(run_gcloud storage buckets update "gs://${BUCKET_NAME}" \
-    --lifecycle-file="${LIFECYCLE_FILE}" 2>&1)
-EXEC_STATUS=$?
+    --lifecycle-file="${LIFECYCLE_FILE}" 2>&1) || EXEC_STATUS=$?
 
 # --- 3. Validation ---
 echo "[*] Phase 3: Validation - Analyzing results..."
 if [ "$SIMULATE_GCP" = "true" ]; then
     echo "[+] Validation: (Simulated) Lifecycle policy update verified via mock audit logs."
-elif [ $EXEC_STATUS -eq 0 ]; then
+elif [ "$EXEC_STATUS" -eq 0 ]; then
     # Verify the lifecycle policy was set
-    LIFECYCLE_CHECK=$(run_gcloud storage buckets describe "gs://${BUCKET_NAME}" --format="json" 2>&1)
+    LIFECYCLE_CHECK=$(run_gcloud storage buckets describe "gs://${BUCKET_NAME}" --format="json" 2>&1) || true
     if echo "$LIFECYCLE_CHECK" | grep -qi "lifecycle"; then
         echo "[+] Validation: Lifecycle policy successfully applied. TTP EXECUTED."
     else
@@ -67,7 +67,7 @@ if [ -f "${LIFECYCLE_FILE}" ]; then
     echo "[+] Removed local lifecycle file."
 fi
 
-run_gcloud storage buckets delete "gs://${BUCKET_NAME}" --quiet > /dev/null 2>&1
+run_gcloud storage buckets delete "gs://${BUCKET_NAME}" > /dev/null 2>&1
 echo "[+] Deleted Storage Bucket gs://${BUCKET_NAME}."
 
 echo "====================================================================="

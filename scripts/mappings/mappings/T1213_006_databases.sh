@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
 source "$(dirname "$0")/../common.sh"
+
+# bq is called directly (not via a run_ wrapper) throughout this script.
+require_cmd bq "install the Google Cloud SDK: https://cloud.google.com/sdk/docs/install"
 # MITRE ATT&CK Mapping Script
 # Technique: T1213.006 - Data from Information Repositories: Databases
 # Tactics: collection
@@ -21,7 +24,7 @@ echo "====================================================================="
 # 1. Prevention / Organization Policies (If Applicable)
 echo "[*] Checking associated Organization Policies..."
 # Disabling public IP for Cloud SQL might be a relevant org policy
-run_gcloud org-policies describe constraints/sql.restrictPublicIp --project ${PROJECT_ID} --quiet || echo "Policy sql.restrictPublicIp not found or error."
+run_gcloud org-policies describe constraints/sql.restrictPublicIp --project "${PROJECT_ID}" --quiet || echo "Policy sql.restrictPublicIp not found or error."
 
 # 2. Detection / Security Command Center (SCC)
 if [ -n "${ORG_ID}" ]; then
@@ -35,7 +38,7 @@ fi
 
 # 3. Telemetry / Cloud Audit Logs
 echo "[*] Simulating Cloud Logging query for telemetry..."
-run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"jobservice.jobcompleted\"" --limit=5 --project ${PROJECT_ID}
+run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"jobservice.jobcompleted\"" --limit=5 --project "${PROJECT_ID}"
 
 echo ""
 echo "====================================================================="

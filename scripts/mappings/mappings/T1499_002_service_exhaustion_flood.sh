@@ -40,7 +40,7 @@ echo -e "${BLUE}================================================================
 
 # 1. Prevention / Organization Policies
 echo -e "${YELLOW}[*] Checking associated Organization Policies...${NC}"
-run_gcloud org-policies describe constraints/compute.disableVpcExternalIpv6 --project ${PROJECT_ID} || echo "Policy not found or error."
+run_gcloud org-policies describe constraints/compute.disableVpcExternalIpv6 --project "${PROJECT_ID}" || echo "Policy not found or error."
 
 # 2. Detection / Security Command Center (SCC)
 echo -e "${YELLOW}[*] Querying Security Command Center for related findings...${NC}"
@@ -54,7 +54,7 @@ fi
 
 # 3. Telemetry / Cloud Audit Logs
 echo -e "${YELLOW}[*] Simulating Cloud Logging query for telemetry...${NC}"
-run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.insert\"" --limit=5 --project ${PROJECT_ID}
+run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.insert\"" --limit=5 --project "${PROJECT_ID}"
 
 echo ""
 echo -e "${BLUE}=====================================================================${NC}"
@@ -64,7 +64,9 @@ echo -e "${BLUE}================================================================
 # --- SETUP ---
 echo -e "${YELLOW}[*] SETUP: Creating Target VM (Web Service)...${NC}"
 # Startup script to run a simple web server
-cat <<EOF > /tmp/target_startup_t1499_002.sh
+# Use mktemp so concurrent runs cannot clobber each other's script.
+TARGET_STARTUP=$(mktemp /tmp/target_startup_t1499_002.XXXXXXXX.sh)
+cat <<EOF > "${TARGET_STARTUP}"
 #! /bin/bash
 apt-get update && apt-get install -y nginx
 systemctl start nginx
@@ -77,14 +79,16 @@ run_gcloud compute instances create "${TARGET_NAME}" \
     --network="${NETWORK}" \
     --subnet="${SUBNET}" \
     --shielded-secure-boot \
-    --metadata-from-file="startup-script=/tmp/target_startup_t1499_002.sh" \
+    --metadata-from-file="startup-script=${TARGET_STARTUP}" \
     --no-address --quiet || { echo -e "${RED}Failed to create target instance. Exiting.${NC}"; exit 1; }
 
 TARGET_IP=$(run_gcloud compute instances describe "${TARGET_NAME}" --zone="${ZONE}" --project "${PROJECT_ID}" --format="get(networkInterfaces[0].networkIP)")
 echo -e "${GREEN}[*] SETUP: Target Internal IP: ${TARGET_IP}${NC}"
 
 # Create a temporary startup script for the attacker
-cat <<EOF > /tmp/attacker_startup_t1499_002.sh
+# Use mktemp so concurrent runs cannot clobber each other's script.
+ATTACKER_STARTUP=$(mktemp /tmp/attacker_startup_t1499_002.XXXXXXXX.sh)
+cat <<EOF > "${ATTACKER_STARTUP}"
 #! /bin/bash
 apt-get update && apt-get install -y apache2-utils
 
@@ -101,7 +105,7 @@ run_gcloud compute instances create "${ATTACKER_NAME}" \
     --network="${NETWORK}" \
     --subnet="${SUBNET}" \
     --shielded-secure-boot \
-    --metadata-from-file="startup-script=/tmp/attacker_startup_t1499_002.sh" \
+    --metadata-from-file="startup-script=${ATTACKER_STARTUP}" \
     --no-address --quiet || { echo -e "${RED}Failed to create attacker instance. Exiting.${NC}"; exit 1; }
 
 # --- EXECUTION ---
@@ -114,7 +118,7 @@ sleep 180
 
 # Check for logs indicating high traffic or potential DoS
 echo -e "${YELLOW}Checking Cloud Logging for HTTP request spikes (if Load Balancing/Logging enabled)...${NC}"
-run_gcloud logging read "resource.type=\"gce_instance\" AND resource.labels.instance_id=\"$(run_gcloud compute instances describe ${TARGET_NAME} --zone=${ZONE} --project=${PROJECT_ID} --format='get(id)')\"" \
+run_gcloud logging read "resource.type=\"gce_instance\" AND resource.labels.instance_id=\"$(run_gcloud compute instances describe "${TARGET_NAME}" --zone="${ZONE}" --project="${PROJECT_ID}" --format='get(id)')\"" \
     --project "${PROJECT_ID}" --limit 10
 
 # Check VPC Flow Logs for high connection count to target
@@ -124,9 +128,9 @@ run_gcloud logging read "resource.type=\"gce_subnetwork\" AND jsonPayload.connec
 
 # --- TEARDOWN ---
 echo -e "${YELLOW}[*] TEARDOWN: Removing temporary instances...${NC}"
-run_gcloud compute instances delete "${ATTACKER_NAME}" --zone="${ZONE}" --project "${PROJECT_ID}" --quiet
-run_gcloud compute instances delete "${TARGET_NAME}" --zone="${ZONE}" --project "${PROJECT_ID}" --quiet
-rm -f /tmp/target_startup_t1499_002.sh /tmp/attacker_startup_t1499_002.sh
+run_gcloud compute instances delete "${ATTACKER_NAME}" --zone="${ZONE}" --project "${PROJECT_ID}"
+run_gcloud compute instances delete "${TARGET_NAME}" --zone="${ZONE}" --project "${PROJECT_ID}"
+rm -f "${TARGET_STARTUP}" "${ATTACKER_STARTUP}"
 
 echo ""
 echo -e "${GREEN}[+] T1499.002 Simulation and Coverage mapping complete.${NC}"

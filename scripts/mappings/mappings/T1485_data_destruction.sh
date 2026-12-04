@@ -73,7 +73,7 @@ else
     sleep 20
     # Search for the bucket deletion event
     LOG_RESULTS=$(run_gcloud logging read "protoPayload.methodName=\"storage.buckets.delete\" AND protoPayload.resourceName=\"projects/_/buckets/${BUCKET_NAME}\"" \
-        --project "${PROJECT_ID}" --limit 1 --format="table(timestamp, protoPayload.methodName, protoPayload.authenticationInfo.principalEmail)")
+        --project "${PROJECT_ID}" --limit 1 --format="table(timestamp, protoPayload.methodName, protoPayload.authenticationInfo.principalEmail)") || true
     
     if [[ -n "$LOG_RESULTS" && "$LOG_RESULTS" != *"TIMESTAMP"* ]]; then
         echo "[+] SUCCESS: Data destruction event found in Cloud Audit Logs."
