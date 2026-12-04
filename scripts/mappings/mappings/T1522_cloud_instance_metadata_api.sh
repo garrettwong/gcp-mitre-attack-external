@@ -50,20 +50,22 @@ INSTANCE_NAME="ttp-sim-t1522-$(date +%s)"
 ZONE="us-east1-b"
 
 # Identify a network to use
-NETWORK=$(run_gcloud compute networks list --limit 1 --format="value(name)" --project "${PROJECT_ID}")
+NETWORK=$(run_gcloud compute networks list --limit 1 --format="value(name)" --project "${PROJECT_ID}") || true
 if [ -z "${NETWORK}" ]; then
     echo "[!] No networks found. Attempting to use 'default'."
     NETWORK="default"
 fi
 
-SUBNET=$(run_gcloud compute networks subnets list --network="${NETWORK}" --regions="us-east1" --limit 1 --format="value(name)" --project "${PROJECT_ID}")
+SUBNET=$(run_gcloud compute networks subnets list --network="${NETWORK}" --regions="us-east1" --limit 1 --format="value(name)" --project "${PROJECT_ID}") || true
 
 echo "[*] SETUP: Creating a temporary VM to simulate Metadata API access: ${INSTANCE_NAME}"
 echo "[*] Using network: ${NETWORK}, subnet: ${SUBNET}"
 
 # Create the startup script file
+# Use mktemp so concurrent runs cannot clobber each other's script.
+STARTUP_SCRIPT=$(mktemp /tmp/startup_script_t1522.XXXXXXXX.sh)
 # This script specifically targets the GCP Metadata server to retrieve the default token.
-cat <<EOF > /tmp/startup_script_t1522.sh
+cat <<EOF > "${STARTUP_SCRIPT}"
 #!/bin/bash
 echo "--- Starting TTP Simulation T1522 ---"
 # Attempt to retrieve the default service account token
@@ -88,7 +90,7 @@ run_gcloud compute instances create "${INSTANCE_NAME}" \
     $( [ -n "${SUBNET}" ] && echo "--subnet=${SUBNET}" ) \
     --no-address \
     --shielded-secure-boot \
-    --metadata-from-file="startup-script=/tmp/startup_script_t1522.sh" \
+    --metadata-from-file="startup-script=${STARTUP_SCRIPT}" \
     --project "${PROJECT_ID}" \
     --scopes="https://www.googleapis.com/auth/cloud-platform" \
     --quiet
@@ -99,9 +101,9 @@ MAX_RETRIES=15
 RETRY_COUNT=0
 SIM_SUCCESS=false
 
-while [ $RETRY_COUNT -lt $MAX_RETRIES ]; do
+while [ "$RETRY_COUNT" -lt "$MAX_RETRIES" ]; do
     echo "Checking serial port output (Attempt $((RETRY_COUNT+1))/$MAX_RETRIES)..."
-    OUTPUT=$(run_gcloud compute instances get-serial-port-output "${INSTANCE_NAME}" --zone="${ZONE}" --project "${PROJECT_ID}" 2>/dev/null)
+    OUTPUT=$(run_gcloud compute instances get-serial-port-output "${INSTANCE_NAME}" --zone="${ZONE}" --project "${PROJECT_ID}" 2>/dev/null) || true
     
     if echo "$OUTPUT" | grep -q "Simulation complete."; then
         echo "[+] Simulation finished on instance."
@@ -124,8 +126,8 @@ fi
 
 # --- TEARDOWN ---
 echo "[*] TEARDOWN: Removing temporary VM and local script..."
-run_gcloud compute instances delete "${INSTANCE_NAME}" --zone="${ZONE}" --project "${PROJECT_ID}" --quiet
-rm /tmp/startup_script_t1522.sh
+run_gcloud compute instances delete "${INSTANCE_NAME}" --zone="${ZONE}" --project "${PROJECT_ID}"
+rm -f "${STARTUP_SCRIPT}"
 
 echo ""
 echo "⭐ [+] T1522 Simulation and Coverage mapping complete."

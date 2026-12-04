@@ -82,15 +82,15 @@ MAX_RETRIES=12
 RETRY_COUNT=0
 ID_TOKEN=""
 
-while [ $RETRY_COUNT -lt $MAX_RETRIES ]; do
+while [ "$RETRY_COUNT" -lt "$MAX_RETRIES" ]; do
     echo "[*] Attempting to generate ID token... (Attempt $((RETRY_COUNT+1))/$MAX_RETRIES)"
     # We use impersonation to generate an ID token, which is the programmatic version of a web session cookie for IAP-protected resources.
-    ID_TOKEN=$(run_gcloud auth print-identity-token --impersonate-service-account="${SA_EMAIL}" --include-email --quiet 2>/dev/null | tr -d '\n\r')
+    ID_TOKEN=$(run_gcloud auth print-identity-token --impersonate-service-account="${SA_EMAIL}" --include-email --quiet 2>/dev/null | tr -d '\n\r') || true
     if [ -n "${ID_TOKEN}" ] && [[ ! "${ID_TOKEN}" =~ "ERROR" ]]; then
         break
     fi
     RETRY_COUNT=$((RETRY_COUNT+1))
-    [ $RETRY_COUNT -lt $MAX_RETRIES ] && sleep 10
+    [ "$RETRY_COUNT" -lt "$MAX_RETRIES" ] && sleep 10
 done
 
 if [ -z "${ID_TOKEN}" ]; then
@@ -135,8 +135,8 @@ if [ "$CREATED_SA" = true ]; then
     echo "[*] TEARDOWN: Cleaning up temporary resources..."
     run_gcloud projects remove-iam-policy-binding "${PROJECT_ID}" \
         --member="serviceAccount:${SA_EMAIL}" \
-        --role="roles/viewer" --condition=None --quiet > /dev/null
-    run_gcloud iam service-accounts delete "${SA_EMAIL}" --project "${PROJECT_ID}" --quiet
+        --role="roles/viewer" --condition=None > /dev/null
+    run_gcloud iam service-accounts delete "${SA_EMAIL}" --project "${PROJECT_ID}"
 fi
 
 echo ""

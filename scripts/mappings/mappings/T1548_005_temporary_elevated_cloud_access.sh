@@ -76,9 +76,7 @@ sleep 60
 echo "[*] EXECUTION: Simulating temporary elevated access via token generation (impersonation)..."
 echo "Requesting short-lived access token for ${TARGET_SA_EMAIL}..."
 # Using --impersonate-service-account flag with run_gcloud
-run_gcloud auth print-access-token --impersonate-service-account="${TARGET_SA_EMAIL}" --quiet > /dev/null
-
-if [ $? -eq 0 ]; then
+if run_gcloud auth print-access-token --impersonate-service-account="${TARGET_SA_EMAIL}" --quiet > /dev/null; then
     echo "[+] Successfully generated temporary access token via impersonation."
 else
     echo "[-] Failed to generate access token. Note: IAM propagation can sometimes take longer than 60s."
@@ -99,10 +97,10 @@ echo "[*] TEARDOWN: Cleaning up simulation resources..."
 run_gcloud iam service-accounts remove-iam-policy-binding "${TARGET_SA_EMAIL}" \
     --member="${ACCOUNT_TYPE}:${CURRENT_ACCOUNT}" \
     --role="roles/iam.serviceAccountTokenCreator" \
-    --project "${PROJECT_ID}" --quiet
+    --project "${PROJECT_ID}"
 
 # Delete the SA
-run_gcloud iam service-accounts delete "${TARGET_SA_EMAIL}" --project "${PROJECT_ID}" --quiet
+run_gcloud iam service-accounts delete "${TARGET_SA_EMAIL}" --project "${PROJECT_ID}"
 
 echo ""
 echo "[+] T1548.005 Simulation and Coverage mapping complete."

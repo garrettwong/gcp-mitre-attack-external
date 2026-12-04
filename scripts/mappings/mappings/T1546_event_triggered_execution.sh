@@ -15,7 +15,7 @@ echo "====================================================================="
 
 # 1. Prevention / Organization Policies
 echo "[*] Checking associated Organization Policies..."
-run_gcloud org-policies describe constraints/iam.disableServiceAccountKeyCreation --project ${PROJECT_ID} 2>/dev/null || echo "Policy not found."
+run_gcloud org-policies describe constraints/iam.disableServiceAccountKeyCreation --project "${PROJECT_ID}" 2>/dev/null || echo "Policy not found."
 
 # 2. Detection / Security Command Center (SCC)
 if [ -n "${ORG_ID}" ]; then
@@ -29,7 +29,7 @@ fi
 
 # 3. Telemetry / Cloud Audit Logs
 echo "[*] Simulating Cloud Logging query for telemetry..."
-run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND (protoPayload.methodName:\"storage.buckets.update\" OR protoPayload.methodName:\"pubsub.topics.create\")" --limit=5 --project ${PROJECT_ID}
+run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND (protoPayload.methodName:\"storage.buckets.update\" OR protoPayload.methodName:\"pubsub.topics.create\")" --limit=5 --project "${PROJECT_ID}"
 
 echo ""
 echo "====================================================================="
@@ -80,11 +80,13 @@ echo "Waiting 15 seconds for notification to propagate..."
 sleep 15
 
 echo "Pulling message from Pub/Sub subscription..."
-PULL_RESULT=$(run_gcloud pubsub subscriptions pull "${SUBSCRIPTION_NAME}" --auto-ack --limit=1 --format="json" --project "${PROJECT_ID}")
+PULL_RESULT=$(run_gcloud pubsub subscriptions pull "${SUBSCRIPTION_NAME}" --auto-ack --limit=1 --format="json" --project "${PROJECT_ID}") || true
 
 if [[ -n "$PULL_RESULT" && "$PULL_RESULT" != "[]" ]]; then
     echo "[+] SUCCESS: Received event notification in Pub/Sub!"
-    echo "$PULL_RESULT" | jq .
+    # Pretty-print with jq when available; fall back to raw JSON so a
+    # missing jq (cosmetic here) never aborts the script under `set -e`.
+    echo "$PULL_RESULT" | jq . 2>/dev/null || echo "$PULL_RESULT"
 else
     echo "[-] FAILURE: No notification received in Pub/Sub."
 fi

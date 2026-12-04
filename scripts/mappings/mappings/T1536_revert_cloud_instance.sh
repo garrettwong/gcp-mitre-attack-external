@@ -13,7 +13,7 @@ source "$(dirname "$0")/../common.sh"
 # boot disk of an instance with a disk created from a previous snapshot.
 
 PROJECT_ID="${PROJECT_SECURE:-mitre-secure}"
-RANDOM_ID=$(echo $RANDOM | md5 | head -c 6)
+RANDOM_ID=$(echo "$RANDOM" | md5 | head -c 6)
 INSTANCE_NAME="mitre-revert-test-${RANDOM_ID}"
 SNAPSHOT_NAME="mitre-snap-${RANDOM_ID}"
 NEW_DISK_NAME="mitre-disk-revert-${RANDOM_ID}"
@@ -29,11 +29,11 @@ echo "====================================================================="
 # Setup cleanup trap
 cleanup() {
     echo "[*] Phase 3: Teardown - Cleaning up resources..."
-    run_gcloud compute instances delete "${INSTANCE_NAME}" --zone="${ZONE}" --project="${PROJECT_ID}" --quiet || true
-    run_gcloud compute disks delete "${NEW_DISK_NAME}" --zone="${ZONE}" --project="${PROJECT_ID}" --quiet || true
-    run_gcloud compute snapshots delete "${SNAPSHOT_NAME}" --project="${PROJECT_ID}" --quiet || true
-    run_gcloud compute networks subnets delete "${NETWORK_NAME}-subnet" --region="${REGION}" --project="${PROJECT_ID}" --quiet || true
-    run_gcloud compute networks delete "${NETWORK_NAME}" --project="${PROJECT_ID}" --quiet || true
+    run_gcloud compute instances delete "${INSTANCE_NAME}" --zone="${ZONE}" --project="${PROJECT_ID}" || true
+    run_gcloud compute disks delete "${NEW_DISK_NAME}" --zone="${ZONE}" --project="${PROJECT_ID}" || true
+    run_gcloud compute snapshots delete "${SNAPSHOT_NAME}" --project="${PROJECT_ID}" || true
+    run_gcloud compute networks subnets delete "${NETWORK_NAME}-subnet" --region="${REGION}" --project="${PROJECT_ID}" || true
+    run_gcloud compute networks delete "${NETWORK_NAME}" --project="${PROJECT_ID}" || true
 }
 trap cleanup EXIT
 

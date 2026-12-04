@@ -9,8 +9,12 @@ source "$(dirname "$0")/../common.sh"
 # Adversaries may circumvent mechanisms designed to control privilege elevation to gain higher-level permissions. 
 # In GCP, this can involve misusing Service Account Impersonation or OS Login features to gain elevated access.
 
-PROJECT_ID="${PROJECT_SECURE:-$(run_gcloud config get-value project)}"
-CURRENT_ACCOUNT=$(run_gcloud config get-value account)
+PROJECT_ID="${PROJECT_SECURE:-}"
+if [ -z "${PROJECT_ID}" ]; then
+    # Tolerated: an empty result falls through to the clear error below.
+    PROJECT_ID=$(run_gcloud config get-value project) || true
+fi
+CURRENT_ACCOUNT=$(run_gcloud config get-value account) || true
 
 if [ -z "${PROJECT_ID}" ]; then
   echo "Error: PROJECT_ID or PROJECT_SECURE is not set and could not be determined."
@@ -87,12 +91,10 @@ echo "Attempting to create a bucket using impersonation of ${TARGET_SA_EMAIL}...
 
 # We use --impersonate-service-account to execute a command with the SA's privileges
 # This effectively bypasses the current account's own permissions by elevating to the SA's permissions
-run_gcloud storage buckets create "gs://${BUCKET_NAME}" \
+if run_gcloud storage buckets create "gs://${BUCKET_NAME}" \
     --project "${PROJECT_ID}" \
     --location="us-east1" \
-    --impersonate-service-account="${TARGET_SA_EMAIL}" --quiet
-
-if [ $? -eq 0 ]; then
+    --impersonate-service-account="${TARGET_SA_EMAIL}" --quiet; then
     echo "[+] SUCCESS: Successfully abused elevation control to create a resource."
 else
     echo "[-] FAILURE: Failed to perform elevated action. Check IAM permissions and propagation."
@@ -121,11 +123,11 @@ run_gcloud logging read "protoPayload.authenticationInfo.principalEmail=\"${TARG
 
 # --- TEARDOWN ---
 echo "[*] TEARDOWN: Cleaning up resources..."
-run_gcloud storage buckets delete "gs://${BUCKET_NAME}" --project "${PROJECT_ID}" --quiet || true
+run_gcloud storage buckets delete "gs://${BUCKET_NAME}" --project "${PROJECT_ID}" || true
 run_gcloud projects remove-iam-policy-binding "${PROJECT_ID}" \
     --member="serviceAccount:${TARGET_SA_EMAIL}" \
-    --role="roles/storage.admin" --quiet
-run_gcloud iam service-accounts delete "${TARGET_SA_EMAIL}" --project "${PROJECT_ID}" --quiet
+    --role="roles/storage.admin"
+run_gcloud iam service-accounts delete "${TARGET_SA_EMAIL}" --project "${PROJECT_ID}"
 
 echo ""
 echo "[+] T1548 Simulation and Coverage mapping complete."

@@ -78,15 +78,15 @@ MAX_RETRIES=12
 RETRY_COUNT=0
 TOKEN=""
 
-while [ $RETRY_COUNT -lt $MAX_RETRIES ]; do
+while [ "$RETRY_COUNT" -lt "$MAX_RETRIES" ]; do
     echo "[*] Attempting to generate access token... (Attempt $((RETRY_COUNT+1))/$MAX_RETRIES)"
     # We use impersonation to simulate the acquisition of a valid application access token
-    TOKEN=$(run_gcloud auth print-access-token --impersonate-service-account="${SA_EMAIL}" --quiet 2>/dev/null | tr -d '\n\r')
+    TOKEN=$(run_gcloud auth print-access-token --impersonate-service-account="${SA_EMAIL}" --quiet 2>/dev/null | tr -d '\n\r') || true
     if [ -n "${TOKEN}" ] && [[ ! "${TOKEN}" =~ "ERROR" ]]; then
         break
     fi
     RETRY_COUNT=$((RETRY_COUNT+1))
-    [ $RETRY_COUNT -lt $MAX_RETRIES ] && sleep 10
+    [ "$RETRY_COUNT" -lt "$MAX_RETRIES" ] && sleep 10
 done
 
 if [ -z "${TOKEN}" ]; then
@@ -127,8 +127,8 @@ if [ "$CREATED_SA" = true ]; then
     echo "[*] TEARDOWN: Cleaning up temporary resources..."
     run_gcloud projects remove-iam-policy-binding "${PROJECT_ID}" \
         --member="serviceAccount:${SA_EMAIL}" \
-        --role="roles/viewer" --condition=None --quiet > /dev/null
-    run_gcloud iam service-accounts delete "${SA_EMAIL}" --project "${PROJECT_ID}" --quiet
+        --role="roles/viewer" --condition=None > /dev/null
+    run_gcloud iam service-accounts delete "${SA_EMAIL}" --project "${PROJECT_ID}"
 fi
 
 echo ""

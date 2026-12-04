@@ -87,7 +87,7 @@ run_gcloud logging read "protoPayload.serviceName:\"artifactregistry.googleapis.
 
 # --- TEARDOWN ---
 echo "[*] TEARDOWN: Removing temporary Artifact Registry repository..."
-run_gcloud artifacts repositories delete "${REPO_NAME}" --location="${LOCATION}" --project "${PROJECT_ID}" --quiet || echo "Teardown failed or repository didn't exist."
+run_gcloud artifacts repositories delete "${REPO_NAME}" --location="${LOCATION}" --project "${PROJECT_ID}" || echo "Teardown failed or repository didn't exist."
 
 echo ""
 echo "[+] T1518 Simulation and Coverage mapping complete."

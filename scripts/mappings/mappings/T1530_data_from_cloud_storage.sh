@@ -21,7 +21,7 @@ echo "====================================================================="
 # 1. Prevention / Organization Policies
 echo "[*] Checking associated Organization Policies..."
 echo "Checking for uniform bucket-level access policy..."
-run_gcloud org-policies describe constraints/storage.uniformBucketLevelAccess --project ${PROJECT_ID} 2>/dev/null || echo "Policy constraints/storage.uniformBucketLevelAccess not found or error."
+run_gcloud org-policies describe constraints/storage.uniformBucketLevelAccess --project "${PROJECT_ID}" 2>/dev/null || echo "Policy constraints/storage.uniformBucketLevelAccess not found or error."
 
 # 2. Detection / Security Command Center (SCC)
 if [ -n "${ORG_ID}" ]; then
@@ -36,7 +36,7 @@ fi
 # 3. Telemetry / Cloud Audit Logs
 echo "[*] Simulating Cloud Logging query for telemetry..."
 # Data access logs need to be enabled for storage.objects.get to show up in audit logs usually.
-run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.serviceName=\"storage.googleapis.com\"" --limit=5 --project ${PROJECT_ID}
+run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.serviceName=\"storage.googleapis.com\"" --limit=5 --project "${PROJECT_ID}"
 
 echo ""
 echo "====================================================================="
@@ -86,8 +86,8 @@ run_gcloud logging read "resource.type=\"gcs_bucket\" AND (protoPayload.methodNa
 # --- TEARDOWN ---
 echo "[*] TEARDOWN: Cleaning up temporary resources..."
 if [ "$CREATED_RESOURCES" = true ]; then
-    run_gcloud storage rm "gs://${BUCKET_NAME}/${TEMP_FILE}" --quiet
-    run_gcloud storage buckets delete "gs://${BUCKET_NAME}" --quiet
+    run_gcloud storage rm "gs://${BUCKET_NAME}/${TEMP_FILE}"
+    run_gcloud storage buckets delete "gs://${BUCKET_NAME}"
 fi
 rm -f "${TEMP_FILE}" "downloaded_secret.txt"
 

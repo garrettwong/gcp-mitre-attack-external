@@ -19,7 +19,7 @@ echo "====================================================================="
 # 1. Prevention / Organization Policies
 echo "[*] Checking associated Organization Policies..."
 # Note: There isn't a direct org policy to prevent SA deletion, but we can check related ones.
-run_gcloud org-policies describe constraints/iam.disableServiceAccountKeyCreation --project ${PROJECT_ID} || echo "Policy not found or error."
+run_gcloud org-policies describe constraints/iam.disableServiceAccountKeyCreation --project "${PROJECT_ID}" || echo "Policy not found or error."
 
 # 2. Detection / Security Command Center (SCC)
 echo "[*] Querying Security Command Center for related findings..."
@@ -33,7 +33,7 @@ fi
 
 # 3. Telemetry / Cloud Audit Logs
 echo "[*] Simulating Cloud Logging query for telemetry..."
-run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.admin.v1.DeleteServiceAccount\"" --limit=5 --project ${PROJECT_ID}
+run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.admin.v1.DeleteServiceAccount\"" --limit=5 --project "${PROJECT_ID}"
 
 echo ""
 echo "====================================================================="
@@ -53,7 +53,7 @@ sleep 5
 
 # --- EXECUTION ---
 echo "[*] EXECUTION: Removing account access by deleting the Service Account..."
-run_gcloud iam service-accounts delete "${SA_EMAIL}" --project "${PROJECT_ID}" --quiet
+run_gcloud iam service-accounts delete "${SA_EMAIL}" --project "${PROJECT_ID}"
 
 # --- VALIDATION ---
 echo "[*] VALIDATION: Verifying the account was removed and checking telemetry..."
@@ -61,7 +61,7 @@ MAX_RETRIES=5
 RETRY_COUNT=0
 SUCCESS=false
 
-while [ $RETRY_COUNT -lt $MAX_RETRIES ]; do
+while [ "$RETRY_COUNT" -lt "$MAX_RETRIES" ]; do
     echo "[*] Validation attempt $((RETRY_COUNT+1))/$MAX_RETRIES..."
     if ! run_gcloud iam service-accounts list --project "${PROJECT_ID}" --filter="email:${SA_EMAIL}" --format="value(email)" | grep -q "${SA_EMAIL}"; then
         echo "[+] SUCCESS: Service account ${SA_EMAIL} was successfully removed."
@@ -86,7 +86,7 @@ run_gcloud logging read "protoPayload.methodName=\"google.iam.admin.v1.DeleteSer
 # If deletion failed in execution, attempt again as teardown
 if run_gcloud iam service-accounts list --project "${PROJECT_ID}" --filter="email:${SA_EMAIL}" --format="value(email)" | grep -q "${SA_EMAIL}"; then
     echo "[*] TEARDOWN: Cleanup - deleting service account again..."
-    run_gcloud iam service-accounts delete "${SA_EMAIL}" --project "${PROJECT_ID}" --quiet
+    run_gcloud iam service-accounts delete "${SA_EMAIL}" --project "${PROJECT_ID}"
 else
     echo "[*] TEARDOWN: No cleanup needed (SA already removed)."
 fi
