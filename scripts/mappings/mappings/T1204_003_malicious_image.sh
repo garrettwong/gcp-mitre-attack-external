@@ -74,7 +74,7 @@ MAX_RETRIES=3
 RETRY_COUNT=0
 SUCCESS=false
 
-while [ $RETRY_COUNT -lt $MAX_RETRIES ]; do
+while [ "$RETRY_COUNT" -lt "$MAX_RETRIES" ]; do
     sleep 10
     if run_gcloud compute instances list --project "${PROJECT_ID}" --filter="name:${INSTANCE_NAME}" --format="value(name)" | grep -q "${INSTANCE_NAME}"; then
         echo "[+] SUCCESS: Instance ${INSTANCE_NAME} was created and verified."
@@ -97,7 +97,7 @@ run_gcloud logging read "protoPayload.methodName=\"v1.compute.instances.insert\"
 
 # --- TEARDOWN ---
 echo "[*] TEARDOWN: Removing temporary VM instance..."
-run_gcloud compute instances delete "${INSTANCE_NAME}" --project "${PROJECT_ID}" --zone "${ZONE}" --quiet
+run_gcloud compute instances delete "${INSTANCE_NAME}" --project "${PROJECT_ID}" --zone "${ZONE}"
 
 echo ""
 echo "[+] T1204.003 Simulation and Coverage mapping complete."

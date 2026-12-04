@@ -66,7 +66,7 @@ MAX_RETRIES=3
 RETRY_COUNT=0
 SUCCESS=false
 
-while [ $RETRY_COUNT -lt $MAX_RETRIES ]; do
+while [ "$RETRY_COUNT" -lt "$MAX_RETRIES" ]; do
     sleep 5
     if run_gcloud compute images list --project "${PROJECT_ID}" --filter="name:${IMAGE_NAME}" --format="value(name)" | grep -q "${IMAGE_NAME}"; then
         echo "[+] SUCCESS: Image ${IMAGE_NAME} was created and verified."
@@ -89,8 +89,8 @@ run_gcloud logging read "protoPayload.methodName=\"v1.compute.images.insert\" AN
 
 # --- TEARDOWN ---
 echo "[*] TEARDOWN: Removing temporary image and disk..."
-run_gcloud compute images delete "${IMAGE_NAME}" --project "${PROJECT_ID}" --quiet
-run_gcloud compute disks delete "${DISK_NAME}" --zone="${ZONE}" --project "${PROJECT_ID}" --quiet
+run_gcloud compute images delete "${IMAGE_NAME}" --project "${PROJECT_ID}"
+run_gcloud compute disks delete "${DISK_NAME}" --zone="${ZONE}" --project "${PROJECT_ID}"
 
 echo ""
 echo "[+] T1525 Simulation and Coverage mapping complete."

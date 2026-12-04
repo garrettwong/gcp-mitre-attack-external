@@ -15,7 +15,7 @@ echo "====================================================================="
 
 # 1. Prevention / Organization Policies
 echo "[*] Checking associated Organization Policies..."
-run_gcloud org-policies describe constraints/iam.disableServiceAccountKeyCreation --project ${PROJECT_ID} || echo "Policy not found or error."
+run_gcloud org-policies describe constraints/iam.disableServiceAccountKeyCreation --project "${PROJECT_ID}" || echo "Policy not found or error."
 
 # 2. Detection / Security Command Center (SCC)
 if [ -n "${ORG_ID}" ]; then
@@ -29,7 +29,7 @@ fi
 
 # 3. Telemetry / Cloud Audit Logs
 echo "[*] Simulating Cloud Logging query for telemetry..."
-run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName:\"SetIamPolicy\"" --limit=5 --project ${PROJECT_ID}
+run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName:\"SetIamPolicy\"" --limit=5 --project "${PROJECT_ID}"
 
 echo ""
 echo "====================================================================="
@@ -81,8 +81,8 @@ run_gcloud logging read "protoPayload.methodName:\"SetIamPolicy\" AND protoPaylo
 
 # --- TEARDOWN ---
 echo "[*] TEARDOWN: Cleaning up..."
-run_gcloud iam service-accounts delete "${TARGET_SA_EMAIL}" --project "${PROJECT_ID}" --quiet
-run_gcloud iam service-accounts delete "${ATTACKER_SA_EMAIL}" --project "${PROJECT_ID}" --quiet
+run_gcloud iam service-accounts delete "${TARGET_SA_EMAIL}" --project "${PROJECT_ID}"
+run_gcloud iam service-accounts delete "${ATTACKER_SA_EMAIL}" --project "${PROJECT_ID}"
 
 echo ""
 echo "[+] T1098 Simulation and Coverage mapping complete."

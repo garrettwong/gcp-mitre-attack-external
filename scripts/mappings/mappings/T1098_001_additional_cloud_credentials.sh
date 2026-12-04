@@ -27,16 +27,16 @@ sleep 10
 # --- 2. Execution ---
 echo "[*] Phase 2: Execution - Adding additional credentials (Service Account Key)..."
 # Capture output and error
+EXEC_STATUS=0
 EXEC_OUTPUT=$(run_gcloud iam service-accounts keys create "${KEY_FILE}" \
     --iam-account="${SERVICE_ACCOUNT_EMAIL}" \
-    --project "${PROJECT_ID}" 2>&1)
-EXEC_STATUS=$?
+    --project "${PROJECT_ID}" 2>&1) || EXEC_STATUS=$?
 
 # --- 3. Validation ---
 echo "[*] Phase 3: Validation - Analyzing results..."
 if [ "$SIMULATE_GCP" = "true" ]; then
     echo "[+] Validation: (Simulated) Key creation verified via mock audit logs."
-elif [ $EXEC_STATUS -eq 0 ]; then
+elif [ "$EXEC_STATUS" -eq 0 ]; then
     if [ -f "${KEY_FILE}" ]; then
         echo "[+] Validation: Key file ${KEY_FILE} successfully created. TTP EXECUTED."
     else
@@ -60,7 +60,7 @@ if [ -f "${KEY_FILE}" ]; then
 fi
 
 run_gcloud iam service-accounts delete "${SERVICE_ACCOUNT_EMAIL}" \
-    --project "${PROJECT_ID}" --quiet > /dev/null 2>&1
+    --project "${PROJECT_ID}" > /dev/null 2>&1
 echo "[+] Deleted Service Account ${SERVICE_ACCOUNT_EMAIL}."
 
 echo "====================================================================="

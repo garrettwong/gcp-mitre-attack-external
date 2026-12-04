@@ -35,8 +35,8 @@ TEST_SAS=(
 echo "[*] Executing Password Spraying simulation..."
 # We simulate trying a "common password" (represented here by a dummy key) 
 # against multiple service accounts.
-COMMON_DUMMY_KEY="/tmp/common_dummy_key.json"
-echo '{"type": "service_account", "project_id": "'${PROJECT_ID}'", "private_key": "invalid"}' > "${COMMON_DUMMY_KEY}"
+COMMON_DUMMY_KEY=$(mktemp /tmp/common_dummy_key.XXXXXXXX.json)
+echo '{"type": "service_account", "project_id": "'"${PROJECT_ID}"'", "private_key": "invalid"}' > "${COMMON_DUMMY_KEY}"
 
 for SA in "${TEST_SAS[@]}"; do
     echo "[!] Spraying: Attempting to authenticate as ${SA} with common dummy key..."

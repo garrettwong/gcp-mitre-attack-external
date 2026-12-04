@@ -19,7 +19,7 @@ echo "====================================================================="
 
 # 1. Prevention / Organization Policies
 echo "[*] Checking associated Organization Policies..."
-run_gcloud org-policies describe constraints/iam.disableServiceAccountKeyCreation --project ${PROJECT_ID} || echo "Policy not found or error."
+run_gcloud org-policies describe constraints/iam.disableServiceAccountKeyCreation --project "${PROJECT_ID}" || echo "Policy not found or error."
 
 # 2. Detection / Security Command Center (SCC)
 if [ -n "${ORG_ID}" ]; then
@@ -33,7 +33,7 @@ fi
 
 # 3. Telemetry / Cloud Audit Logs
 echo "[*] Simulating Cloud Logging query for telemetry..."
-run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.admin.v1.CreateServiceAccountKey\"" --limit=5 --project ${PROJECT_ID}
+run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.admin.v1.CreateServiceAccountKey\"" --limit=5 --project "${PROJECT_ID}"
 
 echo ""
 echo "====================================================================="
@@ -63,12 +63,14 @@ echo "[*] EXECUTION: Performing Credential Stuffing simulation..."
 # List of accounts to "stuff" - combination of existing and non-existing
 STUFF_LIST=("${SA_EMAILS[0]}" "fake-user-1@${PROJECT_ID}.iam.gserviceaccount.com" "${SA_EMAILS[1]}" "admin-backup@${PROJECT_ID}.iam.gserviceaccount.com")
 
+# Use mktemp so concurrent runs cannot clobber each other's dummy key.
+DUMMY_KEY=$(mktemp /tmp/dummy_key.XXXXXXXX.json)
 for TARGET_SA in "${STUFF_LIST[@]}"; do
     echo "[!] Attempting credential stuffing against ${TARGET_SA}..."
     # Attempting to activate SA with a dummy key file
     # This generates failed authentication telemetry if the SA exists, or "not found" errors if it doesn't.
-    echo '{"type": "service_account", "project_id": "'${PROJECT_ID}'", "private_key": "invalid"}' > /tmp/dummy_key.json
-    run_gcloud auth activate-service-account "${TARGET_SA}" --key-file=/tmp/dummy_key.json 2>/dev/null || echo "    Result: Authentication failed (as expected)"
+    echo '{"type": "service_account", "project_id": "'"${PROJECT_ID}"'", "private_key": "invalid"}' > "${DUMMY_KEY}"
+    run_gcloud auth activate-service-account "${TARGET_SA}" --key-file="${DUMMY_KEY}" 2>/dev/null || echo "    Result: Authentication failed (as expected)"
 done
 
 # --- VALIDATION ---
@@ -86,9 +88,9 @@ run_gcloud logging read "resource.type=\"service_account\" AND protoPayload.stat
 echo "[*] TEARDOWN: Removing temporary service accounts..."
 for EMAIL in "${SA_EMAILS[@]}"; do
     echo "Deleting SA: ${EMAIL}"
-    run_gcloud iam service-accounts delete "${EMAIL}" --project "${PROJECT_ID}" --quiet
+    run_gcloud iam service-accounts delete "${EMAIL}" --project "${PROJECT_ID}"
 done
-rm -f /tmp/dummy_key.json
+rm -f "${DUMMY_KEY}"
 
 echo ""
 echo "[+] T1110.004 Simulation and Coverage mapping complete."

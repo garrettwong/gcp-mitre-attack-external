@@ -23,11 +23,11 @@ echo "====================================================================="
 # Setup cleanup trap to ensure resources are deleted
 cleanup() {
     echo "[*] Phase 3: Teardown - Cleaning up firewall rule ${RULE_NAME}..."
-    run_gcloud compute firewall-rules delete "${RULE_NAME}" --project="${PROJECT_ID}" --quiet || true
+    run_gcloud compute firewall-rules delete "${RULE_NAME}" --project="${PROJECT_ID}" || true
     
     if [ "$CREATED_NETWORK" = true ]; then
         echo "[*] Cleaning up temporary 'default' network created for this test..."
-        run_gcloud compute networks delete "${NETWORK_NAME}" --project="${PROJECT_ID}" --quiet || true
+        run_gcloud compute networks delete "${NETWORK_NAME}" --project="${PROJECT_ID}" || true
     fi
 }
 trap cleanup EXIT

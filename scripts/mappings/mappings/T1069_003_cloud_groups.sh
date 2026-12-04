@@ -24,7 +24,7 @@ echo "====================================================================="
 # 1. Prevention / Organization Policies
 echo "[*] Checking associated Organization Policies..."
 # Note: iam.disableServiceAccountKeyCreation is a common IAM policy check
-run_gcloud org-policies describe constraints/iam.disableServiceAccountKeyCreation --project ${PROJECT_ID} || echo "Policy not found or error."
+run_gcloud org-policies describe constraints/iam.disableServiceAccountKeyCreation --project "${PROJECT_ID}" || echo "Policy not found or error."
 
 # 2. Detection / Security Command Center (SCC)
 echo "[*] Querying Security Command Center for related findings..."
@@ -39,7 +39,7 @@ fi
 
 # 3. Telemetry / Cloud Audit Logs
 echo "[*] Simulating Cloud Logging query for telemetry..."
-run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.v1.IAMPolicy.GetIamPolicy\"" --limit=5 --project ${PROJECT_ID}
+run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.v1.IAMPolicy.GetIamPolicy\"" --limit=5 --project "${PROJECT_ID}"
 
 echo ""
 echo "====================================================================="
@@ -59,7 +59,9 @@ run_gcloud iam service-accounts create "${SA_NAME}" \
 echo "[*] EXECUTION: Performing Cloud Groups/Permissions discovery..."
 # Discovery of IAM policies (which contains groups and members)
 echo "Listing IAM policy for project ${PROJECT_ID}..."
-run_gcloud projects get-iam-policy "${PROJECT_ID}" --format="json" > /tmp/iam_policy.json
+# Use mktemp so concurrent runs cannot clobber each other's policy dump.
+POLICY_FILE=$(mktemp /tmp/iam_policy.XXXXXXXX.json)
+run_gcloud projects get-iam-policy "${PROJECT_ID}" --format="json" > "${POLICY_FILE}"
 
 # Discovery of IAM roles
 echo "Listing IAM roles available in project..."
@@ -76,7 +78,8 @@ run_gcloud logging read "protoPayload.methodName=\"google.iam.v1.IAMPolicy.GetIa
 
 # --- TEARDOWN ---
 echo "[*] TEARDOWN: Removing temporary service account..."
-run_gcloud iam service-accounts delete "${SA_EMAIL}" --project "${PROJECT_ID}" --quiet
+run_gcloud iam service-accounts delete "${SA_EMAIL}" --project "${PROJECT_ID}"
+rm -f "${POLICY_FILE}"
 
 echo ""
 echo "[+] T1069.003 Simulation and Coverage mapping complete."

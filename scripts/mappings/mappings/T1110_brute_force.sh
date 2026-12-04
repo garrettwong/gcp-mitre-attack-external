@@ -23,8 +23,8 @@ echo "====================================================================="
 # --- 1. Setup ---
 echo "[*] Setting up simulation environment..."
 TEST_SA="brute-force-target@${PROJECT_ID}.iam.gserviceaccount.com"
-DUMMY_KEY="/tmp/brute_force_dummy_key.json"
-echo '{"type": "service_account", "project_id": "'${PROJECT_ID}'", "private_key": "invalid_key_content"}' > "${DUMMY_KEY}"
+DUMMY_KEY=$(mktemp /tmp/brute_force_dummy_key.XXXXXXXX.json)
+echo '{"type": "service_account", "project_id": "'"${PROJECT_ID}"'", "private_key": "invalid_key_content"}' > "${DUMMY_KEY}"
 
 # --- 2. Execution (Simulation) ---
 echo "[*] Executing Brute Force simulation..."

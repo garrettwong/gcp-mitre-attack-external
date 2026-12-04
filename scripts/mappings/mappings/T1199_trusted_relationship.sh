@@ -15,7 +15,7 @@
 # Fallback for run_gcloud if common.sh is missing
 
 # Determine Project ID and Original Account
-PROJECT_ID=$(run_gcloud config get-value project 2>/dev/null)
+PROJECT_ID=$(run_gcloud config get-value project 2>/dev/null) || true
 if [ -z "${PROJECT_ID}" ]; then
     PROJECT_ID="${PROJECT_SECURE:-mitre-secure}"
 fi
@@ -31,7 +31,7 @@ echo "====================================================================="
 # We simulate a "trusted" third-party service account being created or leveraged.
 SA_NAME="trusted-partner-sa-$(date +%s)"
 SA_EMAIL="${SA_NAME}@${PROJECT_ID}.iam.gserviceaccount.com"
-KEY_FILE="/tmp/t1199_trusted_key.json"
+KEY_FILE=$(mktemp /tmp/t1199_trusted_key.XXXXXXXX.json)
 
 echo "[*] SETUP: Creating a 'trusted' partner service account: ${SA_EMAIL}"
 run_gcloud iam service-accounts create "${SA_NAME}" \
@@ -55,19 +55,25 @@ if [ "${SA_EXISTS}" != true ]; then
 fi
 
 echo "[*] SETUP: Checking and potentially disabling iam.disableServiceAccountKeyCreation policy..."
-POLICY_STATUS=$(run_gcloud org-policies describe constraints/iam.disableServiceAccountKeyCreation --project="${PROJECT_ID}" --format="value(spec.rules[0].enforce)" 2>/dev/null)
+POLICY_STATUS=$(run_gcloud org-policies describe constraints/iam.disableServiceAccountKeyCreation --project="${PROJECT_ID}" --format="value(spec.rules[0].enforce)" 2>/dev/null) || true
+# Initialized here: only set to true inside the block below, but read again
+# during teardown — without this, `set -u` would abort when the policy
+# was never enforced in the first place.
+RE_ENABLE_POLICY=false
 
 if [ "${POLICY_STATUS}" == "True" ]; then
     echo "[!] Organization policy 'constraints/iam.disableServiceAccountKeyCreation' is ENFORCED."
     echo "[*] Attempting to temporarily disable it for simulation..."
     # Create a temporary policy file to disable enforcement
-    cat <<EOF > /tmp/bypass_policy.yaml
+    # Use mktemp so concurrent runs cannot clobber each other's policy file.
+    BYPASS_POLICY=$(mktemp /tmp/bypass_policy.XXXXXXXX.yaml)
+    cat <<EOF > "${BYPASS_POLICY}"
 name: projects/${PROJECT_ID}/policies/iam.disableServiceAccountKeyCreation
 spec:
   rules:
   - enforce: false
 EOF
-    run_gcloud org-policies set-policy /tmp/bypass_policy.yaml --project="${PROJECT_ID}"
+    run_gcloud org-policies set-policy "${BYPASS_POLICY}" --project="${PROJECT_ID}"
     RE_ENABLE_POLICY=true
 
     echo "[*] Waiting for policy propagation (this can take up to 60s)..."
@@ -75,9 +81,11 @@ EOF
         echo -n "."
         sleep 5
         # Try to create a dummy key to check if policy has propagated
-        if run_gcloud iam service-accounts keys create /tmp/probe_key.json --iam-account="${SA_EMAIL}" --project="${PROJECT_ID}" --quiet 2>/dev/null; then
+        # Use mktemp so concurrent runs cannot clobber each other's probe key.
+        PROBE_KEY=$(mktemp /tmp/probe_key.XXXXXXXX.json)
+        if run_gcloud iam service-accounts keys create "${PROBE_KEY}" --iam-account="${SA_EMAIL}" --project="${PROJECT_ID}" --quiet 2>/dev/null; then
             echo " Success!"
-            rm -f /tmp/probe_key.json
+            rm -f "${PROBE_KEY}"
             POLICY_PROPAGATED=true
             break
         fi
@@ -163,19 +171,22 @@ if [ -n "${ORIGINAL_ACCOUNT}" ]; then
 fi
 
 echo "[*] Removing temporary service account and key..."
-run_gcloud iam service-accounts delete "${SA_EMAIL}" --project "${PROJECT_ID}" --quiet
+run_gcloud iam service-accounts delete "${SA_EMAIL}" --project "${PROJECT_ID}"
 rm -f "${KEY_FILE}"
 
 if [ "${RE_ENABLE_POLICY}" == true ]; then
     echo "[*] TEARDOWN: Re-enabling iam.disableServiceAccountKeyCreation policy..."
-    cat <<EOF > /tmp/restore_policy.yaml
+    # Use mktemp so concurrent runs cannot clobber each other's policy file.
+    RESTORE_POLICY=$(mktemp /tmp/restore_policy.XXXXXXXX.yaml)
+    cat <<EOF > "${RESTORE_POLICY}"
 name: projects/${PROJECT_ID}/policies/iam.disableServiceAccountKeyCreation
 spec:
   rules:
   - enforce: true
 EOF
-    run_gcloud org-policies set-policy /tmp/restore_policy.yaml --project="${PROJECT_ID}"
-    rm -f /tmp/bypass_policy.yaml /tmp/restore_policy.yaml
+    run_gcloud org-policies set-policy "${RESTORE_POLICY}" --project="${PROJECT_ID}"
+    [ -n "${BYPASS_POLICY:-}" ] && rm -f "${BYPASS_POLICY}"
+    rm -f "${RESTORE_POLICY}"
 fi
 
 echo "====================================================================="
