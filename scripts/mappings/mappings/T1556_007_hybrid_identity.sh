@@ -12,10 +12,6 @@ POOL_ID="ttp-pool-${RANDOM_ID}"
 PROVIDER_ID="ttp-provider-${RANDOM_ID}"
 ISSUER_URL="https://malicious-identity-provider.com/${RANDOM_ID}"
 
-# --- Mocking for Simulation Mode ---
-if [ "$SIMULATE_GCP" = "true" ]; then
-fi
-
 echo "====================================================================="
 echo "Simulating T1556.007: Modify Authentication Process (Hybrid Identity)"
 echo "Target: Workload Identity Federation"

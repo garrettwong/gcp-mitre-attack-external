@@ -11,9 +11,9 @@ run_gcloud services enable compute.googleapis.com \
 cat >compute.vmExternalIpAccess.json <<EOF
 {
   "name": "projects/${PROJECT_NUMBER}/policies/compute.vmExternalIpAccess",
-  "spec": { n
+  "spec": {
     "rules": [
-      {mm     +++0v e
+      {
         "denyAll": true
       }
     ]
