@@ -24,9 +24,7 @@ run_gcloud org-policies describe constraints/iam.disableServiceAccountKeyCreatio
 # 2. Detection / Security Command Center (SCC)
 echo "[*] Querying Security Command Center for related findings..."
 if [ -n "${ORG_ID}" ]; then
-  run_gcloud scc findings list "${ORG_ID}" --location=global \
-    --filter="state=\"ACTIVE\" AND mute=\"UNMUTED\" AND category=\"PERSISTENCE: IAM ANOMALY\"" \
-    --limit=5
+  query_scc_findings
 else
   echo "ORG_ID not set, skipping SCC query."
 fi
@@ -71,7 +69,7 @@ run_gcloud iam service-accounts keys list --iam-account="${DEFAULT_COMPUTE_SA}" 
 # --- VALIDATION ---
 echo "[*] VALIDATION: Verifying telemetry..."
 echo "Waiting 10 seconds for logs..."
-sleep 10
+sim_sleep 10
 
 echo "Checking logs for GetIamPolicy events..."
 run_gcloud logging read "protoPayload.methodName:\"GetIamPolicy\" AND resource.labels.project_id=\"${PROJECT_ID}\"" \

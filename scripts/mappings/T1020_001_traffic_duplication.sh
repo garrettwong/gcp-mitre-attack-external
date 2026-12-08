@@ -4,36 +4,106 @@ source "$(dirname "$0")/../common.sh"
 # Technique: T1020.001 - Traffic Duplication
 # Tactics: exfiltration
 # Platform: Google Cloud Platform (GCP)
-# 
-# Description:
-# Adversaries may leverage traffic mirroring in order to automate data exfiltration over compromised infrastructure. Traffic mirroring is a native feature for some devices, often used for network analys
-# ... (truncated)
 #
-# This script maps Google Cloud controls, telemetry, and policies 
-# to demonstrate coverage for this specific TTP.
+# Description:
+# Adversaries may leverage traffic mirroring in order to automate data
+# exfiltration over compromised infrastructure. In GCP this is Packet
+# Mirroring: a policy that clones the traffic of selected instances or
+# subnets to an internal load balancer fronting collector VMs the
+# adversary controls.
+#
+# Active simulation: create a collector behind an internal load balancer,
+# mirror a victim instance's traffic to it, validate the
+# compute.packetMirrorings.insert audit event, then tear everything down.
 
 PROJECT_ID="${PROJECT_SECURE:-mitre-secure}"
+REGION="us-east1"
+ZONE="us-east1-b"
+SUFFIX="$(date +%s)-$(random_suffix 4)"
+NETWORK="ttp-t1020-net-${SUFFIX}"
+SUBNET="${NETWORK}-subnet"
+VICTIM="ttp-t1020-victim-${SUFFIX}"
+COLLECTOR_GROUP="ttp-t1020-collectors-${SUFFIX}"
+HEALTH_CHECK="ttp-t1020-hc-${SUFFIX}"
+BACKEND="ttp-t1020-backend-${SUFFIX}"
+FORWARDING_RULE="ttp-t1020-ilb-${SUFFIX}"
+POLICY="ttp-t1020-mirror-${SUFFIX}"
 
 echo "====================================================================="
 echo "Evaluating GCP Coverage for T1020.001 (Traffic Duplication)..."
 echo "Tactics: exfiltration"
 echo "====================================================================="
 
-# 1. Prevention / Organization Policies (If Applicable)
-# Map to relevant org policies (e.g. constraints/compute.disableSerialPortAccess)
-echo "[*] Checking associated Organization Policies..."
-run_gcloud org-policies describe constraints/iam.disableServiceAccountKeyCreation --project "${PROJECT_ID}"
+# 1. Prevention
+# There is no org policy constraint that blocks Packet Mirroring; it is
+# prevented with IAM (compute.packetMirrorings.* is only in
+# roles/compute.packetMirroringAdmin / securityAdmin / owner) and IAM Deny
+# policies. Inventory who holds those permissions:
+echo "[*] Prevention: principals able to create Packet Mirroring policies..."
+run_gcloud projects get-iam-policy "${PROJECT_ID}" \
+    --flatten="bindings[].members" \
+    --filter="bindings.role:(roles/compute.packetMirroringAdmin OR roles/compute.securityAdmin OR roles/owner)" \
+    --format="table(bindings.role, bindings.members)"
 
-# 2. Detection / Security Command Center (SCC)
-# Map to SCC Premium findings (e.g., Event Threat Detection, Container Threat Detection)
-echo "[*] Querying Security Command Center for related findings..."
-run_gcloud scc findings list "${ORG_ID}" --location=global \
-  --filter="state=\"ACTIVE\" AND mute=\"UNMUTED\" AND category=\"PERSISTENCE: IAM ANOMALY\"" \
-  --limit=5
+# 2. Detection: no built-in SCC detector exists; alert on the audit event.
+echo "[*] Detection: existing Packet Mirroring policies in ${REGION}..."
+run_gcloud compute packet-mirrorings list --project "${PROJECT_ID}" --filter="region:${REGION}"
 
-# 3. Telemetry / Cloud Audit Logs
-# Map to Cloud Logging queries for hunt/investigation
-echo "[*] Simulating Cloud Logging query for telemetry..."
-run_gcloud logging read 'logName="projects/'"${PROJECT_ID}"'/logs/cloudaudit.googleapis.com%2Factivity" AND protoPayload.methodName="google.compute.v1.Instances.Insert"' --limit=5
+cleanup() {
+    echo "[*] TEARDOWN: removing simulation resources..."
+    run_gcloud compute packet-mirrorings delete "${POLICY}" --region="${REGION}" --project "${PROJECT_ID}" --quiet || true
+    run_gcloud compute forwarding-rules delete "${FORWARDING_RULE}" --region="${REGION}" --project "${PROJECT_ID}" --quiet || true
+    run_gcloud compute backend-services delete "${BACKEND}" --region="${REGION}" --project "${PROJECT_ID}" --quiet || true
+    run_gcloud compute health-checks delete "${HEALTH_CHECK}" --project "${PROJECT_ID}" --quiet || true
+    run_gcloud compute instance-groups unmanaged delete "${COLLECTOR_GROUP}" --zone="${ZONE}" --project "${PROJECT_ID}" --quiet || true
+    run_gcloud compute instances delete "${VICTIM}" --zone="${ZONE}" --project "${PROJECT_ID}" --quiet || true
+    run_gcloud compute networks subnets delete "${SUBNET}" --region="${REGION}" --project "${PROJECT_ID}" --quiet || true
+    run_gcloud compute networks delete "${NETWORK}" --project "${PROJECT_ID}" --quiet || true
+}
+trap cleanup EXIT
 
-echo "[+] Coverage mapping complete for T1020.001."
+# --- SETUP ---
+echo "[*] SETUP: network, victim instance and collector load balancer..."
+run_gcloud compute networks create "${NETWORK}" --subnet-mode=custom --project "${PROJECT_ID}"
+run_gcloud compute networks subnets create "${SUBNET}" --network="${NETWORK}" \
+    --region="${REGION}" --range=10.20.0.0/24 --project "${PROJECT_ID}"
+run_gcloud compute instances create "${VICTIM}" --zone="${ZONE}" --machine-type=e2-micro \
+    --subnet="${SUBNET}" --no-address --project "${PROJECT_ID}"
+run_gcloud compute instance-groups unmanaged create "${COLLECTOR_GROUP}" --zone="${ZONE}" --project "${PROJECT_ID}"
+run_gcloud compute health-checks create tcp "${HEALTH_CHECK}" --port=80 --project "${PROJECT_ID}"
+run_gcloud compute backend-services create "${BACKEND}" --load-balancing-scheme=INTERNAL \
+    --protocol=TCP --health-checks="${HEALTH_CHECK}" --region="${REGION}" --project "${PROJECT_ID}"
+run_gcloud compute backend-services add-backend "${BACKEND}" --instance-group="${COLLECTOR_GROUP}" \
+    --instance-group-zone="${ZONE}" --region="${REGION}" --project "${PROJECT_ID}"
+run_gcloud compute forwarding-rules create "${FORWARDING_RULE}" --load-balancing-scheme=INTERNAL \
+    --backend-service="${BACKEND}" --is-mirroring-collector --network="${NETWORK}" \
+    --subnet="${SUBNET}" --region="${REGION}" --ports=all --project "${PROJECT_ID}"
+
+# --- EXECUTION ---
+echo "[*] EXECUTION: mirroring the victim's traffic to the attacker collector..."
+run_gcloud compute packet-mirrorings create "${POLICY}" --region="${REGION}" \
+    --network="${NETWORK}" --collector-ilb="${FORWARDING_RULE}" \
+    --mirrored-instances="projects/${PROJECT_ID}/zones/${ZONE}/instances/${VICTIM}" \
+    --project "${PROJECT_ID}"
+
+# --- VALIDATION ---
+echo "[*] VALIDATION: the mirroring policy exists and was audit-logged..."
+POLICY_NAME=$(run_gcloud compute packet-mirrorings describe "${POLICY}" --region="${REGION}" \
+    --project "${PROJECT_ID}" --format="value(name)")
+if [ "${POLICY_NAME}" != "${POLICY}" ]; then
+    echo "[-] FAILURE: packet mirroring policy ${POLICY} was not created." >&2
+    exit 1
+fi
+echo "[+] Packet mirroring policy ${POLICY_NAME} is active."
+
+sim_sleep 30
+EVENTS=$(run_gcloud logging read \
+    "protoPayload.methodName=\"v1.compute.packetMirrorings.insert\" AND protoPayload.resourceName:\"${POLICY}\"" \
+    --project "${PROJECT_ID}" --limit=5 --format="value(protoPayload.methodName)")
+if echo "${EVENTS}" | grep -q "packetMirrorings.insert"; then
+    echo "[+] Telemetry confirmed: v1.compute.packetMirrorings.insert recorded in Admin Activity logs."
+else
+    echo "[!] Telemetry not yet visible (audit logs can take a few minutes to propagate)."
+fi
+
+echo "[+] T1020.001 simulation and coverage mapping complete."

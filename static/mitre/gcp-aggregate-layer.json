@@ -1,89 +1,2470 @@
-<!DOCTYPE html>
-<html>
-  <head>
-    <meta http-equiv="Content-type" content="text/html; charset=utf-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; connect-src 'self'">
-    <title>Page not found &middot; GitHub Pages</title>
-    <style type="text/css" media="screen">
-      body {
-        background-color: #f1f1f1;
-        margin: 0;
-        font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-      }
-
-      .container { margin: 50px auto 40px auto; width: 600px; text-align: center; }
-
-      a { color: #4183c4; text-decoration: none; }
-      a:hover { text-decoration: underline; }
-
-      h1 { width: 800px; position:relative; left: -100px; letter-spacing: -1px; line-height: 60px; font-size: 60px; font-weight: 100; margin: 0px 0 50px 0; text-shadow: 0 1px 0 #fff; }
-      p { color: rgba(0, 0, 0, 0.5); margin: 20px 0; line-height: 1.6; }
-
-      ul { list-style: none; margin: 25px 0; padding: 0; }
-      li { display: table-cell; font-weight: bold; width: 1%; }
-
-      .logo { display: inline-block; margin-top: 35px; }
-      .logo-img-2x { display: none; }
-      @media
-      only screen and (-webkit-min-device-pixel-ratio: 2),
-      only screen and (   min--moz-device-pixel-ratio: 2),
-      only screen and (     -o-min-device-pixel-ratio: 2/1),
-      only screen and (        min-device-pixel-ratio: 2),
-      only screen and (                min-resolution: 192dpi),
-      only screen and (                min-resolution: 2dppx) {
-        .logo-img-1x { display: none; }
-        .logo-img-2x { display: inline-block; }
-      }
-
-      #suggestions {
-        margin-top: 35px;
-        color: #ccc;
-      }
-      #suggestions a {
-        color: #666666;
-        font-weight: 200;
-        font-size: 14px;
-        margin: 0 10px;
-      }
-
-    </style>
-  </head>
-  <body>
-
-    <div class="container">
-
-      <h1>404</h1>
-      <p><strong>File not found</strong></p>
-
-      <p>
-        The site configured at this address does not
-        contain the requested file.
-      </p>
-
-      <p>
-        If this is your site, make sure that the filename case matches the URL
-        as well as any file permissions.<br>
-        For root URLs (like <code>http://example.com/</code>) you must provide an
-        <code>index.html</code> file.
-      </p>
-
-      <p>
-        <a href="https://help.github.com/pages/">Read the full documentation</a>
-        for more information about using <strong>GitHub Pages</strong>.
-      </p>
-
-      <div id="suggestions">
-        <a href="https://githubstatus.com">GitHub Status</a> &mdash;
-        <a href="https://twitter.com/githubstatus">@githubstatus</a>
-      </div>
-
-      <a href="/" class="logo logo-img-1x">
-        <img width="32" height="32" title="" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJbWFnZVJlYWR5ccllPAAAAyRpVFh0WE1MOmNvbS5hZG9iZS54bXAAAAAAADw/eHBhY2tldCBiZWdpbj0i77u/IiBpZD0iVzVNME1wQ2VoaUh6cmVTek5UY3prYzlkIj8+IDx4OnhtcG1ldGEgeG1sbnM6eD0iYWRvYmU6bnM6bWV0YS8iIHg6eG1wdGs9IkFkb2JlIFhNUCBDb3JlIDUuMy1jMDExIDY2LjE0NTY2MSwgMjAxMi8wMi8wNi0xNDo1NjoyNyAgICAgICAgIj4gPHJkZjpSREYgeG1sbnM6cmRmPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5LzAyLzIyLXJkZi1zeW50YXgtbnMjIj4gPHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9IiIgeG1sbnM6eG1wPSJodHRwOi8vbnMuYWRvYmUuY29tL3hhcC8xLjAvIiB4bWxuczp4bXBNTT0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wL21tLyIgeG1sbnM6c3RSZWY9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC9zVHlwZS9SZXNvdXJjZVJlZiMiIHhtcDpDcmVhdG9yVG9vbD0iQWRvYmUgUGhvdG9zaG9wIENTNiAoTWFjaW50b3NoKSIgeG1wTU06SW5zdGFuY2VJRD0ieG1wLmlpZDpFMTZCRDY3REIzRjAxMUUyQUQzREIxQzRENUFFNUM5NiIgeG1wTU06RG9jdW1lbnRJRD0ieG1wLmRpZDpFMTZCRDY3RUIzRjAxMUUyQUQzREIxQzRENUFFNUM5NiI+IDx4bXBNTTpEZXJpdmVkRnJvbSBzdFJlZjppbnN0YW5jZUlEPSJ4bXAuaWlkOkUxNkJENjdCQjNGMDExRTJBRDNEQjFDNEQ1QUU1Qzk2IiBzdFJlZjpkb2N1bWVudElEPSJ4bXAuZGlkOkUxNkJENjdDQjNGMDExRTJBRDNEQjFDNEQ1QUU1Qzk2Ii8+IDwvcmRmOkRlc2NyaXB0aW9uPiA8L3JkZjpSREY+IDwveDp4bXBtZXRhPiA8P3hwYWNrZXQgZW5kPSJyIj8+SM9MCAAAA+5JREFUeNrEV11Ik1EY3s4+ddOp29Q5b0opCgKFsoKoi5Kg6CIhuwi6zLJLoYLopq4qsKKgi4i6CYIoU/q5iDAKs6syoS76IRWtyJ+p7cdt7sf1PGOD+e0c3dygAx/67ZzzPM95/877GYdHRg3ZjMXFxepQKNS6sLCwJxqNNuFpiMfjVs4ZjUa/pmmjeD6VlJS8NpvNT4QQ7mxwjSsJiEQim/1+/9lgMHgIr5ohuxG1WCw9Vqv1clFR0dCqBODElV6v90ogEDjGdYbVjXhpaendioqK07CIR7ZAqE49PT09BPL2PMgTByQGsYiZlQD4uMXtdr+JxWINhgINYhGT2MsKgMrm2dnZXgRXhaHAg5jEJodUAHxux4LudHJE9RdEdA+i3Juz7bGHe4mhE9FNrgwBCLirMFV9Okh5eflFh8PR5nK5nDabrR2BNJlKO0T35+Li4n4+/J+/JQCxhmu5h3uJoXNHPbmWZAHMshWB8l5/ipqammaAf0zPDDx1ONV3vurdidqwAQL+pEc8sLcAe1CCvQ3YHxIW8Pl85xSWNC1hADDIv0rIE/o4J0k3kww4xSlwIhcq3EFFOm7KN/hUGOQkt0CFa5WpNJlMvxBEz/IVQAxg/ZRZl9wiHA63yDYieM7DnLP5CiAGsC7I5sgtYKJGWe2A8seFqgFJrJjEPY1Cn3pJ8/9W1e5VWsFDTEmFrBcoDhZJEQkXuhICMyKpjhahqN21hRYATKfUOlDmkygrR4o4C0VOLGJKrOITKB4jijzdXygBKixyC5TDQdnk/Pz8qRw6oOWGlsTKGOQW6OH6FBWsyePxdOXLTgxiyebILZCjz+GLgMIKnXNzc49YMlcRdHXcSwxFVgTInQhC9G33UhNoJLuqq6t345p9y3eUy8OTk5PjAHuI9uo4b07FBaOhsu0A4Unc+T1TU1Nj3KsSSE5yJ65jqF2DDd8QqWYmAZrIM2VlZTdnZmb6AbpdV9V6ec9znf5Q7HjYumdRE0JOp3MjitO4SFa+cZz8Umqe3TCbSLvdfkR/kWDdNQl5InuTcysOcpFT35ZrbBxx4p3JAHlZVVW1D/634VRt+FvLBgK/v5LV9WS+10xMTEwtRw7XvqOL+e2Q8V3AYIOIAXQ26/heWVnZCVfcyKHg2CBgTpmPmjYM8l24GyaUHyaIh7XwfR9ErE8qHoDfn2LTNAVC0HX6MFcBIP8Bi+6F6cdW/DICkANRfx99fEYFQ7Nph5i/uQiA214gno7K+guhaiKg9gC62+M8eR7XsBsYJ4ilam60Fb7r7uAj8wFyuwM1oIOWgfmDy6RXEEQzJMPe23DXrVS7rtyD3Df8z/FPgAEAzWU5Ku59ZAUAAAAASUVORK5CYII=">
-      </a>
-
-      <a href="/" class="logo logo-img-2x">
-        <img width="32" height="32" title="" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJbWFnZVJlYWR5ccllPAAAAyRpVFh0WE1MOmNvbS5hZG9iZS54bXAAAAAAADw/eHBhY2tldCBiZWdpbj0i77u/IiBpZD0iVzVNME1wQ2VoaUh6cmVTek5UY3prYzlkIj8+IDx4OnhtcG1ldGEgeG1sbnM6eD0iYWRvYmU6bnM6bWV0YS8iIHg6eG1wdGs9IkFkb2JlIFhNUCBDb3JlIDUuMy1jMDExIDY2LjE0NTY2MSwgMjAxMi8wMi8wNi0xNDo1NjoyNyAgICAgICAgIj4gPHJkZjpSREYgeG1sbnM6cmRmPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5LzAyLzIyLXJkZi1zeW50YXgtbnMjIj4gPHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9IiIgeG1sbnM6eG1wPSJodHRwOi8vbnMuYWRvYmUuY29tL3hhcC8xLjAvIiB4bWxuczp4bXBNTT0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wL21tLyIgeG1sbnM6c3RSZWY9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC9zVHlwZS9SZXNvdXJjZVJlZiMiIHhtcDpDcmVhdG9yVG9vbD0iQWRvYmUgUGhvdG9zaG9wIENTNiAoTWFjaW50b3NoKSIgeG1wTU06SW5zdGFuY2VJRD0ieG1wLmlpZDpEQUM1QkUxRUI0MUMxMUUyQUQzREIxQzRENUFFNUM5NiIgeG1wTU06RG9jdW1lbnRJRD0ieG1wLmRpZDpEQUM1QkUxRkI0MUMxMUUyQUQzREIxQzRENUFFNUM5NiI+IDx4bXBNTTpEZXJpdmVkRnJvbSBzdFJlZjppbnN0YW5jZUlEPSJ4bXAuaWlkOkUxNkJENjdGQjNGMDExRTJBRDNEQjFDNEQ1QUU1Qzk2IiBzdFJlZjpkb2N1bWVudElEPSJ4bXAuZGlkOkUxNkJENjgwQjNGMDExRTJBRDNEQjFDNEQ1QUU1Qzk2Ii8+IDwvcmRmOkRlc2NyaXB0aW9uPiA8L3JkZjpSREY+IDwveDp4bXBtZXRhPiA8P3hwYWNrZXQgZW5kPSJyIj8+hfPRaQAAB6lJREFUeNrsW2mME2UYbodtt+2222u35QheoCCYGBQligIJgkZJNPzgigoaTEj8AdFEMfADfyABkgWiiWcieK4S+QOiHAYUj2hMNKgYlEujpNttu9vttbvdw+chU1K6M535pt3ubHCSyezR+b73eb73+t7vrfXsufOW4bz6+vom9/b23ovnNNw34b5xYGAgODg46Mbt4mesVmsWd1qSpHhdXd2fuP/Afcput5/A88xwymcdBgLqenp6FuRyuWV4zu/v759QyWBjxoz5t76+/gun09mK5xFyakoCAPSaTCazNpvNPoYVbh6O1YKGRF0u13sNDQ27QMzfpiAAKj0lnU6/gBVfAZW2WWpwwVzy0IgP3G73FpjI6REhAGA9qVRqA1b9mVoBVyIC2tDi8Xg24+dUzQiAbS/s7Ox8G2o/3mKCC+Zw0efzPQEfcVjYrARX3dbV1bUtHo8fMgt42f+Mp0yUTVQbdWsAHVsikdiHkHaPxcQXQufXgUBgMRxme9U0AAxfH4vFvjM7eF6UkbJS5qoQwEQGA57Ac5JllFyUVZZ5ckUEgMVxsK2jlSYzI+QXJsiyjzNEAJyJAzb/KQa41jJKL8pODMQiTEAymXw5n8/P0IjD3bh7Rgog59aanxiIRTVvV/oj0tnHca/WMrVwODwB3raTGxzkBg/gnZVapFV62Wy2n5AO70HM/5wbJ0QnXyQSaVPDIuNZzY0V3ntHMwxiwHA0Gj2Np7ecIBDgaDAYXKCQJM1DhrgJ3nhulcPbl8j4NmHe46X/g60fwbz3aewjkqFQaAqebWU1AOqyQwt8Id6qEHMc97zu7u7FGGsn7HAiVuosVw7P35C1nccdgSCxop1dHeZswmfHMnxBo6ZTk+jN8dl/vF7vWofDsa+MLN9oEUBMxOb3+1eoEsBVw6Zmua49r8YmhAKDiEPcMwBsxMiqQ+ixzPFxZyqRpXARG/YOr1ObFJ0gUskXBbamcR1OKmMUvDxHRAu8/LmY3jFLMUpFqz9HxG65smYJdyKyECOxDiEAe/p1gjF2oonivZAsxVgl2daa4EQWCW6J55qFAFFZiJWYLxNQy2qOSUzGRsyXCUDIeliwAHEO4WSlWQBRFoZakXcKmCXmyXAKs0Ve9vl8q42WoIYpJU4hV3hKcNs8m9gl7p/xQ73eF5kB4j5mNrWmTJRNwAzqiV1CxjVTZCIkEq+Z1bZFZSN2CenmVAFVy4Plz8xKAGWjjAKFk6lCBMDR/MJjLLMSQNm43xAiQKTaA+9/wewhDjL+JVI1kkTSSOTcKbMTwPqESAot6dn6Fr1gHwVJju6IRuyiByPuUUBAg5DGkAgBmxlvdgIEK9gDkohdY/BJo4CAG0R8miRSsGABkgVQs4KXu098IgUXSSRsFAoKZiVAVDY2WUiiPTjYRi41KwGisrGsLtlsth8Fiwnz2fBkQvWfRtlE3iF2yW63/yCacXZ1dW02GwGyTFaRd4idJnCKHRaCxYRHoG5LTKT6SyiToP1fJHbmAYPYRR0UnZQtMnA6s0zg+GZBlt0Gdo7EPHgpE3Q6nZ8YyLhc8Xj8MJh/aKTAY+5FPAKHLE7RdwuYJZmNwzyCMkBCYyKROJBMJl9B/PXXCjjmCmDOVzH3fiPpObEWGqoKe4EBl8v1hlqsdLvd23mkxHM9pc9kMpmno9HoeTii7ewbHEZPPx1ztLS1tV3AnGuMjiNjvbQFuHw6zDo5By7dTPAQNBgMLrRarTkSls1mnwT7uwp9virx9QzbW/HuV/j5d/b+6jniKlllP8lkeONJDk+dq9GsQTnC4fB1heO0K47Hwe7WdDr9nAKgXwOBwHI+C45Htj1d6sd429TUNEcmUdc+PRaLHcvn87dXW4ugzdsaGxufL94NFv9zi1J7GVbhlvb2dnaJ3SVrxfc+n2+NTsZ7/H7/Mr3g5XdSIHyJSH1PZ+7fToyl2+ErqilgZ4NaLYB9goVGaHjR93Hv1ZrU4XDsFT20kH3PObzbWk0CgG1jacVIUnAQb9F+VexyLMzkpcLv0IJV7AHQIOCAUYHx7v5qgScmYHtTqSAyZLEJTK22Bie4iq3xsqpm4SAf9Hq9a2DnJ4uLK3SEULcdRvp3i3zHySqpficxEdsQc1NrlYXXvR+O7qASSezXB+h1SuUomgg9LL8BUoV4749EIolKh+EiqWmqVEZlDgHks2pxHw7xTqUQw9J5NcAXOK10AGIoZ6Zli6JY6Z1Q461KoZ4NiKLHarW+KDsxlDUPHZ5zPQZqUVDPJsTqb5n9malbpAh8C2XXDLl62+WZIDFRUlNVOiwencnNU3aQEkL+cDMSoLvZo2fQB7AJssNAuFuvorlDVVkkg2I87+jo2K2QAVphDrfyViK5VqtO34OkaxXCp+7drdDBCAdubm6eidX+2WwqT5komwh4YQLk+H4aE93h8Xg2gvHekQZOGSgLZTLyDTLJ4Lx9/KZWKBSainT4Iy3FqQBfnUZR42PKQFksBr9QKVXCPusD3OiA/RkQ5kP8qV/Jl1WywAp/6+dcmPM2zL1UrUahe4JqfnWWKXIul3uUbfP8njAFLW1OFr3gdFtZ72cNH+PtQT7/brW+NXqJAHh0y9V8/U/A1U7AfwIMAD7mS3pCbuWJAAAAAElFTkSuQmCC">
-      </a>
-    </div>
-  </body>
-</html>
+{
+  "name": "GCP MITRE ATT&CK IaaS Coverage",
+  "versions": {
+    "attack": "19",
+    "navigator": "5.1.0",
+    "layer": "4.5"
+  },
+  "domain": "enterprise-attack",
+  "description": "Google Cloud preventive, detective and telemetry coverage of the ATT&CK IaaS matrix.",
+  "filters": {
+    "platforms": [
+      "IaaS"
+    ]
+  },
+  "sorting": 0,
+  "layout": {
+    "layout": "side",
+    "showID": true,
+    "showName": true
+  },
+  "hideDisabled": false,
+  "techniques": [
+    {
+      "techniqueID": "T1020.001",
+      "tactic": "exfiltration",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: iam; Audit: v1.compute.packetMirrorings.insert",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1020_001_traffic_duplication.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1021",
+      "tactic": "lateral-movement",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: constraints/compute.requireOsLogin, constraints/compute.vmExternalIpAccess, network; Detect: Brute Force: SSH, OPEN_SSH_PORT; Audit: v1.compute.instances.insert",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1021_remote_services.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1021.007",
+      "tactic": "lateral-movement",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: constraints/compute.disableSerialPortAccess, constraints/compute.disableGlobalSerialPortAccess; Detect: COMPUTE_SERIAL_PORTS_ENABLED; Audit: v1.compute.projects.setCommonInstanceMetadata",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1021_007_cloud_services.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1021.008",
+      "tactic": "lateral-movement",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: constraints/compute.requireOsLogin, constraints/compute.vmExternalIpAccess, network; Detect: OPEN_SSH_PORT, OPEN_RDP_PORT; Audit: v1.compute.firewalls.insert, v1.compute.instances.get",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1021_008_direct_cloud_vm_connections.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1036.010",
+      "tactic": "stealth",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: constraints/iam.disableServiceAccountCreation, iam; Detect: Persistence: IAM Anomalous Grant; Audit: google.iam.admin.v1.CreateServiceAccount",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1036_010_masquerade_account_name.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1040",
+      "tactic": "credential-access",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: constraints/compute.requireOsLogin, network; Audit: v1.compute.instances.get",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1040_network_sniffing.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1040",
+      "tactic": "discovery",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: constraints/compute.requireOsLogin, network; Audit: v1.compute.instances.get",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1040_network_sniffing.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1046",
+      "tactic": "discovery",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: network, constraints/compute.requireOsLogin; Detect: Malware: Bad IP; Audit: v1.compute.instances.get",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1046_network_service_discovery.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1048",
+      "tactic": "exfiltration",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: network, constraints/compute.vmExternalIpAccess; Detect: Malware: Bad Domain, Malware: Bad IP; Audit: v1.compute.firewalls.insert",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1048_exfiltration_over_alternative_protocol.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1049",
+      "tactic": "discovery",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: iam; Audit: v1.compute.firewalls.list, v1.compute.networks.list",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1049_system_network_connections_discovery.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1059",
+      "tactic": "execution",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: constraints/compute.requireOsLogin, iam; Detect: Execution: Unexpected Child Shell, Execution: Malicious Script Executed; Audit: v1.compute.instances.list, v1.compute.networks.list",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1059_command_and_scripting_interpreter.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1059.009",
+      "tactic": "execution",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: constraints/iam.disableServiceAccountKeyCreation, vpc_service_controls; Detect: Initial Access: Dormant Service Account Key Created, USER_MANAGED_SERVICE_ACCOUNT_KEY; Audit: google.iam.admin.v1.CreateServiceAccountKey, google.iam.admin.v1.CreateServiceAccount",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1059_009_cloud_api.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1069",
+      "tactic": "discovery",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: iam; Detect: Discovery: Service Account Self-Investigation; Audit: GetIamPolicy, google.iam.admin.v1.ListRoles",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1069_permission_groups_discovery.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1069.003",
+      "tactic": "discovery",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: iam; Detect: Discovery: Service Account Self-Investigation; Audit: GetIamPolicy",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1069_003_cloud_groups.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1074",
+      "tactic": "collection",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: vpc_service_controls, constraints/storage.publicAccessPrevention; Audit: storage.buckets.create, storage.objects.create",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1074_data_staged.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1074.002",
+      "tactic": "collection",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: vpc_service_controls, constraints/storage.publicAccessPrevention; Audit: storage.buckets.create, storage.objects.create",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1074_002_remote_data_staging.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1078",
+      "tactic": "stealth",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: constraints/iam.allowedPolicyMemberDomains, constraints/iam.disableServiceAccountKeyCreation, iam; Detect: Initial Access: Dormant Service Account Action, Persistence: New Geography, Persistence: New User Agent, Evasion: Access from Anonymizing Proxy; Audit: google.iam.admin.v1.CreateServiceAccount, SetIamPolicy, storage.buckets.list",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1078_valid_accounts.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1078",
+      "tactic": "persistence",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: constraints/iam.allowedPolicyMemberDomains, constraints/iam.disableServiceAccountKeyCreation, iam; Detect: Initial Access: Dormant Service Account Action, Persistence: New Geography, Persistence: New User Agent, Evasion: Access from Anonymizing Proxy; Audit: google.iam.admin.v1.CreateServiceAccount, SetIamPolicy, storage.buckets.list",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1078_valid_accounts.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1078",
+      "tactic": "privilege-escalation",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: constraints/iam.allowedPolicyMemberDomains, constraints/iam.disableServiceAccountKeyCreation, iam; Detect: Initial Access: Dormant Service Account Action, Persistence: New Geography, Persistence: New User Agent, Evasion: Access from Anonymizing Proxy; Audit: google.iam.admin.v1.CreateServiceAccount, SetIamPolicy, storage.buckets.list",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1078_valid_accounts.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1078",
+      "tactic": "initial-access",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: constraints/iam.allowedPolicyMemberDomains, constraints/iam.disableServiceAccountKeyCreation, iam; Detect: Initial Access: Dormant Service Account Action, Persistence: New Geography, Persistence: New User Agent, Evasion: Access from Anonymizing Proxy; Audit: google.iam.admin.v1.CreateServiceAccount, SetIamPolicy, storage.buckets.list",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1078_valid_accounts.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1078.001",
+      "tactic": "stealth",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: constraints/iam.automaticIamGrantsForDefaultServiceAccounts, iam; Detect: DEFAULT_SERVICE_ACCOUNT_USED, FULL_API_ACCESS; Audit: google.iam.admin.v1.ListServiceAccountKeys, GetIamPolicy, storage.buckets.create",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1078_001_default_accounts.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1078.001",
+      "tactic": "persistence",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: constraints/iam.automaticIamGrantsForDefaultServiceAccounts, iam; Detect: DEFAULT_SERVICE_ACCOUNT_USED, FULL_API_ACCESS; Audit: google.iam.admin.v1.ListServiceAccountKeys, GetIamPolicy, storage.buckets.create",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1078_001_default_accounts.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1078.001",
+      "tactic": "privilege-escalation",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: constraints/iam.automaticIamGrantsForDefaultServiceAccounts, iam; Detect: DEFAULT_SERVICE_ACCOUNT_USED, FULL_API_ACCESS; Audit: google.iam.admin.v1.ListServiceAccountKeys, GetIamPolicy, storage.buckets.create",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1078_001_default_accounts.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1078.001",
+      "tactic": "initial-access",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: constraints/iam.automaticIamGrantsForDefaultServiceAccounts, iam; Detect: DEFAULT_SERVICE_ACCOUNT_USED, FULL_API_ACCESS; Audit: google.iam.admin.v1.ListServiceAccountKeys, GetIamPolicy, storage.buckets.create",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1078_001_default_accounts.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1078.004",
+      "tactic": "stealth",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: constraints/iam.allowedPolicyMemberDomains, constraints/iam.disableServiceAccountKeyCreation, constraints/iam.disableServiceAccountKeyUpload; Detect: Initial Access: Dormant Service Account Action, Privilege Escalation: Anomalous Impersonation of Service Account for Admin Activity, Evasion: Access from Anonymizing Proxy; Audit: google.iam.admin.v1.CreateServiceAccount, SetIamPolicy, google.iam.admin.v1.SetIAMPolicy, storage.buckets.list",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1078_004_cloud_accounts.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1078.004",
+      "tactic": "persistence",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: constraints/iam.allowedPolicyMemberDomains, constraints/iam.disableServiceAccountKeyCreation, constraints/iam.disableServiceAccountKeyUpload; Detect: Initial Access: Dormant Service Account Action, Privilege Escalation: Anomalous Impersonation of Service Account for Admin Activity, Evasion: Access from Anonymizing Proxy; Audit: google.iam.admin.v1.CreateServiceAccount, SetIamPolicy, google.iam.admin.v1.SetIAMPolicy, storage.buckets.list",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1078_004_cloud_accounts.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1078.004",
+      "tactic": "privilege-escalation",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: constraints/iam.allowedPolicyMemberDomains, constraints/iam.disableServiceAccountKeyCreation, constraints/iam.disableServiceAccountKeyUpload; Detect: Initial Access: Dormant Service Account Action, Privilege Escalation: Anomalous Impersonation of Service Account for Admin Activity, Evasion: Access from Anonymizing Proxy; Audit: google.iam.admin.v1.CreateServiceAccount, SetIamPolicy, google.iam.admin.v1.SetIAMPolicy, storage.buckets.list",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1078_004_cloud_accounts.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1078.004",
+      "tactic": "initial-access",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: constraints/iam.allowedPolicyMemberDomains, constraints/iam.disableServiceAccountKeyCreation, constraints/iam.disableServiceAccountKeyUpload; Detect: Initial Access: Dormant Service Account Action, Privilege Escalation: Anomalous Impersonation of Service Account for Admin Activity, Evasion: Access from Anonymizing Proxy; Audit: google.iam.admin.v1.CreateServiceAccount, SetIamPolicy, google.iam.admin.v1.SetIAMPolicy, storage.buckets.list",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1078_004_cloud_accounts.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1082",
+      "tactic": "discovery",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: constraints/compute.disableGuestAttributesAccess, iam; Audit: v1.compute.instances.list, v1.compute.zones.list",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1082_system_information_discovery.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1087",
+      "tactic": "discovery",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: iam; Detect: Discovery: Service Account Self-Investigation; Audit: google.iam.admin.v1.ListServiceAccounts, GetIamPolicy",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1087_account_discovery.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1087.004",
+      "tactic": "discovery",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: iam; Detect: Discovery: Service Account Self-Investigation; Audit: google.iam.admin.v1.ListServiceAccounts",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1087_004_cloud_account.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1098",
+      "tactic": "persistence",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: constraints/iam.allowedPolicyMemberDomains, iam; Detect: Persistence: IAM Anomalous Grant, Persistence: Impersonation Role Granted For Dormant Service Account; Audit: google.iam.admin.v1.SetIAMPolicy, google.iam.admin.v1.CreateServiceAccount",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1098_account_manipulation.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1098",
+      "tactic": "privilege-escalation",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: constraints/iam.allowedPolicyMemberDomains, iam; Detect: Persistence: IAM Anomalous Grant, Persistence: Impersonation Role Granted For Dormant Service Account; Audit: google.iam.admin.v1.SetIAMPolicy, google.iam.admin.v1.CreateServiceAccount",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1098_account_manipulation.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1098.001",
+      "tactic": "persistence",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: constraints/iam.disableServiceAccountKeyCreation, constraints/iam.disableServiceAccountKeyUpload, constraints/iam.serviceAccountKeyExpiryHours; Detect: Initial Access: Dormant Service Account Key Created, USER_MANAGED_SERVICE_ACCOUNT_KEY; Audit: google.iam.admin.v1.CreateServiceAccountKey",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1098_001_additional_cloud_credentials.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1098.001",
+      "tactic": "privilege-escalation",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: constraints/iam.disableServiceAccountKeyCreation, constraints/iam.disableServiceAccountKeyUpload, constraints/iam.serviceAccountKeyExpiryHours; Detect: Initial Access: Dormant Service Account Key Created, USER_MANAGED_SERVICE_ACCOUNT_KEY; Audit: google.iam.admin.v1.CreateServiceAccountKey",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1098_001_additional_cloud_credentials.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1098.003",
+      "tactic": "persistence",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: constraints/iam.allowedPolicyMemberDomains, iam; Detect: Persistence: IAM Anomalous Grant, Privilege Escalation: Dormant Service Account Granted Sensitive Role, PRIMITIVE_ROLES_USED; Audit: SetIamPolicy",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1098_003_additional_cloud_roles.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1098.003",
+      "tactic": "privilege-escalation",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: constraints/iam.allowedPolicyMemberDomains, iam; Detect: Persistence: IAM Anomalous Grant, Privilege Escalation: Dormant Service Account Granted Sensitive Role, PRIMITIVE_ROLES_USED; Audit: SetIamPolicy",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1098_003_additional_cloud_roles.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1098.004",
+      "tactic": "persistence",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: constraints/compute.requireOsLogin, configuration; Detect: Persistence: GCE Admin Added SSH Key, COMPUTE_PROJECT_WIDE_SSH_KEYS_ALLOWED, OS_LOGIN_DISABLED; Audit: v1.compute.instances.setMetadata",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1098_004_ssh_authorized_keys.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1098.004",
+      "tactic": "privilege-escalation",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: constraints/compute.requireOsLogin, configuration; Detect: Persistence: GCE Admin Added SSH Key, COMPUTE_PROJECT_WIDE_SSH_KEYS_ALLOWED, OS_LOGIN_DISABLED; Audit: v1.compute.instances.setMetadata",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1098_004_ssh_authorized_keys.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1110",
+      "tactic": "credential-access",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: iam, iam; Detect: Initial Access: Excessive Permission Denied Actions; Audit: google.login.LoginService.loginFailure",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1110_brute_force.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1110.001",
+      "tactic": "credential-access",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: iam; Detect: Initial Access: Excessive Permission Denied Actions; Audit: google.login.LoginService.loginFailure",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1110_001_password_guessing.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1110.003",
+      "tactic": "credential-access",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: iam; Detect: Initial Access: Excessive Permission Denied Actions; Audit: google.login.LoginService.loginFailure",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1110_003_password_spraying.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1110.004",
+      "tactic": "credential-access",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: iam; Detect: Initial Access: Excessive Permission Denied Actions; Audit: google.login.LoginService.loginFailure",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1110_004_credential_stuffing.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1119",
+      "tactic": "collection",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: vpc_service_controls, constraints/storage.uniformBucketLevelAccess; Audit: storage.objects.list, storage.objects.create",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1119_automated_collection.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1136",
+      "tactic": "persistence",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: constraints/compute.requireOsLogin; Detect: Persistence: GCE Admin Added SSH Key, Persistence: GCE Admin Added Startup Script; Audit: v1.compute.instances.setMetadata",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1136_create_account.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1136.003",
+      "tactic": "persistence",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: constraints/iam.disableServiceAccountCreation, constraints/iam.allowedPolicyMemberDomains; Detect: Persistence: Unmanaged Account Granted Sensitive Role; Audit: google.iam.admin.v1.CreateServiceAccount",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1136_003_cloud_account.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1190",
+      "tactic": "initial-access",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: cloud_armor, constraints/run.allowedIngress, constraints/cloudfunctions.allowedIngressSettings; Detect: Initial Access: Log4j Compromise Attempt, OPEN_FIREWALL; Audit: google.cloud.run.v2.Services.CreateService",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1190_exploit_public_facing_application.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1199",
+      "tactic": "initial-access",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: constraints/iam.allowedPolicyMemberDomains, iam; Detect: Persistence: IAM Anomalous Grant, NON_ORG_IAM_MEMBER; Audit: SetIamPolicy, google.iam.admin.v1.CreateServiceAccount",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1199_trusted_relationship.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1201",
+      "tactic": "discovery",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: iam; Audit: google.cloud.orgpolicy.v2.OrgPolicy.ListPolicies",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1201_password_policy_discovery.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1204",
+      "tactic": "execution",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: constraints/compute.trustedImageProjects, binary_authorization; Detect: Execution: Cryptocurrency Mining Hash Match; Audit: v1.compute.instances.insert",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1204_user_execution.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1204.003",
+      "tactic": "execution",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: constraints/compute.trustedImageProjects, binary_authorization; Detect: Execution: Cryptocurrency Mining YARA Rule, Execution: Added Binary Executed; Audit: v1.compute.instances.insert, v1.compute.instances.list",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1204_003_malicious_image.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1211",
+      "tactic": "stealth",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: constraints/compute.requireShieldedVm, configuration; Detect: Execution: Cryptocurrency Mining Combined Detection, COMPUTE_SECURE_BOOT_DISABLED; Audit: v1.compute.instances.setMetadata, v1.compute.instances.insert",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1211_exploitation_for_stealth.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1213",
+      "tactic": "collection",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: iam, vpc_service_controls; Audit: google.devtools.artifactregistry.v1.ArtifactRegistry.ListPackages, google.devtools.artifactregistry.v1.ArtifactRegistry.ListRepositories",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1213_data_from_information_repositories.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1213.006",
+      "tactic": "collection",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: constraints/sql.restrictPublicIp, constraints/sql.restrictAuthorizedNetworks, vpc_service_controls; Detect: Exfiltration: BigQuery Data Extraction, Exfiltration: BigQuery Data Exfiltration, PUBLIC_DATASET; Audit: google.cloud.bigquery.v2.JobService.InsertJob",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1213_006_databases.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1485",
+      "tactic": "impact",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: constraints/storage.retentionPolicySeconds, constraints/storage.softDeletePolicySeconds, configuration; Detect: OBJECT_VERSIONING_DISABLED, LOCKED_RETENTION_POLICY_NOT_SET; Audit: storage.buckets.delete, storage.objects.delete",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1485_data_destruction.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1485.001",
+      "tactic": "impact",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: constraints/storage.retentionPolicySeconds, iam; Detect: LOCKED_RETENTION_POLICY_NOT_SET; Audit: storage.buckets.update",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1485_001_lifecycle_triggered_deletion.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1486",
+      "tactic": "impact",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: constraints/gcp.restrictNonCmekServices, constraints/gcp.restrictCmekCryptoKeyProjects, configuration; Detect: BUCKET_CMEK_DISABLED, OBJECT_VERSIONING_DISABLED; Audit: storage.objects.create, storage.objects.delete",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1486_data_encrypted_for_impact.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1489",
+      "tactic": "impact",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: configuration; Audit: v1.compute.instances.stop",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1489_service_stop.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1490",
+      "tactic": "impact",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: constraints/storage.softDeletePolicySeconds, configuration; Audit: v1.compute.snapshots.delete, v1.compute.disks.createSnapshot",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1490_inhibit_system_recovery.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1491",
+      "tactic": "impact",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: constraints/storage.publicAccessPrevention, configuration; Detect: PUBLIC_BUCKET_ACL; Audit: storage.objects.create",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1491_defacement.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1491.002",
+      "tactic": "impact",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: constraints/storage.publicAccessPrevention, cloud_armor; Detect: PUBLIC_BUCKET_ACL; Audit: storage.objects.create",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1491_002_external_defacement.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1496",
+      "tactic": "impact",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: configuration, constraints/compute.trustedImageProjects; Detect: Malware: Cryptomining Bad IP, Malware: Cryptomining Bad Domain, Execution: Cryptocurrency Mining Hash Match; Audit: v1.compute.instances.insert, v1.compute.instances.setMetadata",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1496_resource_hijacking.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1496.001",
+      "tactic": "impact",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: configuration, constraints/compute.trustedImageProjects; Detect: Execution: Cryptocurrency Mining Hash Match, Execution: Cryptocurrency Mining YARA Rule, Malware: Cryptomining Bad IP; Audit: v1.compute.instances.insert, v1.compute.instances.setMetadata",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1496_001_compute_hijacking.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1496.002",
+      "tactic": "impact",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: network, constraints/compute.vmExternalIpAccess; Detect: Malware: Outgoing DoS; Audit: v1.compute.instances.insert, storage.setIamPermissions",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1496_002_bandwidth_hijacking.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1498",
+      "tactic": "impact",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: cloud_armor; Detect: Malware: Outgoing DoS; Audit: v1.compute.instances.insert",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1498_network_denial_of_service.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1498.001",
+      "tactic": "impact",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: cloud_armor, constraints/compute.vmExternalIpAccess; Detect: Malware: Outgoing DoS; Audit: v1.compute.instances.insert",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1498_001_direct_network_flood.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1498.002",
+      "tactic": "impact",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: cloud_armor, network; Detect: Malware: Outgoing DoS; Audit: v1.compute.instances.insert",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1498_002_reflection_amplification.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1499",
+      "tactic": "impact",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: cloud_armor; Detect: Malware: Outgoing DoS; Audit: v1.compute.instances.insert",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1499_endpoint_denial_of_service.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1499.002",
+      "tactic": "impact",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: cloud_armor; Detect: Malware: Outgoing DoS; Audit: v1.compute.instances.insert",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1499_002_service_exhaustion_flood.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1499.003",
+      "tactic": "impact",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: cloud_armor; Audit: v1.compute.firewalls.insert",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1499_003_application_exhaustion_flood.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1499.004",
+      "tactic": "impact",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: cloud_armor, configuration; Detect: Initial Access: Log4j Compromise Attempt; Audit: v1.compute.instances.insert, v1.compute.firewalls.insert",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1499_004_application_or_system_exploitation.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1518",
+      "tactic": "discovery",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: constraints/gcp.restrictServiceUsage; Audit: google.api.serviceusage.v1.ServiceUsage.ListServices, google.devtools.artifactregistry.v1.ArtifactRegistry.ListRepositories",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1518_software_discovery.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1518.001",
+      "tactic": "discovery",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: iam; Audit: v1.compute.firewalls.list, v1.compute.securityPolicies.delete",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1518_001_security_software_discovery.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1525",
+      "tactic": "persistence",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: constraints/compute.trustedImageProjects, binary_authorization; Detect: PUBLIC_COMPUTE_IMAGE; Audit: v1.compute.images.insert",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1525_implant_internal_image.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1526",
+      "tactic": "discovery",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: constraints/gcp.restrictServiceUsage, vpc_service_controls; Audit: google.api.serviceusage.v1.ServiceUsage.ListServices, storage.buckets.list",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1526_cloud_service_discovery.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1528",
+      "tactic": "credential-access",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: constraints/iam.disableServiceAccountKeyCreation, constraints/iam.allowServiceAccountCredentialLifetimeExtension, vpc_service_controls; Detect: Privilege Escalation: Anomalous Impersonation of Service Account for Admin Activity; Audit: GenerateAccessToken, google.iam.admin.v1.SetIAMPolicy",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1528_steal_application_access_token.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1530",
+      "tactic": "collection",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: constraints/storage.uniformBucketLevelAccess, constraints/storage.publicAccessPrevention, vpc_service_controls; Detect: PUBLIC_BUCKET_ACL; Audit: storage.objects.list, storage.objects.create",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1530_data_from_cloud_storage.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1531",
+      "tactic": "impact",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: iam; Audit: google.iam.admin.v1.DeleteServiceAccount",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1531_account_access_removal.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1535",
+      "tactic": "stealth",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: constraints/gcp.resourceLocations; Detect: ORG_POLICY_LOCATION_RESTRICTION; Audit: v1.compute.instances.insert",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1535_unused_unsupported_cloud_regions.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1537",
+      "tactic": "exfiltration",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: vpc_service_controls, constraints/iam.allowedPolicyMemberDomains; Detect: Exfiltration: BigQuery Data Exfiltration; Audit: storage.objects.create, storage.buckets.create",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1537_transfer_data_to_cloud_account.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1538",
+      "tactic": "discovery",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: iam; Detect: Persistence: New Geography; Audit: GetIamPolicy, google.api.serviceusage.v1.ServiceUsage.ListServices",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1538_cloud_service_dashboard.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1546",
+      "tactic": "privilege-escalation",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: iam, constraints/cloudfunctions.allowedIngressSettings; Detect: Persistence: IAM Anomalous Grant; Audit: storage.notifications.insert, google.pubsub.v1.Publisher.CreateTopic, google.pubsub.v1.Subscriber.CreateSubscription",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1546_event_triggered_execution.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1546",
+      "tactic": "persistence",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: iam, constraints/cloudfunctions.allowedIngressSettings; Detect: Persistence: IAM Anomalous Grant; Audit: storage.notifications.insert, google.pubsub.v1.Publisher.CreateTopic, google.pubsub.v1.Subscriber.CreateSubscription",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1546_event_triggered_execution.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1548",
+      "tactic": "privilege-escalation",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: iam, constraints/iam.disableServiceAccountKeyCreation; Detect: Privilege Escalation: Anomalous Service Account Impersonator for Admin Activity, Persistence: IAM Anomalous Grant; Audit: google.iam.admin.v1.SetIAMPolicy, SetIamPolicy",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1548_abuse_elevation_control_mechanism.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1548.005",
+      "tactic": "privilege-escalation",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: iam, iam; Detect: Privilege Escalation: Anomalous Impersonation of Service Account for Admin Activity, Privilege Escalation: Anomalous Multistep Service Account Delegation for Admin Activity; Audit: GenerateAccessToken, google.iam.admin.v1.SetIAMPolicy",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1548_005_temporary_elevated_cloud_access.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1550",
+      "tactic": "lateral-movement",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: constraints/iam.disableServiceAccountKeyCreation, vpc_service_controls; Detect: Privilege Escalation: Anomalous Service Account Impersonator for Admin Activity; Audit: google.iam.admin.v1.CreateServiceAccountKey, GenerateAccessToken",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1550_use_alternate_authentication_material.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1550.001",
+      "tactic": "lateral-movement",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: vpc_service_controls, constraints/iam.allowServiceAccountCredentialLifetimeExtension; Detect: Privilege Escalation: Anomalous Impersonation of Service Account for Admin Activity; Audit: GenerateAccessToken",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1550_001_application_access_token.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1550.004",
+      "tactic": "lateral-movement",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: iam, beyondcorp; Detect: Evasion: Access from Anonymizing Proxy; Audit: GenerateIdToken",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1550_004_web_session_cookie.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1552",
+      "tactic": "credential-access",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: constraints/iam.disableServiceAccountKeyCreation, constraints/storage.publicAccessPrevention; Detect: Account has leaked credentials, USER_MANAGED_SERVICE_ACCOUNT_KEY; Audit: storage.objects.get, storage.objects.list",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1552_unsecured_credentials.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1552.001",
+      "tactic": "credential-access",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: constraints/storage.publicAccessPrevention, constraints/storage.uniformBucketLevelAccess, dlp; Detect: Account has leaked credentials, PUBLIC_BUCKET_ACL; Audit: storage.objects.get, storage.objects.list",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1552_001_credentials_in_files.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1552.005",
+      "tactic": "credential-access",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: configuration, iam; Detect: FULL_API_ACCESS, DEFAULT_SERVICE_ACCOUNT_USED; Audit: v1.compute.instances.insert",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1552_005_cloud_instance_metadata_api.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1555",
+      "tactic": "credential-access",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: iam, constraints/gcp.restrictNonCmekServices; Audit: google.cloud.secretmanager.v1.SecretManagerService.AccessSecretVersion",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1555_credentials_from_password_stores.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1555.006",
+      "tactic": "credential-access",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: iam, vpc_service_controls; Audit: google.cloud.secretmanager.v1.SecretManagerService.AccessSecretVersion, google.cloud.secretmanager.v1.SecretManagerService.ListSecrets",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1555_006_cloud_secrets_management_stores.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1556",
+      "tactic": "defense-impairment",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: constraints/compute.requireOsLogin, iam; Detect: Persistence: GCE Admin Added Startup Script; Audit: v1.compute.instances.setMetadata",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1556_modify_authentication_process.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1556",
+      "tactic": "persistence",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: constraints/compute.requireOsLogin, iam; Detect: Persistence: GCE Admin Added Startup Script; Audit: v1.compute.instances.setMetadata",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1556_modify_authentication_process.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1556",
+      "tactic": "credential-access",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: constraints/compute.requireOsLogin, iam; Detect: Persistence: GCE Admin Added Startup Script; Audit: v1.compute.instances.setMetadata",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1556_modify_authentication_process.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1556.006",
+      "tactic": "defense-impairment",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: iam, iam; Detect: Impair Defenses: Two Step Verification Disabled, Impair Defenses: Strong Authentication Disabled, MFA_NOT_ENFORCED; Audit: SetIamPolicy, google.iam.admin.v1.CreateServiceAccount",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1556_006_multi_factor_authentication.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1556.006",
+      "tactic": "persistence",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: iam, iam; Detect: Impair Defenses: Two Step Verification Disabled, Impair Defenses: Strong Authentication Disabled, MFA_NOT_ENFORCED; Audit: SetIamPolicy, google.iam.admin.v1.CreateServiceAccount",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1556_006_multi_factor_authentication.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1556.006",
+      "tactic": "credential-access",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: iam, iam; Detect: Impair Defenses: Two Step Verification Disabled, Impair Defenses: Strong Authentication Disabled, MFA_NOT_ENFORCED; Audit: SetIamPolicy, google.iam.admin.v1.CreateServiceAccount",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1556_006_multi_factor_authentication.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1556.007",
+      "tactic": "defense-impairment",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: constraints/iam.workloadIdentityPoolProviders, constraints/iam.workloadIdentityPoolAwsAccounts; Detect: Credential Access: Sensitive Role Granted To Hybrid Group; Audit: google.iam.v1.WorkloadIdentityPools.CreateWorkloadIdentityPoolProvider, google.iam.v1.WorkloadIdentityPools.CreateWorkloadIdentityPool",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1556_007_hybrid_identity.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1556.007",
+      "tactic": "persistence",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: constraints/iam.workloadIdentityPoolProviders, constraints/iam.workloadIdentityPoolAwsAccounts; Detect: Credential Access: Sensitive Role Granted To Hybrid Group; Audit: google.iam.v1.WorkloadIdentityPools.CreateWorkloadIdentityPoolProvider, google.iam.v1.WorkloadIdentityPools.CreateWorkloadIdentityPool",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1556_007_hybrid_identity.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1556.007",
+      "tactic": "credential-access",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: constraints/iam.workloadIdentityPoolProviders, constraints/iam.workloadIdentityPoolAwsAccounts; Detect: Credential Access: Sensitive Role Granted To Hybrid Group; Audit: google.iam.v1.WorkloadIdentityPools.CreateWorkloadIdentityPoolProvider, google.iam.v1.WorkloadIdentityPools.CreateWorkloadIdentityPool",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1556_007_hybrid_identity.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1556.009",
+      "tactic": "defense-impairment",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: iam, vpc_service_controls; Detect: Defense Evasion: Modify VPC Service Control; Audit: google.identity.accesscontextmanager.v1.AccessContextManager.UpdateAccessLevel, google.identity.accesscontextmanager.v1.AccessContextManager.CreateAccessLevel",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1556_009_conditional_access_policies.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1556.009",
+      "tactic": "persistence",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: iam, vpc_service_controls; Detect: Defense Evasion: Modify VPC Service Control; Audit: google.identity.accesscontextmanager.v1.AccessContextManager.UpdateAccessLevel, google.identity.accesscontextmanager.v1.AccessContextManager.CreateAccessLevel",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1556_009_conditional_access_policies.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1556.009",
+      "tactic": "credential-access",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: iam, vpc_service_controls; Detect: Defense Evasion: Modify VPC Service Control; Audit: google.identity.accesscontextmanager.v1.AccessContextManager.UpdateAccessLevel, google.identity.accesscontextmanager.v1.AccessContextManager.CreateAccessLevel",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1556_009_conditional_access_policies.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1578",
+      "tactic": "defense-impairment",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: constraints/gcp.resourceLocations, iam; Detect: Persistence: GCE Admin Added Startup Script; Audit: v1.compute.instances.insert, v1.compute.instances.setMetadata",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1578_modify_cloud_compute_infrastructure.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1578.001",
+      "tactic": "defense-impairment",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: constraints/compute.storageResourceUseRestrictions, constraints/gcp.resourceLocations; Detect: Lateral Movement: Modified Boot Disk Attached to Instance; Audit: v1.compute.disks.createSnapshot",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1578_001_create_snapshot.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1578.002",
+      "tactic": "defense-impairment",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: constraints/gcp.resourceLocations, constraints/compute.vmExternalIpAccess, constraints/compute.trustedImageProjects; Detect: PUBLIC_IP_ADDRESS; Audit: v1.compute.instances.insert",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1578_002_create_cloud_instance.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1578.003",
+      "tactic": "defense-impairment",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: configuration, iam; Audit: v1.compute.instances.delete",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1578_003_delete_cloud_instance.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1578.004",
+      "tactic": "defense-impairment",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: iam, configuration; Detect: Lateral Movement: Modified Boot Disk Attached to Instance; Audit: v1.compute.instances.attachDisk, v1.compute.disks.createSnapshot, v1.compute.instances.stop",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1578_004_revert_cloud_instance.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1578.005",
+      "tactic": "defense-impairment",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: constraints/compute.disableSerialPortAccess, constraints/compute.requireOsLogin, constraints/compute.vmCanIpForward; Detect: COMPUTE_SERIAL_PORTS_ENABLED, IP_FORWARDING_ENABLED; Audit: v1.compute.instances.setMetadata",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1578_005_modify_cloud_compute_configurations.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1580",
+      "tactic": "discovery",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: iam; Audit: v1.compute.instances.list, v1.compute.networks.list, v1.compute.firewalls.list",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1580_cloud_infrastructure_discovery.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1606",
+      "tactic": "credential-access",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: constraints/iam.allowServiceAccountCredentialLifetimeExtension, iam; Detect: Privilege Escalation: Anomalous Impersonation of Service Account for Admin Activity; Audit: GenerateIdToken",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1606_forge_web_credentials.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1606.001",
+      "tactic": "credential-access",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: iam, vpc_service_controls; Detect: Privilege Escalation: Anomalous Impersonation of Service Account for Admin Activity; Audit: GenerateAccessToken",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1606_001_web_cookies.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1606.002",
+      "tactic": "credential-access",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: constraints/iam.workloadIdentityPoolProviders; Detect: Credential Access: Sensitive Role Granted To Hybrid Group; Audit: google.iam.v1.WorkloadIdentityPools.CreateWorkloadIdentityPoolProvider",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1606_002_saml_tokens.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1614",
+      "tactic": "discovery",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: constraints/gcp.resourceLocations; Audit: v1.compute.zones.list, v1.compute.regions.list",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1614_system_location_discovery.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1619",
+      "tactic": "discovery",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: constraints/storage.uniformBucketLevelAccess, constraints/storage.publicAccessPrevention; Detect: PUBLIC_BUCKET_ACL; Audit: storage.objects.list",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1619_cloud_storage_object_discovery.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1621",
+      "tactic": "credential-access",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: iam, identity_platform; Audit: google.cloud.identitytoolkit.v1.AuthenticationService.SendVerificationCode",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1621_multi_factor_authentication_request_generation.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1648",
+      "tactic": "execution",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: constraints/cloudfunctions.allowedIngressSettings, constraints/cloudfunctions.requireVPCConnector, constraints/run.allowedIngress; Detect: Persistence: IAM Anomalous Grant; Audit: google.cloud.functions.v2.FunctionService.CreateFunction, SetIamPolicy",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1648_serverless_execution.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1651",
+      "tactic": "execution",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: constraints/compute.requireOsLogin, iam; Detect: Persistence: GCE Admin Added Startup Script; Audit: v1.compute.instances.setMetadata, v1.compute.instances.insert",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1651_cloud_administration_command.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1654",
+      "tactic": "discovery",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: iam, constraints/gcp.detailedAuditLoggingMode; Detect: LOG_NOT_EXPORTED; Audit: google.logging.v2.ConfigServiceV2.CreateSink, google.logging.v2.ConfigServiceV2.ListSinks",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1654_log_enumeration.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1666",
+      "tactic": "defense-impairment",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: iam, tags; Audit: MoveFolder, CreateFolder",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1666_modify_cloud_resource_hierarchy.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1680",
+      "tactic": "discovery",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: iam; Audit: v1.compute.disks.list",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1680_local_storage_discovery.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1685",
+      "tactic": "defense-impairment",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: iam, constraints/gcp.restrictServiceUsage; Detect: AUDIT_CONFIG_NOT_MONITORED; Audit: gcloud.asset.feeds.delete, gcloud.asset.feeds.update",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1685_disable_or_modify_tools.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1685.002",
+      "tactic": "defense-impairment",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: constraints/gcp.detailedAuditLoggingMode, iam, configuration; Detect: AUDIT_LOGGING_DISABLED, LOG_NOT_EXPORTED; Audit: SetIamPolicy",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1685_002_disable_or_modify_cloud_log.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1686.001",
+      "tactic": "defense-impairment",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: iam, hierarchical_firewall; Detect: OPEN_FIREWALL, OPEN_SSH_PORT, OPEN_RDP_PORT; Audit: v1.compute.firewalls.insert, v1.compute.firewalls.delete",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1686_001_cloud_firewall.sh"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1687",
+      "tactic": "defense-impairment",
+      "score": 100,
+      "color": "#34a853",
+      "comment": "Prevent: hierarchical_firewall, iam; Detect: OPEN_FIREWALL, FIREWALL_NOT_MONITORED; Audit: v1.compute.firewalls.patch",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "coverage",
+          "value": "prevent+detect"
+        },
+        {
+          "name": "simulation",
+          "value": "scripts/mappings/T1687_exploitation_for_defense_impairment.sh"
+        }
+      ],
+      "showSubtechniques": false
+    }
+  ],
+  "gradient": {
+    "colors": [
+      "#ea4335",
+      "#fbbc05",
+      "#34a853"
+    ],
+    "minValue": 0,
+    "maxValue": 100
+  },
+  "legendItems": [
+    {
+      "label": "prevent+detect",
+      "color": "#34a853"
+    },
+    {
+      "label": "detect",
+      "color": "#4285f4"
+    },
+    {
+      "label": "prevent",
+      "color": "#fbbc05"
+    },
+    {
+      "label": "visibility",
+      "color": "#ff9800"
+    },
+    {
+      "label": "none",
+      "color": "#ea4335"
+    }
+  ],
+  "showTacticRowBackground": true,
+  "selectTechniquesAcrossTactics": true
+}

@@ -1,24 +1,33 @@
-# MITRE ATT&CK GCP Mapping Scripts
+# MITRE ATT&CK GCP Technique Simulations
 
-This directory contains automatically generated placeholder mapping scripts for **all 112 MITRE ATT&CK Cloud/IaaS techniques**. 
+One executable script per **active** MITRE ATT&CK (v19.1) IaaS technique:
+**104 scripts covering all 104 techniques**. Each script:
 
-## Purpose
-The purpose of these scripts is to establish a framework for demonstrating **100% MITRE ATT&CK Coverage** in Google Cloud Platform (GCP). Currently, out-of-the-box GCP configurations might only cover ~27% of techniques (mostly through default logging and basic Security Command Center findings).
+1. **Prevention:** checks the Organization Policy constraint(s) that block the technique.
+2. **Detection:** queries Security Command Center for the finding categories
+   mapped to the technique (`query_scc_findings`, sourced from the manifest).
+3. **Active simulation:** setup → execution → validation (including the Cloud
+   Audit Log query a detection would use) → teardown.
 
-Each script in this directory provides a template for mapping a specific TTP to its corresponding GCP defensive controls across three categories:
+The mapping of each technique to its controls lives in
+[`static/mitre/gcp-coverage-manifest.json`](../../static/mitre/gcp-coverage-manifest.json);
+the generated matrix is in
+[`static/mitre/coverage-matrix.md`](../../static/mitre/coverage-matrix.md).
 
-1. **Prevention:** Google Cloud Organization Policies or IAM configuration that prevents the technique (e.g., `constraints/iam.disableServiceAccountKeyCreation`).
-2. **Detection:** Security Command Center (SCC) Premium Event Threat Detection (ETD) or Container Threat Detection (CTD) findings.
-3. **Telemetry/Hunting:** Cloud Audit Logs (Admin Activity, Data Access) and VPC Flow Logs queries to hunt for the technique.
+`deprecated/` holds scripts for techniques MITRE has revoked or deprecated
+(for example T1562.008 → T1685.002); the manifest records each replacement.
 
 ## Usage
-These scripts are designed to be integrated into a larger testing and reporting pipeline. To use them:
 
 ```bash
-# Example: Running the mapping evaluation for Valid Accounts (T1078.004)
-./T1078_004_cloud_accounts.sh
+# Offline (no GCP needed)
+SIMULATE_GCP=true ./T1078_004_cloud_accounts.sh
+
+# Against a real project (creates and deletes real resources!)
+PROJECT_SECURE=my-test-project ORG_ID=123456789012 ./T1078_004_cloud_accounts.sh
+
+# All techniques with a scorecard
+./run_coverage_tests.sh
 ```
 
-## Future Work
-- Replace placeholder `[POLICY_NAME]`, `[SCC_CATEGORY]`, and `[API_METHOD]` in each script with actual GCP control values.
-- Integrate these bash scripts with a CI/CD pipeline (e.g., Cloud Build) to periodically assert that the hardened `mitre-secure` project maintains 100% coverage via automated tests.
+See [GUIDE_SIMULATION.md](../../GUIDE_SIMULATION.md) for how to add a technique.

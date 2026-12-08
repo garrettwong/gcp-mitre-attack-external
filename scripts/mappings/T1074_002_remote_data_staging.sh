@@ -24,9 +24,7 @@ run_gcloud org-policies describe constraints/storage.publicAccessPrevention --pr
 # 2. Detection / Security Command Center (SCC)
 echo "[*] Querying Security Command Center for related findings..."
 if [ -n "${ORG_ID}" ]; then
-  run_gcloud scc findings list "${ORG_ID}" --location=global \
-    --filter="state=\"ACTIVE\" AND mute=\"UNMUTED\" AND category=\"COLLECTION: STORAGE_STAGING\"" \
-    --limit=5
+  query_scc_findings
 else
   echo "ORG_ID not set, skipping SCC query."
 fi
@@ -42,7 +40,7 @@ echo "====================================================================="
 
 # --- SETUP ---
 echo "[*] SETUP: Creating source and staging buckets..."
-RANDOM_ID=$(LC_ALL=C tr -dc 'a-z0-9' < /dev/urandom | head -c 6)
+RANDOM_ID=$(random_suffix 6)
 SOURCE_BUCKET="ttp-source-${RANDOM_ID}-${PROJECT_ID}"
 STAGING_BUCKET="ttp-staging-${RANDOM_ID}-${PROJECT_ID}"
 
@@ -66,7 +64,7 @@ else
 fi
 
 echo "Checking audit logs for storage.objects.copy or storage.objects.insert..."
-sleep 15
+sim_sleep 15
 run_gcloud logging read "resource.type=\"gcs_bucket\" AND (protoPayload.methodName=\"storage.objects.copy\" OR protoPayload.methodName=\"storage.objects.insert\") AND resource.labels.bucket_name=\"${STAGING_BUCKET}\"" \
     --project "${PROJECT_ID}" --limit 5 --format="table(protoPayload.methodName, protoPayload.authenticationInfo.principalEmail, protoPayload.resourceName)"
 

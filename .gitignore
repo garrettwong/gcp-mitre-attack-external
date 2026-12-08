@@ -1,3 +1,23 @@
-.json
 logs/
 config.env
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Artifacts produced by running the demo scenarios
+key.json
+key2.json
+.ssh_keys/
+persistence-ssh-metadata-config
+*.policy.json
+iam.*.json
+compute.*.json
+gcp.*.json
+
+# OS
+.DS_Store

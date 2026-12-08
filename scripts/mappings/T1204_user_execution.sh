@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-source "$(dirname "$0")/common.sh"
+source "$(dirname "$0")/../common.sh"
 # MITRE ATT&CK Mapping Script
 # Technique: T1204 - User Execution
 # Tactics: execution
@@ -11,7 +11,6 @@ source "$(dirname "$0")/common.sh"
 # malicious script, command, or deploying a resource (like a VM) with malicious 
 # configurations (like startup scripts).
 
-# Fallback for run_gcloud if common.sh is missing or doesn't define it
 
 PROJECT_ID="${PROJECT_SECURE:-mitre-secure-500915}"
 
@@ -28,9 +27,7 @@ run_gcloud org-policies describe constraints/compute.trustedImageProjects --proj
 # 2. Detection / Security Command Center (SCC)
 echo "[*] Querying Security Command Center for related findings..."
 if [ -n "${ORG_ID}" ]; then
-  run_gcloud scc findings list "${ORG_ID}" --location=global \
-    --filter="state=\"ACTIVE\" AND category=\"EXECUTION: USER_EXECUTION\"" \
-    --limit=5
+  query_scc_findings
 else
   echo "ORG_ID not set, skipping SCC query."
 fi
@@ -79,7 +76,7 @@ else
 fi
 
 echo "Waiting 20 seconds for logs to propagate..."
-sleep 20
+sim_sleep 20
 echo "Checking logs for Instances.Insert events with startup-script..."
 run_gcloud logging read "protoPayload.methodName=\"v1.compute.instances.insert\" AND protoPayload.resourceName:\"${INSTANCE_NAME}\" AND protoPayload.request.metadata.items.key=\"startup-script\"" \
     --project "${PROJECT_ID}" --limit 1 --format="table(timestamp, protoPayload.methodName, protoPayload.authenticationInfo.principalEmail)"

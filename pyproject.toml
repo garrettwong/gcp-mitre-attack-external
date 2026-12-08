@@ -1,0 +1,31 @@
+[project]
+name = "gcp-mitre-attack"
+version = "1.0.0"
+description = "MITRE ATT&CK (IaaS) simulation, detection and coverage framework for Google Cloud"
+requires-python = ">=3.9"
+
+[project.optional-dependencies]
+test = ["pytest>=8", "pytest-cov>=5", "pytest-xdist>=3"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = [
+    "-ra",
+    "--strict-markers",
+    "--strict-config",
+    "-n", "auto",
+    "--cov",
+    "--cov-report=term-missing",
+    "--cov-report=xml",
+]
+xfail_strict = true
+filterwarnings = ["error"]
+
+[tool.coverage.run]
+branch = true
+include = ["scripts/gcp_simulator.py", "scripts/mitre_coverage.py", "visualize.py"]
+
+[tool.coverage.report]
+fail_under = 95
+show_missing = true
+skip_covered = false

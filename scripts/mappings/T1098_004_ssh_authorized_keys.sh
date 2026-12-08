@@ -22,14 +22,12 @@ echo "====================================================================="
 # 1. Prevention / Organization Policies
 echo "[*] Checking associated Organization Policies..."
 # Policy to disable project-wide SSH keys (forces instance-level management)
-run_gcloud org-policies describe constraints/compute.disableProjectLookups --project "${PROJECT_ID}" || echo "Policy not found or error."
+run_gcloud org-policies describe constraints/compute.requireOsLogin --project "${PROJECT_ID}" || echo "Policy not found or error."
 
 # 2. Detection / Security Command Center (SCC)
 echo "[*] Querying Security Command Center for related findings..."
 if [ -n "${ORG_ID}" ]; then
-  run_gcloud scc findings list "${ORG_ID}" --location=global \
-    --filter="state=\"ACTIVE\" AND category=\"PERSISTENCE: SSH_KEY_ADDED\"" \
-    --limit=5
+  query_scc_findings
 else
   echo "ORG_ID not set, skipping SCC query."
 fi
@@ -88,7 +86,7 @@ run_gcloud compute instances describe "${INSTANCE_NAME}" \
 
 # Check logs (with a small delay)
 echo "Waiting for logs to propagate..."
-sleep 20
+sim_sleep 20
 echo "Checking logs for setMetadata events..."
 run_gcloud logging read "protoPayload.methodName=\"v1.compute.instances.setMetadata\" AND protoPayload.resourceName=\"projects/${PROJECT_ID}/zones/${ZONE}/instances/${INSTANCE_NAME}\"" \
     --project "${PROJECT_ID}" --limit 5

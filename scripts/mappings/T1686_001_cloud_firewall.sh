@@ -41,7 +41,7 @@ if ! run_gcloud compute networks describe "${NETWORK_NAME}" --project="${PROJECT
         --bgp-routing-mode=regional
     CREATED_NETWORK=true
     echo "[*] Waiting for network to initialize (10s)..."
-    sleep 10
+    sim_sleep 10
 fi
 
 # 1. Execution
@@ -56,7 +56,7 @@ run_gcloud compute firewall-rules create "${RULE_NAME}" \
 
 # Give logs a few seconds to propagate
 echo "[*] Waiting for telemetry to propagate (15s)..."
-sleep 15
+sim_sleep 15
 
 # 2. Validation / Telemetry
 echo "[*] Phase 2: Validation - Checking Cloud Audit Logs for creation event..."

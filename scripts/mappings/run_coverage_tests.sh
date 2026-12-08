@@ -1,7 +1,11 @@
 #!/usr/bin/env bash
 source "$(dirname "$0")/../common.sh"
 
-# Navigate to script directory
+# Executes every MITRE ATT&CK technique simulation (scripts/mappings/T*.sh)
+# and prints a scorecard. Coverage figures come from the coverage manifest
+# (static/mitre/gcp-coverage-manifest.json); the run exits non-zero if any
+# simulation fails or the manifest does not validate.
+
 cd "$(dirname "$0")"
 
 echo "========================================================"
@@ -12,32 +16,36 @@ echo "Executing all TTP mapping scripts..."
 TOTAL=0
 PASSED=0
 FAILED=0
-MISSING_IMPLEMENTATION=0
+FAILED_SCRIPTS=()
 
-# Loop through all scripts
-for script in *.sh; do
-    # Skip if it's not a regular file or not executable, or if it is this runner
-    if [[ ! -f "$script" || ! -x "$script" || "$script" == "run_coverage_tests.sh" ]]; then
-        continue
-    fi
-    
-    TOTAL=$((TOTAL+1))
-    
-    # Check if the script contains placeholders (meaning it's a skeleton)
-    if grep -q "\[POLICY_NAME\]" "$script" || grep -q "\[SCC_CATEGORY\]" "$script"; then
-        MISSING_IMPLEMENTATION=$((MISSING_IMPLEMENTATION+1))
-    fi
-
-    # Execute the script
+for script in T*.sh; do
+    TOTAL=$((TOTAL + 1))
     echo "--------------------------------------------------------"
     echo "Evaluating $script..."
-    if "./$script"; then
-        PASSED=$((PASSED+1))
+    # Each technique gets its own simulator state so one script's
+    # resources never leak into another's validation.
+    if [ "$SIMULATE_GCP" = "true" ]; then
+        SIM_STATE_DIR="$(mktemp -d "${TMPDIR:-/tmp}/gcp-sim.XXXXXX")"
+        export SIM_STATE_DIR
+    fi
+    if MITRE_TECHNIQUE="" "./$script"; then
+        PASSED=$((PASSED + 1))
     else
         echo "FAILED: $script"
-        FAILED=$((FAILED+1))
+        FAILED=$((FAILED + 1))
+        FAILED_SCRIPTS+=("$script")
+    fi
+    if [ "$SIMULATE_GCP" = "true" ]; then
+        rm -rf "$SIM_STATE_DIR"
     fi
 done
+
+MANIFEST_OK=true
+python3 "${PROJECT_ROOT}/scripts/mitre_coverage.py" validate || MANIFEST_OK=false
+COVERED=$(python3 -c 'import json,sys; print(json.load(sys.stdin)["coverage_percent"])' \
+    < <(python3 "${PROJECT_ROOT}/scripts/mitre_coverage.py" summary))
+TECHNIQUES=$(python3 -c 'import json,sys; print(json.load(sys.stdin)["total"])' \
+    < <(python3 "${PROJECT_ROOT}/scripts/mitre_coverage.py" summary))
 
 echo ""
 echo "========================================================"
@@ -46,28 +54,27 @@ echo "========================================================"
 echo "Total TTPs Evaluated  : $TOTAL"
 echo "Scripts Executed OK   : $PASSED"
 echo "Execution Errors      : $FAILED"
-echo "Pending Implementation: $MISSING_IMPLEMENTATION (Placeholder controls)"
+echo "Active ATT&CK TTPs    : $TECHNIQUES"
 echo "--------------------------------------------------------"
 
-if [ $TOTAL -gt 0 ]; then
+COLOR_RESET="\033[0m"
+COLOR_RED="\033[31m"
+COLOR_GREEN="\033[32m"
+COLOR_YELLOW="\033[33m"
+EXEC_PERCENT=0
+if [ "$TOTAL" -gt 0 ]; then
     EXEC_PERCENT=$((PASSED * 100 / TOTAL))
-    IMPL_PERCENT=$(((TOTAL - MISSING_IMPLEMENTATION) * 100 / TOTAL))
-    
-    # Color-coded output based on implementation percentage
-    COLOR_RESET="\033[0m"
-    COLOR_RED="\033[31m"
-    COLOR_GREEN="\033[32m"
-    COLOR_YELLOW="\033[33m"
-    
+fi
+if [ "$FAILED" -eq 0 ]; then
     echo -e "Execution Success Rate : ${COLOR_GREEN}${EXEC_PERCENT}%${COLOR_RESET}"
-    
-    # The actual implementation metric (27% default vs 100% target)
-    if [ $IMPL_PERCENT -eq 100 ]; then
-        echo -e "Actual Covered TTPs    : ${COLOR_GREEN}${IMPL_PERCENT}%${COLOR_RESET} (Target Achieved!)"
-    elif [ $IMPL_PERCENT -gt 27 ]; then
-        echo -e "Actual Covered TTPs    : ${COLOR_YELLOW}${IMPL_PERCENT}%${COLOR_RESET} (Progressing from 27%)"
-    else
-        echo -e "Actual Covered TTPs    : ${COLOR_RED}${IMPL_PERCENT}%${COLOR_RESET} (Baseline/Default state)"
-    fi
+else
+    echo -e "Execution Success Rate : ${COLOR_RED}${EXEC_PERCENT}%${COLOR_RESET} (failed: ${FAILED_SCRIPTS[*]})"
+fi
+if [ "${COVERED%.*}" -eq 100 ]; then
+    echo -e "Actual Covered TTPs    : ${COLOR_GREEN}${COVERED}%${COLOR_RESET} (Target Achieved!)"
+else
+    echo -e "Actual Covered TTPs    : ${COLOR_YELLOW}${COVERED}%${COLOR_RESET}"
 fi
 echo "========================================================"
+
+[ "$FAILED" -eq 0 ] && [ "$MANIFEST_OK" = true ]

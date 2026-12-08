@@ -1,0 +1,3516 @@
+{
+  "schema_version": 1,
+  "attack": {
+    "domain": "enterprise-attack",
+    "version": "19.1",
+    "platform": "IaaS",
+    "source": "static/mitre/iaas-techniques-array.json"
+  },
+  "description": "Maps every active MITRE ATT&CK IaaS technique to Google Cloud preventive controls, Security Command Center detections, and the Cloud Audit Log telemetry its simulation script exercises. Validated by tests/test_coverage_manifest.py.",
+  "deprecated": {
+    "T1081": {
+      "replaced_by": "T1552.001",
+      "script": "scripts/mappings/deprecated/T1081_credentials_in_files.sh"
+    },
+    "T1108": {
+      "replaced_by": null,
+      "script": "scripts/mappings/deprecated/T1108_redundant_access.sh"
+    },
+    "T1522": {
+      "replaced_by": "T1552.005",
+      "script": "scripts/mappings/deprecated/T1522_cloud_instance_metadata_api.sh"
+    },
+    "T1536": {
+      "replaced_by": "T1578.004",
+      "script": "scripts/mappings/deprecated/T1536_revert_cloud_instance.sh"
+    },
+    "T1562": {
+      "replaced_by": "T1685",
+      "script": "scripts/mappings/deprecated/T1562_impair_defenses.sh"
+    },
+    "T1562.001": {
+      "replaced_by": "T1685",
+      "script": "scripts/mappings/deprecated/T1562_001_disable_or_modify_tools.sh"
+    },
+    "T1562.007": {
+      "replaced_by": "T1686.001",
+      "script": "scripts/mappings/deprecated/T1562_007_disable_or_modify_cloud_firewall.sh"
+    },
+    "T1562.008": {
+      "replaced_by": "T1685.002",
+      "script": "scripts/mappings/deprecated/T1562_008_disable_or_modify_cloud_logs.sh"
+    }
+  },
+  "techniques": {
+    "T1020.001": {
+      "name": "Traffic Duplication",
+      "tactics": [
+        "exfiltration"
+      ],
+      "script": "scripts/mappings/T1020_001_traffic_duplication.sh",
+      "prevention": [
+        {
+          "type": "iam",
+          "description": "compute.packetMirrorings.* only via roles/compute.packetMirroringAdmin"
+        }
+      ],
+      "detection": [],
+      "telemetry": [
+        {
+          "log": "admin_activity",
+          "method": "v1.compute.packetMirrorings.insert"
+        }
+      ]
+    },
+    "T1021": {
+      "name": "Remote Services",
+      "tactics": [
+        "lateral-movement"
+      ],
+      "script": "scripts/mappings/T1021_remote_services.sh",
+      "prevention": [
+        {
+          "type": "org_policy",
+          "constraint": "constraints/compute.requireOsLogin"
+        },
+        {
+          "type": "org_policy",
+          "constraint": "constraints/compute.vmExternalIpAccess"
+        },
+        {
+          "type": "network",
+          "description": "IAP TCP forwarding instead of public SSH"
+        }
+      ],
+      "detection": [
+        {
+          "type": "scc",
+          "service": "Event Threat Detection",
+          "category": "Brute Force: SSH"
+        },
+        {
+          "type": "scc",
+          "service": "Security Health Analytics",
+          "category": "OPEN_SSH_PORT"
+        }
+      ],
+      "telemetry": [
+        {
+          "log": "admin_activity",
+          "method": "v1.compute.instances.insert"
+        },
+        {
+          "log": "vpc_flow",
+          "description": "VPC Flow Logs"
+        }
+      ]
+    },
+    "T1021.007": {
+      "name": "Cloud Services",
+      "tactics": [
+        "lateral-movement"
+      ],
+      "script": "scripts/mappings/T1021_007_cloud_services.sh",
+      "prevention": [
+        {
+          "type": "org_policy",
+          "constraint": "constraints/compute.disableSerialPortAccess"
+        },
+        {
+          "type": "org_policy",
+          "constraint": "constraints/compute.disableGlobalSerialPortAccess"
+        }
+      ],
+      "detection": [
+        {
+          "type": "scc",
+          "service": "Security Health Analytics",
+          "category": "COMPUTE_SERIAL_PORTS_ENABLED"
+        }
+      ],
+      "telemetry": [
+        {
+          "log": "admin_activity",
+          "method": "v1.compute.projects.setCommonInstanceMetadata"
+        }
+      ]
+    },
+    "T1021.008": {
+      "name": "Direct Cloud VM Connections",
+      "tactics": [
+        "lateral-movement"
+      ],
+      "script": "scripts/mappings/T1021_008_direct_cloud_vm_connections.sh",
+      "prevention": [
+        {
+          "type": "org_policy",
+          "constraint": "constraints/compute.requireOsLogin"
+        },
+        {
+          "type": "org_policy",
+          "constraint": "constraints/compute.vmExternalIpAccess"
+        },
+        {
+          "type": "network",
+          "description": "Firewall rules restricted to the IAP range 35.235.240.0/20"
+        }
+      ],
+      "detection": [
+        {
+          "type": "scc",
+          "service": "Security Health Analytics",
+          "category": "OPEN_SSH_PORT"
+        },
+        {
+          "type": "scc",
+          "service": "Security Health Analytics",
+          "category": "OPEN_RDP_PORT"
+        }
+      ],
+      "telemetry": [
+        {
+          "log": "admin_activity",
+          "method": "v1.compute.firewalls.insert"
+        },
+        {
+          "log": "data_access",
+          "method": "v1.compute.instances.get"
+        }
+      ]
+    },
+    "T1036.010": {
+      "name": "Masquerade Account Name",
+      "tactics": [
+        "stealth"
+      ],
+      "script": "scripts/mappings/T1036_010_masquerade_account_name.sh",
+      "prevention": [
+        {
+          "type": "org_policy",
+          "constraint": "constraints/iam.disableServiceAccountCreation"
+        },
+        {
+          "type": "iam",
+          "description": "Naming policy enforced via IaC review"
+        }
+      ],
+      "detection": [
+        {
+          "type": "scc",
+          "service": "Event Threat Detection",
+          "category": "Persistence: IAM Anomalous Grant"
+        }
+      ],
+      "telemetry": [
+        {
+          "log": "admin_activity",
+          "method": "google.iam.admin.v1.CreateServiceAccount"
+        }
+      ]
+    },
+    "T1040": {
+      "name": "Network Sniffing",
+      "tactics": [
+        "credential-access",
+        "discovery"
+      ],
+      "script": "scripts/mappings/T1040_network_sniffing.sh",
+      "prevention": [
+        {
+          "type": "org_policy",
+          "constraint": "constraints/compute.requireOsLogin"
+        },
+        {
+          "type": "network",
+          "description": "Packet Mirroring restricted by IAM; TLS everywhere"
+        }
+      ],
+      "detection": [],
+      "telemetry": [
+        {
+          "log": "data_access",
+          "method": "v1.compute.instances.get"
+        },
+        {
+          "log": "guest",
+          "description": "Promiscuous-mode / tcpdump execution (auditd)"
+        }
+      ]
+    },
+    "T1046": {
+      "name": "Network Service Discovery",
+      "tactics": [
+        "discovery"
+      ],
+      "script": "scripts/mappings/T1046_network_service_discovery.sh",
+      "prevention": [
+        {
+          "type": "network",
+          "description": "Hierarchical firewall policies deny east-west scanning"
+        },
+        {
+          "type": "org_policy",
+          "constraint": "constraints/compute.requireOsLogin"
+        }
+      ],
+      "detection": [
+        {
+          "type": "scc",
+          "service": "Event Threat Detection",
+          "category": "Malware: Bad IP"
+        }
+      ],
+      "telemetry": [
+        {
+          "log": "data_access",
+          "method": "v1.compute.instances.get"
+        },
+        {
+          "log": "vpc_flow",
+          "description": "VPC Flow Logs show fan-out connections to many ports"
+        }
+      ]
+    },
+    "T1048": {
+      "name": "Exfiltration Over Alternative Protocol",
+      "tactics": [
+        "exfiltration"
+      ],
+      "script": "scripts/mappings/T1048_exfiltration_over_alternative_protocol.sh",
+      "prevention": [
+        {
+          "type": "network",
+          "description": "Egress firewall deny-all with explicit allow; Cloud NAT logging"
+        },
+        {
+          "type": "org_policy",
+          "constraint": "constraints/compute.vmExternalIpAccess"
+        }
+      ],
+      "detection": [
+        {
+          "type": "scc",
+          "service": "Event Threat Detection",
+          "category": "Malware: Bad Domain"
+        },
+        {
+          "type": "scc",
+          "service": "Event Threat Detection",
+          "category": "Malware: Bad IP"
+        }
+      ],
+      "telemetry": [
+        {
+          "log": "vpc_flow",
+          "description": "VPC Flow Logs / Cloud NAT logs show ICMP/DNS egress volume"
+        },
+        {
+          "log": "admin_activity",
+          "method": "v1.compute.firewalls.insert"
+        }
+      ]
+    },
+    "T1049": {
+      "name": "System Network Connections Discovery",
+      "tactics": [
+        "discovery"
+      ],
+      "script": "scripts/mappings/T1049_system_network_connections_discovery.sh",
+      "prevention": [
+        {
+          "type": "iam",
+          "description": "Restrict compute.*.list to operators"
+        }
+      ],
+      "detection": [],
+      "telemetry": [
+        {
+          "log": "data_access",
+          "method": "v1.compute.firewalls.list"
+        },
+        {
+          "log": "data_access",
+          "method": "v1.compute.networks.list"
+        }
+      ]
+    },
+    "T1059": {
+      "name": "Command and Scripting Interpreter",
+      "tactics": [
+        "execution"
+      ],
+      "script": "scripts/mappings/T1059_command_and_scripting_interpreter.sh",
+      "prevention": [
+        {
+          "type": "org_policy",
+          "constraint": "constraints/compute.requireOsLogin"
+        },
+        {
+          "type": "iam",
+          "description": "Limit roles/compute.osAdminLogin and shell access"
+        }
+      ],
+      "detection": [
+        {
+          "type": "scc",
+          "service": "Container Threat Detection",
+          "category": "Execution: Unexpected Child Shell"
+        },
+        {
+          "type": "scc",
+          "service": "Container Threat Detection",
+          "category": "Execution: Malicious Script Executed"
+        }
+      ],
+      "telemetry": [
+        {
+          "log": "data_access",
+          "method": "v1.compute.instances.list"
+        },
+        {
+          "log": "data_access",
+          "method": "v1.compute.networks.list"
+        },
+        {
+          "log": "guest",
+          "description": "Ops Agent syslog / auditd process execution"
+        }
+      ]
+    },
+    "T1059.009": {
+      "name": "Cloud API",
+      "tactics": [
+        "execution"
+      ],
+      "script": "scripts/mappings/T1059_009_cloud_api.sh",
+      "prevention": [
+        {
+          "type": "org_policy",
+          "constraint": "constraints/iam.disableServiceAccountKeyCreation"
+        },
+        {
+          "type": "vpc_service_controls",
+          "description": "VPC Service Controls restrict API use to trusted networks"
+        }
+      ],
+      "detection": [
+        {
+          "type": "scc",
+          "service": "Event Threat Detection",
+          "category": "Initial Access: Dormant Service Account Key Created"
+        },
+        {
+          "type": "scc",
+          "service": "Security Health Analytics",
+          "category": "USER_MANAGED_SERVICE_ACCOUNT_KEY"
+        }
+      ],
+      "telemetry": [
+        {
+          "log": "admin_activity",
+          "method": "google.iam.admin.v1.CreateServiceAccountKey"
+        },
+        {
+          "log": "admin_activity",
+          "method": "google.iam.admin.v1.CreateServiceAccount"
+        }
+      ]
+    },
+    "T1069": {
+      "name": "Permission Groups Discovery",
+      "tactics": [
+        "discovery"
+      ],
+      "script": "scripts/mappings/T1069_permission_groups_discovery.sh",
+      "prevention": [
+        {
+          "type": "iam",
+          "description": "Restrict iam.roles.list / resourcemanager getIamPolicy"
+        }
+      ],
+      "detection": [
+        {
+          "type": "scc",
+          "service": "Event Threat Detection",
+          "category": "Discovery: Service Account Self-Investigation"
+        }
+      ],
+      "telemetry": [
+        {
+          "log": "data_access",
+          "method": "GetIamPolicy"
+        },
+        {
+          "log": "data_access",
+          "method": "google.iam.admin.v1.ListRoles"
+        }
+      ]
+    },
+    "T1069.003": {
+      "name": "Cloud Groups",
+      "tactics": [
+        "discovery"
+      ],
+      "script": "scripts/mappings/T1069_003_cloud_groups.sh",
+      "prevention": [
+        {
+          "type": "iam",
+          "description": "Restrict Cloud Identity group visibility"
+        }
+      ],
+      "detection": [
+        {
+          "type": "scc",
+          "service": "Event Threat Detection",
+          "category": "Discovery: Service Account Self-Investigation"
+        }
+      ],
+      "telemetry": [
+        {
+          "log": "data_access",
+          "method": "GetIamPolicy"
+        }
+      ]
+    },
+    "T1074": {
+      "name": "Data Staged",
+      "tactics": [
+        "collection"
+      ],
+      "script": "scripts/mappings/T1074_data_staged.sh",
+      "prevention": [
+        {
+          "type": "vpc_service_controls",
+          "description": "VPC Service Controls perimeter around the project"
+        },
+        {
+          "type": "org_policy",
+          "constraint": "constraints/storage.publicAccessPrevention"
+        }
+      ],
+      "detection": [],
+      "telemetry": [
+        {
+          "log": "admin_activity",
+          "method": "storage.buckets.create"
+        },
+        {
+          "log": "data_access",
+          "method": "storage.objects.create"
+        }
+      ]
+    },
+    "T1074.002": {
+      "name": "Remote Data Staging",
+      "tactics": [
+        "collection"
+      ],
+      "script": "scripts/mappings/T1074_002_remote_data_staging.sh",
+      "prevention": [
+        {
+          "type": "vpc_service_controls",
+          "description": "VPC Service Controls perimeter around the project"
+        },
+        {
+          "type": "org_policy",
+          "constraint": "constraints/storage.publicAccessPrevention"
+        }
+      ],
+      "detection": [],
+      "telemetry": [
+        {
+          "log": "admin_activity",
+          "method": "storage.buckets.create"
+        },
+        {
+          "log": "data_access",
+          "method": "storage.objects.create"
+        }
+      ]
+    },
+    "T1078": {
+      "name": "Valid Accounts",
+      "tactics": [
+        "stealth",
+        "persistence",
+        "privilege-escalation",
+        "initial-access"
+      ],
+      "script": "scripts/mappings/T1078_valid_accounts.sh",
+      "prevention": [
+        {
+          "type": "org_policy",
+          "constraint": "constraints/iam.allowedPolicyMemberDomains"
+        },
+        {
+          "type": "org_policy",
+          "constraint": "constraints/iam.disableServiceAccountKeyCreation"
+        },
+        {
+          "type": "iam",
+          "description": "Context-aware access / 2SV for all human principals"
+        }
+      ],
+      "detection": [
+        {
+          "type": "scc",
+          "service": "Event Threat Detection",
+          "category": "Initial Access: Dormant Service Account Action"
+        },
+        {
+          "type": "scc",
+          "service": "Event Threat Detection",
+          "category": "Persistence: New Geography"
+        },
+        {
+          "type": "scc",
+          "service": "Event Threat Detection",
+          "category": "Persistence: New User Agent"
+        },
+        {
+          "type": "scc",
+          "service": "Event Threat Detection",
+          "category": "Evasion: Access from Anonymizing Proxy"
+        }
+      ],
+      "telemetry": [
+        {
+          "log": "admin_activity",
+          "method": "google.iam.admin.v1.CreateServiceAccount"
+        },
+        {
+          "log": "admin_activity",
+          "method": "SetIamPolicy"
+        },
+        {
+          "log": "data_access",
+          "method": "storage.buckets.list"
+        }
+      ]
+    },
+    "T1078.001": {
+      "name": "Default Accounts",
+      "tactics": [
+        "stealth",
+        "persistence",
+        "privilege-escalation",
+        "initial-access"
+      ],
+      "script": "scripts/mappings/T1078_001_default_accounts.sh",
+      "prevention": [
+        {
+          "type": "org_policy",
+          "constraint": "constraints/iam.automaticIamGrantsForDefaultServiceAccounts"
+        },
+        {
+          "type": "iam",
+          "description": "Do not attach the Compute Engine default service account to workloads"
+        }
+      ],
+      "detection": [
+        {
+          "type": "scc",
+          "service": "Security Health Analytics",
+          "category": "DEFAULT_SERVICE_ACCOUNT_USED"
+        },
+        {
+          "type": "scc",
+          "service": "Security Health Analytics",
+          "category": "FULL_API_ACCESS"
+        }
+      ],
+      "telemetry": [
+        {
+          "log": "data_access",
+          "method": "google.iam.admin.v1.ListServiceAccountKeys"
+        },
+        {
+          "log": "data_access",
+          "method": "GetIamPolicy"
+        },
+        {
+          "log": "admin_activity",
+          "method": "storage.buckets.create"
+        }
+      ]
+    },
+    "T1078.004": {
+      "name": "Cloud Accounts",
+      "tactics": [
+        "stealth",
+        "persistence",
+        "privilege-escalation",
+        "initial-access"
+      ],
+      "script": "scripts/mappings/T1078_004_cloud_accounts.sh",
+      "prevention": [
+        {
+          "type": "org_policy",
+          "constraint": "constraints/iam.allowedPolicyMemberDomains"
+        },
+        {
+          "type": "org_policy",
+          "constraint": "constraints/iam.disableServiceAccountKeyCreation"
+        },
+        {
+          "type": "org_policy",
+          "constraint": "constraints/iam.disableServiceAccountKeyUpload"
+        }
+      ],
+      "detection": [
+        {
+          "type": "scc",
+          "service": "Event Threat Detection",
+          "category": "Initial Access: Dormant Service Account Action"
+        },
+        {
+          "type": "scc",
+          "service": "Event Threat Detection",
+          "category": "Privilege Escalation: Anomalous Impersonation of Service Account for Admin Activity"
+        },
+        {
+          "type": "scc",
+          "service": "Event Threat Detection",
+          "category": "Evasion: Access from Anonymizing Proxy"
+        }
+      ],
+      "telemetry": [
+        {
+          "log": "admin_activity",
+          "method": "google.iam.admin.v1.CreateServiceAccount"
+        },
+        {
+          "log": "admin_activity",
+          "method": "SetIamPolicy"
+        },
+        {
+          "log": "admin_activity",
+          "method": "google.iam.admin.v1.SetIAMPolicy"
+        },
+        {
+          "log": "data_access",
+          "method": "storage.buckets.list"
+        }
+      ]
+    },
+    "T1082": {
+      "name": "System Information Discovery",
+      "tactics": [
+        "discovery"
+      ],
+      "script": "scripts/mappings/T1082_system_information_discovery.sh",
+      "prevention": [
+        {
+          "type": "org_policy",
+          "constraint": "constraints/compute.disableGuestAttributesAccess"
+        },
+        {
+          "type": "iam",
+          "description": "Restrict compute.*.list / get"
+        }
+      ],
+      "detection": [],
+      "telemetry": [
+        {
+          "log": "data_access",
+          "method": "v1.compute.instances.list"
+        },
+        {
+          "log": "data_access",
+          "method": "v1.compute.zones.list"
+        }
+      ]
+    },
+    "T1087": {
+      "name": "Account Discovery",
+      "tactics": [
+        "discovery"
+      ],
+      "script": "scripts/mappings/T1087_account_discovery.sh",
+      "prevention": [
+        {
+          "type": "iam",
+          "description": "Restrict iam.serviceAccounts.list"
+        }
+      ],
+      "detection": [
+        {
+          "type": "scc",
+          "service": "Event Threat Detection",
+          "category": "Discovery: Service Account Self-Investigation"
+        }
+      ],
+      "telemetry": [
+        {
+          "log": "data_access",
+          "method": "google.iam.admin.v1.ListServiceAccounts"
+        },
+        {
+          "log": "data_access",
+          "method": "GetIamPolicy"
+        }
+      ]
+    },
+    "T1087.004": {
+      "name": "Cloud Account",
+      "tactics": [
+        "discovery"
+      ],
+      "script": "scripts/mappings/T1087_004_cloud_account.sh",
+      "prevention": [
+        {
+          "type": "iam",
+          "description": "Restrict iam.serviceAccounts.list and Cloud Identity directory reads"
+        }
+      ],
+      "detection": [
+        {
+          "type": "scc",
+          "service": "Event Threat Detection",
+          "category": "Discovery: Service Account Self-Investigation"
+        }
+      ],
+      "telemetry": [
+        {
+          "log": "data_access",
+          "method": "google.iam.admin.v1.ListServiceAccounts"
+        }
+      ]
+    },
+    "T1098": {
+      "name": "Account Manipulation",
+      "tactics": [
+        "persistence",
+        "privilege-escalation"
+      ],
+      "script": "scripts/mappings/T1098_account_manipulation.sh",
+      "prevention": [
+        {
+          "type": "org_policy",
+          "constraint": "constraints/iam.allowedPolicyMemberDomains"
+        },
+        {
+          "type": "iam",
+          "description": "IAM Deny policies on iam.serviceAccounts.setIamPolicy"
+        }
+      ],
+      "detection": [
+        {
+          "type": "scc",
+          "service": "Event Threat Detection",
+          "category": "Persistence: IAM Anomalous Grant"
+        },
+        {
+          "type": "scc",
+          "service": "Event Threat Detection",
+          "category": "Persistence: Impersonation Role Granted For Dormant Service Account"
+        }
+      ],
+      "telemetry": [
+        {
+          "log": "admin_activity",
+          "method": "google.iam.admin.v1.SetIAMPolicy"
+        },
+        {
+          "log": "admin_activity",
+          "method": "google.iam.admin.v1.CreateServiceAccount"
+        }
+      ]
+    },
+    "T1098.001": {
+      "name": "Additional Cloud Credentials",
+      "tactics": [
+        "persistence",
+        "privilege-escalation"
+      ],
+      "script": "scripts/mappings/T1098_001_additional_cloud_credentials.sh",
+      "prevention": [
+        {
+          "type": "org_policy",
+          "constraint": "constraints/iam.disableServiceAccountKeyCreation"
+        },
+        {
+          "type": "org_policy",
+          "constraint": "constraints/iam.disableServiceAccountKeyUpload"
+        },
+        {
+          "type": "org_policy",
+          "constraint": "constraints/iam.serviceAccountKeyExpiryHours"
+        }
+      ],
+      "detection": [
+        {
+          "type": "scc",
+          "service": "Event Threat Detection",
+          "category": "Initial Access: Dormant Service Account Key Created"
+        },
+        {
+          "type": "scc",
+          "service": "Security Health Analytics",
+          "category": "USER_MANAGED_SERVICE_ACCOUNT_KEY"
+        }
+      ],
+      "telemetry": [
+        {
+          "log": "admin_activity",
+          "method": "google.iam.admin.v1.CreateServiceAccountKey"
+        }
+      ]
+    },
+    "T1098.003": {
+      "name": "Additional Cloud Roles",
+      "tactics": [
+        "persistence",
+        "privilege-escalation"
+      ],
+      "script": "scripts/mappings/T1098_003_additional_cloud_roles.sh",
+      "prevention": [
+        {
+          "type": "org_policy",
+          "constraint": "constraints/iam.allowedPolicyMemberDomains"
+        },
+        {
+          "type": "iam",
+          "description": "IAM Deny policies for privileged roles; PAM for just-in-time grants"
+        }
+      ],
+      "detection": [
+        {
+          "type": "scc",
+          "service": "Event Threat Detection",
+          "category": "Persistence: IAM Anomalous Grant"
+        },
+        {
+          "type": "scc",
+          "service": "Event Threat Detection",
+          "category": "Privilege Escalation: Dormant Service Account Granted Sensitive Role"
+        },
+        {
+          "type": "scc",
+          "service": "Security Health Analytics",
+          "category": "PRIMITIVE_ROLES_USED"
+        }
+      ],
+      "telemetry": [
+        {
+          "log": "admin_activity",
+          "method": "SetIamPolicy"
+        }
+      ]
+    },
+    "T1098.004": {
+      "name": "SSH Authorized Keys",
+      "tactics": [
+        "persistence",
+        "privilege-escalation"
+      ],
+      "script": "scripts/mappings/T1098_004_ssh_authorized_keys.sh",
+      "prevention": [
+        {
+          "type": "org_policy",
+          "constraint": "constraints/compute.requireOsLogin"
+        },
+        {
+          "type": "configuration",
+          "description": "block-project-ssh-keys=true on instances"
+        }
+      ],
+      "detection": [
+        {
+          "type": "scc",
+          "service": "Event Threat Detection",
+          "category": "Persistence: GCE Admin Added SSH Key"
+        },
+        {
+          "type": "scc",
+          "service": "Security Health Analytics",
+          "category": "COMPUTE_PROJECT_WIDE_SSH_KEYS_ALLOWED"
+        },
+        {
+          "type": "scc",
+          "service": "Security Health Analytics",
+          "category": "OS_LOGIN_DISABLED"
+        }
+      ],
+      "telemetry": [
+        {
+          "log": "admin_activity",
+          "method": "v1.compute.instances.setMetadata"
+        }
+      ]
+    },
+    "T1110": {
+      "name": "Brute Force",
+      "tactics": [
+        "credential-access"
+      ],
+      "script": "scripts/mappings/T1110_brute_force.sh",
+      "prevention": [
+        {
+          "type": "iam",
+          "description": "2-Step Verification and Cloud Identity login challenges"
+        },
+        {
+          "type": "iam",
+          "description": "Disallow user-managed service account keys"
+        }
+      ],
+      "detection": [
+        {
+          "type": "scc",
+          "service": "Event Threat Detection",
+          "category": "Initial Access: Excessive Permission Denied Actions"
+        }
+      ],
+      "telemetry": [
+        {
+          "log": "identity",
+          "method": "google.login.LoginService.loginFailure"
+        }
+      ]
+    },
+    "T1110.001": {
+      "name": "Password Guessing",
+      "tactics": [
+        "credential-access"
+      ],
+      "script": "scripts/mappings/T1110_001_password_guessing.sh",
+      "prevention": [
+        {
+          "type": "iam",
+          "description": "Cloud Identity password policy and login challenges"
+        }
+      ],
+      "detection": [
+        {
+          "type": "scc",
+          "service": "Event Threat Detection",
+          "category": "Initial Access: Excessive Permission Denied Actions"
+        }
+      ],
+      "telemetry": [
+        {
+          "log": "identity",
+          "method": "google.login.LoginService.loginFailure"
+        }
+      ]
+    },
+    "T1110.003": {
+      "name": "Password Spraying",
+      "tactics": [
+        "credential-access"
+      ],
+      "script": "scripts/mappings/T1110_003_password_spraying.sh",
+      "prevention": [
+        {
+          "type": "iam",
+          "description": "Cloud Identity login challenges; context-aware access"
+        }
+      ],
+      "detection": [
+        {
+          "type": "scc",
+          "service": "Event Threat Detection",
+          "category": "Initial Access: Excessive Permission Denied Actions"
+        }
+      ],
+      "telemetry": [
+        {
+          "log": "identity",
+          "method": "google.login.LoginService.loginFailure"
+        }
+      ]
+    },
+    "T1110.004": {
+      "name": "Credential Stuffing",
+      "tactics": [
+        "credential-access"
+      ],
+      "script": "scripts/mappings/T1110_004_credential_stuffing.sh",
+      "prevention": [
+        {
+          "type": "iam",
+          "description": "2-Step Verification; leaked-password protection"
+        }
+      ],
+      "detection": [
+        {
+          "type": "scc",
+          "service": "Event Threat Detection",
+          "category": "Initial Access: Excessive Permission Denied Actions"
+        }
+      ],
+      "telemetry": [
+        {
+          "log": "identity",
+          "method": "google.login.LoginService.loginFailure"
+        }
+      ]
+    },
+    "T1119": {
+      "name": "Automated Collection",
+      "tactics": [
+        "collection"
+      ],
+      "script": "scripts/mappings/T1119_automated_collection.sh",
+      "prevention": [
+        {
+          "type": "vpc_service_controls",
+          "description": "VPC Service Controls perimeter around the project"
+        },
+        {
+          "type": "org_policy",
+          "constraint": "constraints/storage.uniformBucketLevelAccess"
+        }
+      ],
+      "detection": [],
+      "telemetry": [
+        {
+          "log": "data_access",
+          "method": "storage.objects.list"
+        },
+        {
+          "log": "data_access",
+          "method": "storage.objects.create"
+        }
+      ]
+    },
+    "T1136": {
+      "name": "Create Account",
+      "tactics": [
+        "persistence"
+      ],
+      "script": "scripts/mappings/T1136_create_account.sh",
+      "prevention": [
+        {
+          "type": "org_policy",
+          "constraint": "constraints/compute.requireOsLogin"
+        }
+      ],
+      "detection": [
+        {
+          "type": "scc",
+          "service": "Event Threat Detection",
+          "category": "Persistence: GCE Admin Added SSH Key"
+        },
+        {
+          "type": "scc",
+          "service": "Event Threat Detection",
+          "category": "Persistence: GCE Admin Added Startup Script"
+        }
+      ],
+      "telemetry": [
+        {
+          "log": "admin_activity",
+          "method": "v1.compute.instances.setMetadata"
+        },
+        {
+          "log": "guest",
+          "description": "useradd events in guest auth.log"
+        }
+      ]
+    },
+    "T1136.003": {
+      "name": "Cloud Account",
+      "tactics": [
+        "persistence"
+      ],
+      "script": "scripts/mappings/T1136_003_cloud_account.sh",
+      "prevention": [
+        {
+          "type": "org_policy",
+          "constraint": "constraints/iam.disableServiceAccountCreation"
+        },
+        {
+          "type": "org_policy",
+          "constraint": "constraints/iam.allowedPolicyMemberDomains"
+        }
+      ],
+      "detection": [
+        {
+          "type": "scc",
+          "service": "Event Threat Detection",
+          "category": "Persistence: Unmanaged Account Granted Sensitive Role"
+        }
+      ],
+      "telemetry": [
+        {
+          "log": "admin_activity",
+          "method": "google.iam.admin.v1.CreateServiceAccount"
+        }
+      ]
+    },
+    "T1190": {
+      "name": "Exploit Public-Facing Application",
+      "tactics": [
+        "initial-access"
+      ],
+      "script": "scripts/mappings/T1190_exploit_public_facing_application.sh",
+      "prevention": [
+        {
+          "type": "cloud_armor",
+          "description": "Cloud Armor WAF preconfigured rules (sqli, lfi, rce) on external load balancers"
+        },
+        {
+          "type": "org_policy",
+          "constraint": "constraints/run.allowedIngress"
+        },
+        {
+          "type": "org_policy",
+          "constraint": "constraints/cloudfunctions.allowedIngressSettings"
+        }
+      ],
+      "detection": [
+        {
+          "type": "scc",
+          "service": "Event Threat Detection",
+          "category": "Initial Access: Log4j Compromise Attempt"
+        },
+        {
+          "type": "scc",
+          "service": "Security Health Analytics",
+          "category": "OPEN_FIREWALL"
+        }
+      ],
+      "telemetry": [
+        {
+          "log": "admin_activity",
+          "method": "google.cloud.run.v2.Services.CreateService"
+        },
+        {
+          "log": "http_load_balancer",
+          "description": "requests.log with enforcedSecurityPolicy outcome"
+        }
+      ]
+    },
+    "T1199": {
+      "name": "Trusted Relationship",
+      "tactics": [
+        "initial-access"
+      ],
+      "script": "scripts/mappings/T1199_trusted_relationship.sh",
+      "prevention": [
+        {
+          "type": "org_policy",
+          "constraint": "constraints/iam.allowedPolicyMemberDomains"
+        },
+        {
+          "type": "iam",
+          "description": "Restrict cross-organization service account impersonation; review third-party bindings"
+        }
+      ],
+      "detection": [
+        {
+          "type": "scc",
+          "service": "Event Threat Detection",
+          "category": "Persistence: IAM Anomalous Grant"
+        },
+        {
+          "type": "scc",
+          "service": "Security Health Analytics",
+          "category": "NON_ORG_IAM_MEMBER"
+        }
+      ],
+      "telemetry": [
+        {
+          "log": "admin_activity",
+          "method": "SetIamPolicy"
+        },
+        {
+          "log": "admin_activity",
+          "method": "google.iam.admin.v1.CreateServiceAccount"
+        }
+      ]
+    },
+    "T1201": {
+      "name": "Password Policy Discovery",
+      "tactics": [
+        "discovery"
+      ],
+      "script": "scripts/mappings/T1201_password_policy_discovery.sh",
+      "prevention": [
+        {
+          "type": "iam",
+          "description": "Restrict orgpolicy.policies.list"
+        }
+      ],
+      "detection": [],
+      "telemetry": [
+        {
+          "log": "data_access",
+          "method": "google.cloud.orgpolicy.v2.OrgPolicy.ListPolicies"
+        }
+      ]
+    },
+    "T1204": {
+      "name": "User Execution",
+      "tactics": [
+        "execution"
+      ],
+      "script": "scripts/mappings/T1204_user_execution.sh",
+      "prevention": [
+        {
+          "type": "org_policy",
+          "constraint": "constraints/compute.trustedImageProjects"
+        },
+        {
+          "type": "binary_authorization",
+          "description": "Binary Authorization for GKE / Cloud Run"
+        }
+      ],
+      "detection": [
+        {
+          "type": "scc",
+          "service": "VM Threat Detection",
+          "category": "Execution: Cryptocurrency Mining Hash Match"
+        }
+      ],
+      "telemetry": [
+        {
+          "log": "admin_activity",
+          "method": "v1.compute.instances.insert"
+        }
+      ]
+    },
+    "T1204.003": {
+      "name": "Malicious Image",
+      "tactics": [
+        "execution"
+      ],
+      "script": "scripts/mappings/T1204_003_malicious_image.sh",
+      "prevention": [
+        {
+          "type": "org_policy",
+          "constraint": "constraints/compute.trustedImageProjects"
+        },
+        {
+          "type": "binary_authorization",
+          "description": "Binary Authorization attestations for container images"
+        }
+      ],
+      "detection": [
+        {
+          "type": "scc",
+          "service": "VM Threat Detection",
+          "category": "Execution: Cryptocurrency Mining YARA Rule"
+        },
+        {
+          "type": "scc",
+          "service": "Container Threat Detection",
+          "category": "Execution: Added Binary Executed"
+        }
+      ],
+      "telemetry": [
+        {
+          "log": "admin_activity",
+          "method": "v1.compute.instances.insert"
+        },
+        {
+          "log": "data_access",
+          "method": "v1.compute.instances.list"
+        }
+      ]
+    },
+    "T1211": {
+      "name": "Exploitation for Stealth",
+      "tactics": [
+        "stealth"
+      ],
+      "script": "scripts/mappings/T1211_exploitation_for_stealth.sh",
+      "prevention": [
+        {
+          "type": "org_policy",
+          "constraint": "constraints/compute.requireShieldedVm"
+        },
+        {
+          "type": "configuration",
+          "description": "Patch management with VM Manager / OS Config"
+        }
+      ],
+      "detection": [
+        {
+          "type": "scc",
+          "service": "VM Threat Detection",
+          "category": "Execution: Cryptocurrency Mining Combined Detection"
+        },
+        {
+          "type": "scc",
+          "service": "Security Health Analytics",
+          "category": "COMPUTE_SECURE_BOOT_DISABLED"
+        }
+      ],
+      "telemetry": [
+        {
+          "log": "admin_activity",
+          "method": "v1.compute.instances.setMetadata"
+        },
+        {
+          "log": "admin_activity",
+          "method": "v1.compute.instances.insert"
+        }
+      ]
+    },
+    "T1213": {
+      "name": "Data from Information Repositories",
+      "tactics": [
+        "collection"
+      ],
+      "script": "scripts/mappings/T1213_data_from_information_repositories.sh",
+      "prevention": [
+        {
+          "type": "iam",
+          "description": "Least-privilege artifactregistry.reader"
+        },
+        {
+          "type": "vpc_service_controls",
+          "description": "VPC Service Controls perimeter around the project"
+        }
+      ],
+      "detection": [],
+      "telemetry": [
+        {
+          "log": "data_access",
+          "method": "google.devtools.artifactregistry.v1.ArtifactRegistry.ListPackages"
+        },
+        {
+          "log": "data_access",
+          "method": "google.devtools.artifactregistry.v1.ArtifactRegistry.ListRepositories"
+        }
+      ]
+    },
+    "T1213.006": {
+      "name": "Databases",
+      "tactics": [
+        "collection"
+      ],
+      "script": "scripts/mappings/T1213_006_databases.sh",
+      "prevention": [
+        {
+          "type": "org_policy",
+          "constraint": "constraints/sql.restrictPublicIp"
+        },
+        {
+          "type": "org_policy",
+          "constraint": "constraints/sql.restrictAuthorizedNetworks"
+        },
+        {
+          "type": "vpc_service_controls",
+          "description": "VPC Service Controls perimeter around the project"
+        }
+      ],
+      "detection": [
+        {
+          "type": "scc",
+          "service": "Event Threat Detection",
+          "category": "Exfiltration: BigQuery Data Extraction"
+        },
+        {
+          "type": "scc",
+          "service": "Event Threat Detection",
+          "category": "Exfiltration: BigQuery Data Exfiltration"
+        },
+        {
+          "type": "scc",
+          "service": "Security Health Analytics",
+          "category": "PUBLIC_DATASET"
+        }
+      ],
+      "telemetry": [
+        {
+          "log": "data_access",
+          "method": "google.cloud.bigquery.v2.JobService.InsertJob"
+        }
+      ]
+    },
+    "T1485": {
+      "name": "Data Destruction",
+      "tactics": [
+        "impact"
+      ],
+      "script": "scripts/mappings/T1485_data_destruction.sh",
+      "prevention": [
+        {
+          "type": "org_policy",
+          "constraint": "constraints/storage.retentionPolicySeconds"
+        },
+        {
+          "type": "org_policy",
+          "constraint": "constraints/storage.softDeletePolicySeconds"
+        },
+        {
+          "type": "configuration",
+          "description": "Bucket retention lock and object versioning"
+        }
+      ],
+      "detection": [
+        {
+          "type": "scc",
+          "service": "Security Health Analytics",
+          "category": "OBJECT_VERSIONING_DISABLED"
+        },
+        {
+          "type": "scc",
+          "service": "Security Health Analytics",
+          "category": "LOCKED_RETENTION_POLICY_NOT_SET"
+        }
+      ],
+      "telemetry": [
+        {
+          "log": "admin_activity",
+          "method": "storage.buckets.delete"
+        },
+        {
+          "log": "data_access",
+          "method": "storage.objects.delete"
+        }
+      ]
+    },
+    "T1485.001": {
+      "name": "Lifecycle-Triggered Deletion",
+      "tactics": [
+        "impact"
+      ],
+      "script": "scripts/mappings/T1485_001_lifecycle_triggered_deletion.sh",
+      "prevention": [
+        {
+          "type": "org_policy",
+          "constraint": "constraints/storage.retentionPolicySeconds"
+        },
+        {
+          "type": "iam",
+          "description": "Restrict storage.buckets.update (lifecycle)"
+        }
+      ],
+      "detection": [
+        {
+          "type": "scc",
+          "service": "Security Health Analytics",
+          "category": "LOCKED_RETENTION_POLICY_NOT_SET"
+        }
+      ],
+      "telemetry": [
+        {
+          "log": "admin_activity",
+          "method": "storage.buckets.update"
+        }
+      ]
+    },
+    "T1486": {
+      "name": "Data Encrypted for Impact",
+      "tactics": [
+        "impact"
+      ],
+      "script": "scripts/mappings/T1486_data_encrypted_for_impact.sh",
+      "prevention": [
+        {
+          "type": "org_policy",
+          "constraint": "constraints/gcp.restrictNonCmekServices"
+        },
+        {
+          "type": "org_policy",
+          "constraint": "constraints/gcp.restrictCmekCryptoKeyProjects"
+        },
+        {
+          "type": "configuration",
+          "description": "Object versioning + soft delete"
+        }
+      ],
+      "detection": [
+        {
+          "type": "scc",
+          "service": "Security Health Analytics",
+          "category": "BUCKET_CMEK_DISABLED"
+        },
+        {
+          "type": "scc",
+          "service": "Security Health Analytics",
+          "category": "OBJECT_VERSIONING_DISABLED"
+        }
+      ],
+      "telemetry": [
+        {
+          "log": "data_access",
+          "method": "storage.objects.create"
+        },
+        {
+          "log": "data_access",
+          "method": "storage.objects.delete"
+        }
+      ]
+    },
+    "T1489": {
+      "name": "Service Stop",
+      "tactics": [
+        "impact"
+      ],
+      "script": "scripts/mappings/T1489_service_stop.sh",
+      "prevention": [
+        {
+          "type": "configuration",
+          "description": "Deletion protection and IAM Deny compute.instances.stop on critical VMs"
+        }
+      ],
+      "detection": [],
+      "telemetry": [
+        {
+          "log": "admin_activity",
+          "method": "v1.compute.instances.stop"
+        }
+      ]
+    },
+    "T1490": {
+      "name": "Inhibit System Recovery",
+      "tactics": [
+        "impact"
+      ],
+      "script": "scripts/mappings/T1490_inhibit_system_recovery.sh",
+      "prevention": [
+        {
+          "type": "org_policy",
+          "constraint": "constraints/storage.softDeletePolicySeconds"
+        },
+        {
+          "type": "configuration",
+          "description": "Backup and DR vault with enforced retention"
+        }
+      ],
+      "detection": [],
+      "telemetry": [
+        {
+          "log": "admin_activity",
+          "method": "v1.compute.snapshots.delete"
+        },
+        {
+          "log": "admin_activity",
+          "method": "v1.compute.disks.createSnapshot"
+        }
+      ]
+    },
+    "T1491": {
+      "name": "Defacement",
+      "tactics": [
+        "impact"
+      ],
+      "script": "scripts/mappings/T1491_defacement.sh",
+      "prevention": [
+        {
+          "type": "org_policy",
+          "constraint": "constraints/storage.publicAccessPrevention"
+        },
+        {
+          "type": "configuration",
+          "description": "Object versioning on website buckets"
+        }
+      ],
+      "detection": [
+        {
+          "type": "scc",
+          "service": "Security Health Analytics",
+          "category": "PUBLIC_BUCKET_ACL"
+        }
+      ],
+      "telemetry": [
+        {
+          "log": "data_access",
+          "method": "storage.objects.create"
+        }
+      ]
+    },
+    "T1491.002": {
+      "name": "External Defacement",
+      "tactics": [
+        "impact"
+      ],
+      "script": "scripts/mappings/T1491_002_external_defacement.sh",
+      "prevention": [
+        {
+          "type": "org_policy",
+          "constraint": "constraints/storage.publicAccessPrevention"
+        },
+        {
+          "type": "cloud_armor",
+          "description": "Cloud Armor in front of public websites"
+        }
+      ],
+      "detection": [
+        {
+          "type": "scc",
+          "service": "Security Health Analytics",
+          "category": "PUBLIC_BUCKET_ACL"
+        }
+      ],
+      "telemetry": [
+        {
+          "log": "data_access",
+          "method": "storage.objects.create"
+        }
+      ]
+    },
+    "T1496": {
+      "name": "Resource Hijacking",
+      "tactics": [
+        "impact"
+      ],
+      "script": "scripts/mappings/T1496_resource_hijacking.sh",
+      "prevention": [
+        {
+          "type": "configuration",
+          "description": "Quotas and budget alerts"
+        },
+        {
+          "type": "org_policy",
+          "constraint": "constraints/compute.trustedImageProjects"
+        }
+      ],
+      "detection": [
+        {
+          "type": "scc",
+          "service": "Event Threat Detection",
+          "category": "Malware: Cryptomining Bad IP"
+        },
+        {
+          "type": "scc",
+          "service": "Event Threat Detection",
+          "category": "Malware: Cryptomining Bad Domain"
+        },
+        {
+          "type": "scc",
+          "service": "VM Threat Detection",
+          "category": "Execution: Cryptocurrency Mining Hash Match"
+        }
+      ],
+      "telemetry": [
+        {
+          "log": "admin_activity",
+          "method": "v1.compute.instances.insert"
+        },
+        {
+          "log": "admin_activity",
+          "method": "v1.compute.instances.setMetadata"
+        }
+      ]
+    },
+    "T1496.001": {
+      "name": "Compute Hijacking",
+      "tactics": [
+        "impact"
+      ],
+      "script": "scripts/mappings/T1496_001_compute_hijacking.sh",
+      "prevention": [
+        {
+          "type": "configuration",
+          "description": "Compute quotas and budget alerts"
+        },
+        {
+          "type": "org_policy",
+          "constraint": "constraints/compute.trustedImageProjects"
+        }
+      ],
+      "detection": [
+        {
+          "type": "scc",
+          "service": "VM Threat Detection",
+          "category": "Execution: Cryptocurrency Mining Hash Match"
+        },
+        {
+          "type": "scc",
+          "service": "VM Threat Detection",
+          "category": "Execution: Cryptocurrency Mining YARA Rule"
+        },
+        {
+          "type": "scc",
+          "service": "Event Threat Detection",
+          "category": "Malware: Cryptomining Bad IP"
+        }
+      ],
+      "telemetry": [
+        {
+          "log": "admin_activity",
+          "method": "v1.compute.instances.insert"
+        },
+        {
+          "log": "admin_activity",
+          "method": "v1.compute.instances.setMetadata"
+        }
+      ]
+    },
+    "T1496.002": {
+      "name": "Bandwidth Hijacking",
+      "tactics": [
+        "impact"
+      ],
+      "script": "scripts/mappings/T1496_002_bandwidth_hijacking.sh",
+      "prevention": [
+        {
+          "type": "network",
+          "description": "Egress firewall rules; Cloud NAT port limits"
+        },
+        {
+          "type": "org_policy",
+          "constraint": "constraints/compute.vmExternalIpAccess"
+        }
+      ],
+      "detection": [
+        {
+          "type": "scc",
+          "service": "Event Threat Detection",
+          "category": "Malware: Outgoing DoS"
+        }
+      ],
+      "telemetry": [
+        {
+          "log": "admin_activity",
+          "method": "v1.compute.instances.insert"
+        },
+        {
+          "log": "admin_activity",
+          "method": "storage.setIamPermissions"
+        }
+      ]
+    },
+    "T1498": {
+      "name": "Network Denial of Service",
+      "tactics": [
+        "impact"
+      ],
+      "script": "scripts/mappings/T1498_network_denial_of_service.sh",
+      "prevention": [
+        {
+          "type": "cloud_armor",
+          "description": "Cloud Armor adaptive protection / Managed Protection Plus"
+        }
+      ],
+      "detection": [
+        {
+          "type": "scc",
+          "service": "Event Threat Detection",
+          "category": "Malware: Outgoing DoS"
+        }
+      ],
+      "telemetry": [
+        {
+          "log": "admin_activity",
+          "method": "v1.compute.instances.insert"
+        },
+        {
+          "log": "vpc_flow",
+          "description": "VPC Flow Logs"
+        }
+      ]
+    },
+    "T1498.001": {
+      "name": "Direct Network Flood",
+      "tactics": [
+        "impact"
+      ],
+      "script": "scripts/mappings/T1498_001_direct_network_flood.sh",
+      "prevention": [
+        {
+          "type": "cloud_armor",
+          "description": "Cloud Armor network edge security policies"
+        },
+        {
+          "type": "org_policy",
+          "constraint": "constraints/compute.vmExternalIpAccess"
+        }
+      ],
+      "detection": [
+        {
+          "type": "scc",
+          "service": "Event Threat Detection",
+          "category": "Malware: Outgoing DoS"
+        }
+      ],
+      "telemetry": [
+        {
+          "log": "admin_activity",
+          "method": "v1.compute.instances.insert"
+        },
+        {
+          "log": "vpc_flow",
+          "description": "VPC Flow Logs"
+        }
+      ]
+    },
+    "T1498.002": {
+      "name": "Reflection Amplification",
+      "tactics": [
+        "impact"
+      ],
+      "script": "scripts/mappings/T1498_002_reflection_amplification.sh",
+      "prevention": [
+        {
+          "type": "cloud_armor",
+          "description": "Cloud Armor network edge security policies"
+        },
+        {
+          "type": "network",
+          "description": "Deny inbound UDP amplification ports"
+        }
+      ],
+      "detection": [
+        {
+          "type": "scc",
+          "service": "Event Threat Detection",
+          "category": "Malware: Outgoing DoS"
+        }
+      ],
+      "telemetry": [
+        {
+          "log": "admin_activity",
+          "method": "v1.compute.instances.insert"
+        },
+        {
+          "log": "vpc_flow",
+          "description": "VPC Flow Logs"
+        }
+      ]
+    },
+    "T1499": {
+      "name": "Endpoint Denial of Service",
+      "tactics": [
+        "impact"
+      ],
+      "script": "scripts/mappings/T1499_endpoint_denial_of_service.sh",
+      "prevention": [
+        {
+          "type": "cloud_armor",
+          "description": "Cloud Armor rate limiting"
+        }
+      ],
+      "detection": [
+        {
+          "type": "scc",
+          "service": "Event Threat Detection",
+          "category": "Malware: Outgoing DoS"
+        }
+      ],
+      "telemetry": [
+        {
+          "log": "admin_activity",
+          "method": "v1.compute.instances.insert"
+        },
+        {
+          "log": "http_load_balancer",
+          "description": "Load balancer request logs"
+        }
+      ]
+    },
+    "T1499.002": {
+      "name": "Service Exhaustion Flood",
+      "tactics": [
+        "impact"
+      ],
+      "script": "scripts/mappings/T1499_002_service_exhaustion_flood.sh",
+      "prevention": [
+        {
+          "type": "cloud_armor",
+          "description": "Cloud Armor rate-based ban rules"
+        }
+      ],
+      "detection": [
+        {
+          "type": "scc",
+          "service": "Event Threat Detection",
+          "category": "Malware: Outgoing DoS"
+        }
+      ],
+      "telemetry": [
+        {
+          "log": "admin_activity",
+          "method": "v1.compute.instances.insert"
+        },
+        {
+          "log": "vpc_flow",
+          "description": "VPC Flow Logs"
+        }
+      ]
+    },
+    "T1499.003": {
+      "name": "Application Exhaustion Flood",
+      "tactics": [
+        "impact"
+      ],
+      "script": "scripts/mappings/T1499_003_application_exhaustion_flood.sh",
+      "prevention": [
+        {
+          "type": "cloud_armor",
+          "description": "Cloud Armor rate limiting per client"
+        }
+      ],
+      "detection": [],
+      "telemetry": [
+        {
+          "log": "admin_activity",
+          "method": "v1.compute.firewalls.insert"
+        },
+        {
+          "log": "http_load_balancer",
+          "description": "Load balancer request logs"
+        }
+      ]
+    },
+    "T1499.004": {
+      "name": "Application or System Exploitation",
+      "tactics": [
+        "impact"
+      ],
+      "script": "scripts/mappings/T1499_004_application_or_system_exploitation.sh",
+      "prevention": [
+        {
+          "type": "cloud_armor",
+          "description": "Cloud Armor WAF rules"
+        },
+        {
+          "type": "configuration",
+          "description": "Patch management with VM Manager"
+        }
+      ],
+      "detection": [
+        {
+          "type": "scc",
+          "service": "Event Threat Detection",
+          "category": "Initial Access: Log4j Compromise Attempt"
+        }
+      ],
+      "telemetry": [
+        {
+          "log": "admin_activity",
+          "method": "v1.compute.instances.insert"
+        },
+        {
+          "log": "admin_activity",
+          "method": "v1.compute.firewalls.insert"
+        }
+      ]
+    },
+    "T1518": {
+      "name": "Software Discovery",
+      "tactics": [
+        "discovery"
+      ],
+      "script": "scripts/mappings/T1518_software_discovery.sh",
+      "prevention": [
+        {
+          "type": "org_policy",
+          "constraint": "constraints/gcp.restrictServiceUsage"
+        }
+      ],
+      "detection": [],
+      "telemetry": [
+        {
+          "log": "data_access",
+          "method": "google.api.serviceusage.v1.ServiceUsage.ListServices"
+        },
+        {
+          "log": "data_access",
+          "method": "google.devtools.artifactregistry.v1.ArtifactRegistry.ListRepositories"
+        }
+      ]
+    },
+    "T1518.001": {
+      "name": "Security Software Discovery",
+      "tactics": [
+        "discovery"
+      ],
+      "script": "scripts/mappings/T1518_001_security_software_discovery.sh",
+      "prevention": [
+        {
+          "type": "iam",
+          "description": "Restrict securitycenter.* and compute.securityPolicies.list"
+        }
+      ],
+      "detection": [],
+      "telemetry": [
+        {
+          "log": "data_access",
+          "method": "v1.compute.firewalls.list"
+        },
+        {
+          "log": "admin_activity",
+          "method": "v1.compute.securityPolicies.delete"
+        }
+      ]
+    },
+    "T1525": {
+      "name": "Implant Internal Image",
+      "tactics": [
+        "persistence"
+      ],
+      "script": "scripts/mappings/T1525_implant_internal_image.sh",
+      "prevention": [
+        {
+          "type": "org_policy",
+          "constraint": "constraints/compute.trustedImageProjects"
+        },
+        {
+          "type": "binary_authorization",
+          "description": "Binary Authorization for container images"
+        }
+      ],
+      "detection": [
+        {
+          "type": "scc",
+          "service": "Security Health Analytics",
+          "category": "PUBLIC_COMPUTE_IMAGE"
+        }
+      ],
+      "telemetry": [
+        {
+          "log": "admin_activity",
+          "method": "v1.compute.images.insert"
+        }
+      ]
+    },
+    "T1526": {
+      "name": "Cloud Service Discovery",
+      "tactics": [
+        "discovery"
+      ],
+      "script": "scripts/mappings/T1526_cloud_service_discovery.sh",
+      "prevention": [
+        {
+          "type": "org_policy",
+          "constraint": "constraints/gcp.restrictServiceUsage"
+        },
+        {
+          "type": "vpc_service_controls",
+          "description": "VPC Service Controls perimeter around the project"
+        }
+      ],
+      "detection": [],
+      "telemetry": [
+        {
+          "log": "data_access",
+          "method": "google.api.serviceusage.v1.ServiceUsage.ListServices"
+        },
+        {
+          "log": "data_access",
+          "method": "storage.buckets.list"
+        }
+      ]
+    },
+    "T1528": {
+      "name": "Steal Application Access Token",
+      "tactics": [
+        "credential-access"
+      ],
+      "script": "scripts/mappings/T1528_steal_application_access_token.sh",
+      "prevention": [
+        {
+          "type": "org_policy",
+          "constraint": "constraints/iam.disableServiceAccountKeyCreation"
+        },
+        {
+          "type": "org_policy",
+          "constraint": "constraints/iam.allowServiceAccountCredentialLifetimeExtension"
+        },
+        {
+          "type": "vpc_service_controls",
+          "description": "VPC Service Controls perimeter around the project"
+        }
+      ],
+      "detection": [
+        {
+          "type": "scc",
+          "service": "Event Threat Detection",
+          "category": "Privilege Escalation: Anomalous Impersonation of Service Account for Admin Activity"
+        }
+      ],
+      "telemetry": [
+        {
+          "log": "data_access",
+          "method": "GenerateAccessToken"
+        },
+        {
+          "log": "admin_activity",
+          "method": "google.iam.admin.v1.SetIAMPolicy"
+        }
+      ]
+    },
+    "T1530": {
+      "name": "Data from Cloud Storage",
+      "tactics": [
+        "collection"
+      ],
+      "script": "scripts/mappings/T1530_data_from_cloud_storage.sh",
+      "prevention": [
+        {
+          "type": "org_policy",
+          "constraint": "constraints/storage.uniformBucketLevelAccess"
+        },
+        {
+          "type": "org_policy",
+          "constraint": "constraints/storage.publicAccessPrevention"
+        },
+        {
+          "type": "vpc_service_controls",
+          "description": "VPC Service Controls perimeter around the project"
+        }
+      ],
+      "detection": [
+        {
+          "type": "scc",
+          "service": "Security Health Analytics",
+          "category": "PUBLIC_BUCKET_ACL"
+        }
+      ],
+      "telemetry": [
+        {
+          "log": "data_access",
+          "method": "storage.objects.list"
+        },
+        {
+          "log": "data_access",
+          "method": "storage.objects.create"
+        }
+      ]
+    },
+    "T1531": {
+      "name": "Account Access Removal",
+      "tactics": [
+        "impact"
+      ],
+      "script": "scripts/mappings/T1531_account_access_removal.sh",
+      "prevention": [
+        {
+          "type": "iam",
+          "description": "IAM Deny iam.serviceAccounts.delete; organization-level break-glass accounts"
+        }
+      ],
+      "detection": [],
+      "telemetry": [
+        {
+          "log": "admin_activity",
+          "method": "google.iam.admin.v1.DeleteServiceAccount"
+        }
+      ]
+    },
+    "T1535": {
+      "name": "Unused/Unsupported Cloud Regions",
+      "tactics": [
+        "stealth"
+      ],
+      "script": "scripts/mappings/T1535_unused_unsupported_cloud_regions.sh",
+      "prevention": [
+        {
+          "type": "org_policy",
+          "constraint": "constraints/gcp.resourceLocations"
+        }
+      ],
+      "detection": [
+        {
+          "type": "scc",
+          "service": "Security Health Analytics",
+          "category": "ORG_POLICY_LOCATION_RESTRICTION"
+        }
+      ],
+      "telemetry": [
+        {
+          "log": "admin_activity",
+          "method": "v1.compute.instances.insert"
+        }
+      ]
+    },
+    "T1537": {
+      "name": "Transfer Data to Cloud Account",
+      "tactics": [
+        "exfiltration"
+      ],
+      "script": "scripts/mappings/T1537_transfer_data_to_cloud_account.sh",
+      "prevention": [
+        {
+          "type": "vpc_service_controls",
+          "description": "VPC-SC egress rules block copies to buckets outside the perimeter"
+        },
+        {
+          "type": "org_policy",
+          "constraint": "constraints/iam.allowedPolicyMemberDomains"
+        }
+      ],
+      "detection": [
+        {
+          "type": "scc",
+          "service": "Event Threat Detection",
+          "category": "Exfiltration: BigQuery Data Exfiltration"
+        }
+      ],
+      "telemetry": [
+        {
+          "log": "data_access",
+          "method": "storage.objects.create"
+        },
+        {
+          "log": "admin_activity",
+          "method": "storage.buckets.create"
+        }
+      ]
+    },
+    "T1538": {
+      "name": "Cloud Service Dashboard",
+      "tactics": [
+        "discovery"
+      ],
+      "script": "scripts/mappings/T1538_cloud_service_dashboard.sh",
+      "prevention": [
+        {
+          "type": "iam",
+          "description": "Context-aware access for console.cloud.google.com"
+        }
+      ],
+      "detection": [
+        {
+          "type": "scc",
+          "service": "Event Threat Detection",
+          "category": "Persistence: New Geography"
+        }
+      ],
+      "telemetry": [
+        {
+          "log": "data_access",
+          "method": "GetIamPolicy"
+        },
+        {
+          "log": "data_access",
+          "method": "google.api.serviceusage.v1.ServiceUsage.ListServices"
+        }
+      ]
+    },
+    "T1546": {
+      "name": "Event Triggered Execution",
+      "tactics": [
+        "privilege-escalation",
+        "persistence"
+      ],
+      "script": "scripts/mappings/T1546_event_triggered_execution.sh",
+      "prevention": [
+        {
+          "type": "iam",
+          "description": "Restrict pubsub.topics.setIamPolicy and storage notification management"
+        },
+        {
+          "type": "org_policy",
+          "constraint": "constraints/cloudfunctions.allowedIngressSettings"
+        }
+      ],
+      "detection": [
+        {
+          "type": "scc",
+          "service": "Event Threat Detection",
+          "category": "Persistence: IAM Anomalous Grant"
+        }
+      ],
+      "telemetry": [
+        {
+          "log": "admin_activity",
+          "method": "storage.notifications.insert"
+        },
+        {
+          "log": "admin_activity",
+          "method": "google.pubsub.v1.Publisher.CreateTopic"
+        },
+        {
+          "log": "admin_activity",
+          "method": "google.pubsub.v1.Subscriber.CreateSubscription"
+        }
+      ]
+    },
+    "T1548": {
+      "name": "Abuse Elevation Control Mechanism",
+      "tactics": [
+        "privilege-escalation"
+      ],
+      "script": "scripts/mappings/T1548_abuse_elevation_control_mechanism.sh",
+      "prevention": [
+        {
+          "type": "iam",
+          "description": "Avoid granting iam.serviceAccountUser / TokenCreator at project level"
+        },
+        {
+          "type": "org_policy",
+          "constraint": "constraints/iam.disableServiceAccountKeyCreation"
+        }
+      ],
+      "detection": [
+        {
+          "type": "scc",
+          "service": "Event Threat Detection",
+          "category": "Privilege Escalation: Anomalous Service Account Impersonator for Admin Activity"
+        },
+        {
+          "type": "scc",
+          "service": "Event Threat Detection",
+          "category": "Persistence: IAM Anomalous Grant"
+        }
+      ],
+      "telemetry": [
+        {
+          "log": "admin_activity",
+          "method": "google.iam.admin.v1.SetIAMPolicy"
+        },
+        {
+          "log": "admin_activity",
+          "method": "SetIamPolicy"
+        }
+      ]
+    },
+    "T1548.005": {
+      "name": "Temporary Elevated Cloud Access",
+      "tactics": [
+        "privilege-escalation"
+      ],
+      "script": "scripts/mappings/T1548_005_temporary_elevated_cloud_access.sh",
+      "prevention": [
+        {
+          "type": "iam",
+          "description": "Privileged Access Manager with approval for temporary elevation"
+        },
+        {
+          "type": "iam",
+          "description": "Conditional (time-bound) IAM bindings only"
+        }
+      ],
+      "detection": [
+        {
+          "type": "scc",
+          "service": "Event Threat Detection",
+          "category": "Privilege Escalation: Anomalous Impersonation of Service Account for Admin Activity"
+        },
+        {
+          "type": "scc",
+          "service": "Event Threat Detection",
+          "category": "Privilege Escalation: Anomalous Multistep Service Account Delegation for Admin Activity"
+        }
+      ],
+      "telemetry": [
+        {
+          "log": "data_access",
+          "method": "GenerateAccessToken"
+        },
+        {
+          "log": "admin_activity",
+          "method": "google.iam.admin.v1.SetIAMPolicy"
+        }
+      ]
+    },
+    "T1550": {
+      "name": "Use Alternate Authentication Material",
+      "tactics": [
+        "lateral-movement"
+      ],
+      "script": "scripts/mappings/T1550_use_alternate_authentication_material.sh",
+      "prevention": [
+        {
+          "type": "org_policy",
+          "constraint": "constraints/iam.disableServiceAccountKeyCreation"
+        },
+        {
+          "type": "vpc_service_controls",
+          "description": "VPC Service Controls perimeter around the project"
+        }
+      ],
+      "detection": [
+        {
+          "type": "scc",
+          "service": "Event Threat Detection",
+          "category": "Privilege Escalation: Anomalous Service Account Impersonator for Admin Activity"
+        }
+      ],
+      "telemetry": [
+        {
+          "log": "admin_activity",
+          "method": "google.iam.admin.v1.CreateServiceAccountKey"
+        },
+        {
+          "log": "data_access",
+          "method": "GenerateAccessToken"
+        }
+      ]
+    },
+    "T1550.001": {
+      "name": "Application Access Token",
+      "tactics": [
+        "lateral-movement"
+      ],
+      "script": "scripts/mappings/T1550_001_application_access_token.sh",
+      "prevention": [
+        {
+          "type": "vpc_service_controls",
+          "description": "VPC-SC ingress rules bind token use to trusted networks"
+        },
+        {
+          "type": "org_policy",
+          "constraint": "constraints/iam.allowServiceAccountCredentialLifetimeExtension"
+        }
+      ],
+      "detection": [
+        {
+          "type": "scc",
+          "service": "Event Threat Detection",
+          "category": "Privilege Escalation: Anomalous Impersonation of Service Account for Admin Activity"
+        }
+      ],
+      "telemetry": [
+        {
+          "log": "data_access",
+          "method": "GenerateAccessToken"
+        }
+      ]
+    },
+    "T1550.004": {
+      "name": "Web Session Cookie",
+      "tactics": [
+        "lateral-movement"
+      ],
+      "script": "scripts/mappings/T1550_004_web_session_cookie.sh",
+      "prevention": [
+        {
+          "type": "iam",
+          "description": "Session length controls / re-auth policy in Cloud Identity"
+        },
+        {
+          "type": "beyondcorp",
+          "description": "Context-aware access with device certificates"
+        }
+      ],
+      "detection": [
+        {
+          "type": "scc",
+          "service": "Event Threat Detection",
+          "category": "Evasion: Access from Anonymizing Proxy"
+        }
+      ],
+      "telemetry": [
+        {
+          "log": "data_access",
+          "method": "GenerateIdToken"
+        }
+      ]
+    },
+    "T1552": {
+      "name": "Unsecured Credentials",
+      "tactics": [
+        "credential-access"
+      ],
+      "script": "scripts/mappings/T1552_unsecured_credentials.sh",
+      "prevention": [
+        {
+          "type": "org_policy",
+          "constraint": "constraints/iam.disableServiceAccountKeyCreation"
+        },
+        {
+          "type": "org_policy",
+          "constraint": "constraints/storage.publicAccessPrevention"
+        }
+      ],
+      "detection": [
+        {
+          "type": "scc",
+          "service": "Event Threat Detection",
+          "category": "Account has leaked credentials"
+        },
+        {
+          "type": "scc",
+          "service": "Security Health Analytics",
+          "category": "USER_MANAGED_SERVICE_ACCOUNT_KEY"
+        }
+      ],
+      "telemetry": [
+        {
+          "log": "data_access",
+          "method": "storage.objects.get"
+        },
+        {
+          "log": "data_access",
+          "method": "storage.objects.list"
+        }
+      ]
+    },
+    "T1552.001": {
+      "name": "Credentials In Files",
+      "tactics": [
+        "credential-access"
+      ],
+      "script": "scripts/mappings/T1552_001_credentials_in_files.sh",
+      "prevention": [
+        {
+          "type": "org_policy",
+          "constraint": "constraints/storage.publicAccessPrevention"
+        },
+        {
+          "type": "org_policy",
+          "constraint": "constraints/storage.uniformBucketLevelAccess"
+        },
+        {
+          "type": "dlp",
+          "description": "Sensitive Data Protection discovery for credentials in buckets"
+        }
+      ],
+      "detection": [
+        {
+          "type": "scc",
+          "service": "Event Threat Detection",
+          "category": "Account has leaked credentials"
+        },
+        {
+          "type": "scc",
+          "service": "Security Health Analytics",
+          "category": "PUBLIC_BUCKET_ACL"
+        }
+      ],
+      "telemetry": [
+        {
+          "log": "data_access",
+          "method": "storage.objects.get"
+        },
+        {
+          "log": "data_access",
+          "method": "storage.objects.list"
+        }
+      ]
+    },
+    "T1552.005": {
+      "name": "Cloud Instance Metadata API",
+      "tactics": [
+        "credential-access"
+      ],
+      "script": "scripts/mappings/T1552_005_cloud_instance_metadata_api.sh",
+      "prevention": [
+        {
+          "type": "configuration",
+          "description": "Metadata concealment / GKE Workload Identity"
+        },
+        {
+          "type": "iam",
+          "description": "Minimal-scope service accounts on VMs"
+        }
+      ],
+      "detection": [
+        {
+          "type": "scc",
+          "service": "Security Health Analytics",
+          "category": "FULL_API_ACCESS"
+        },
+        {
+          "type": "scc",
+          "service": "Security Health Analytics",
+          "category": "DEFAULT_SERVICE_ACCOUNT_USED"
+        }
+      ],
+      "telemetry": [
+        {
+          "log": "admin_activity",
+          "method": "v1.compute.instances.insert"
+        },
+        {
+          "log": "guest",
+          "description": "Requests to metadata.google.internal from unexpected processes"
+        }
+      ]
+    },
+    "T1555": {
+      "name": "Credentials from Password Stores",
+      "tactics": [
+        "credential-access"
+      ],
+      "script": "scripts/mappings/T1555_credentials_from_password_stores.sh",
+      "prevention": [
+        {
+          "type": "iam",
+          "description": "Least-privilege secretmanager.versions.access; per-secret IAM"
+        },
+        {
+          "type": "org_policy",
+          "constraint": "constraints/gcp.restrictNonCmekServices"
+        }
+      ],
+      "detection": [],
+      "telemetry": [
+        {
+          "log": "data_access",
+          "method": "google.cloud.secretmanager.v1.SecretManagerService.AccessSecretVersion"
+        }
+      ]
+    },
+    "T1555.006": {
+      "name": "Cloud Secrets Management Stores",
+      "tactics": [
+        "credential-access"
+      ],
+      "script": "scripts/mappings/T1555_006_cloud_secrets_management_stores.sh",
+      "prevention": [
+        {
+          "type": "iam",
+          "description": "Per-secret IAM; no project-level secretAccessor"
+        },
+        {
+          "type": "vpc_service_controls",
+          "description": "VPC Service Controls perimeter around the project"
+        }
+      ],
+      "detection": [],
+      "telemetry": [
+        {
+          "log": "data_access",
+          "method": "google.cloud.secretmanager.v1.SecretManagerService.AccessSecretVersion"
+        },
+        {
+          "log": "data_access",
+          "method": "google.cloud.secretmanager.v1.SecretManagerService.ListSecrets"
+        }
+      ]
+    },
+    "T1556": {
+      "name": "Modify Authentication Process",
+      "tactics": [
+        "defense-impairment",
+        "persistence",
+        "credential-access"
+      ],
+      "script": "scripts/mappings/T1556_modify_authentication_process.sh",
+      "prevention": [
+        {
+          "type": "org_policy",
+          "constraint": "constraints/compute.requireOsLogin"
+        },
+        {
+          "type": "iam",
+          "description": "Restrict compute.instances.setMetadata"
+        }
+      ],
+      "detection": [
+        {
+          "type": "scc",
+          "service": "Event Threat Detection",
+          "category": "Persistence: GCE Admin Added Startup Script"
+        }
+      ],
+      "telemetry": [
+        {
+          "log": "admin_activity",
+          "method": "v1.compute.instances.setMetadata"
+        },
+        {
+          "log": "guest",
+          "description": "PAM / sshd configuration changes (auditd)"
+        }
+      ]
+    },
+    "T1556.006": {
+      "name": "Multi-Factor Authentication",
+      "tactics": [
+        "defense-impairment",
+        "persistence",
+        "credential-access"
+      ],
+      "script": "scripts/mappings/T1556_006_multi_factor_authentication.sh",
+      "prevention": [
+        {
+          "type": "iam",
+          "description": "Enforce 2-Step Verification in Cloud Identity / Workspace"
+        },
+        {
+          "type": "iam",
+          "description": "Disallow user-managed keys that bypass MFA"
+        }
+      ],
+      "detection": [
+        {
+          "type": "scc",
+          "service": "Event Threat Detection",
+          "category": "Impair Defenses: Two Step Verification Disabled"
+        },
+        {
+          "type": "scc",
+          "service": "Event Threat Detection",
+          "category": "Impair Defenses: Strong Authentication Disabled"
+        },
+        {
+          "type": "scc",
+          "service": "Security Health Analytics",
+          "category": "MFA_NOT_ENFORCED"
+        }
+      ],
+      "telemetry": [
+        {
+          "log": "admin_activity",
+          "method": "SetIamPolicy"
+        },
+        {
+          "log": "admin_activity",
+          "method": "google.iam.admin.v1.CreateServiceAccount"
+        }
+      ]
+    },
+    "T1556.007": {
+      "name": "Hybrid Identity",
+      "tactics": [
+        "defense-impairment",
+        "persistence",
+        "credential-access"
+      ],
+      "script": "scripts/mappings/T1556_007_hybrid_identity.sh",
+      "prevention": [
+        {
+          "type": "org_policy",
+          "constraint": "constraints/iam.workloadIdentityPoolProviders"
+        },
+        {
+          "type": "org_policy",
+          "constraint": "constraints/iam.workloadIdentityPoolAwsAccounts"
+        }
+      ],
+      "detection": [
+        {
+          "type": "scc",
+          "service": "Event Threat Detection",
+          "category": "Credential Access: Sensitive Role Granted To Hybrid Group"
+        }
+      ],
+      "telemetry": [
+        {
+          "log": "admin_activity",
+          "method": "google.iam.v1.WorkloadIdentityPools.CreateWorkloadIdentityPoolProvider"
+        },
+        {
+          "log": "admin_activity",
+          "method": "google.iam.v1.WorkloadIdentityPools.CreateWorkloadIdentityPool"
+        }
+      ]
+    },
+    "T1556.009": {
+      "name": "Conditional Access Policies",
+      "tactics": [
+        "defense-impairment",
+        "persistence",
+        "credential-access"
+      ],
+      "script": "scripts/mappings/T1556_009_conditional_access_policies.sh",
+      "prevention": [
+        {
+          "type": "iam",
+          "description": "Restrict accesscontextmanager.accessLevels.update to a break-glass group"
+        },
+        {
+          "type": "vpc_service_controls",
+          "description": "Access levels enforced by VPC Service Controls"
+        }
+      ],
+      "detection": [
+        {
+          "type": "scc",
+          "service": "Event Threat Detection",
+          "category": "Defense Evasion: Modify VPC Service Control"
+        }
+      ],
+      "telemetry": [
+        {
+          "log": "admin_activity",
+          "method": "google.identity.accesscontextmanager.v1.AccessContextManager.UpdateAccessLevel"
+        },
+        {
+          "log": "admin_activity",
+          "method": "google.identity.accesscontextmanager.v1.AccessContextManager.CreateAccessLevel"
+        }
+      ]
+    },
+    "T1578": {
+      "name": "Modify Cloud Compute Infrastructure",
+      "tactics": [
+        "defense-impairment"
+      ],
+      "script": "scripts/mappings/T1578_modify_cloud_compute_infrastructure.sh",
+      "prevention": [
+        {
+          "type": "org_policy",
+          "constraint": "constraints/gcp.resourceLocations"
+        },
+        {
+          "type": "iam",
+          "description": "Restrict compute.instances.* admin roles"
+        }
+      ],
+      "detection": [
+        {
+          "type": "scc",
+          "service": "Event Threat Detection",
+          "category": "Persistence: GCE Admin Added Startup Script"
+        }
+      ],
+      "telemetry": [
+        {
+          "log": "admin_activity",
+          "method": "v1.compute.instances.insert"
+        },
+        {
+          "log": "admin_activity",
+          "method": "v1.compute.instances.setMetadata"
+        }
+      ]
+    },
+    "T1578.001": {
+      "name": "Create Snapshot",
+      "tactics": [
+        "defense-impairment"
+      ],
+      "script": "scripts/mappings/T1578_001_create_snapshot.sh",
+      "prevention": [
+        {
+          "type": "org_policy",
+          "constraint": "constraints/compute.storageResourceUseRestrictions"
+        },
+        {
+          "type": "org_policy",
+          "constraint": "constraints/gcp.resourceLocations"
+        }
+      ],
+      "detection": [
+        {
+          "type": "scc",
+          "service": "Event Threat Detection",
+          "category": "Lateral Movement: Modified Boot Disk Attached to Instance"
+        }
+      ],
+      "telemetry": [
+        {
+          "log": "admin_activity",
+          "method": "v1.compute.disks.createSnapshot"
+        }
+      ]
+    },
+    "T1578.002": {
+      "name": "Create Cloud Instance",
+      "tactics": [
+        "defense-impairment"
+      ],
+      "script": "scripts/mappings/T1578_002_create_cloud_instance.sh",
+      "prevention": [
+        {
+          "type": "org_policy",
+          "constraint": "constraints/gcp.resourceLocations"
+        },
+        {
+          "type": "org_policy",
+          "constraint": "constraints/compute.vmExternalIpAccess"
+        },
+        {
+          "type": "org_policy",
+          "constraint": "constraints/compute.trustedImageProjects"
+        }
+      ],
+      "detection": [
+        {
+          "type": "scc",
+          "service": "Security Health Analytics",
+          "category": "PUBLIC_IP_ADDRESS"
+        }
+      ],
+      "telemetry": [
+        {
+          "log": "admin_activity",
+          "method": "v1.compute.instances.insert"
+        }
+      ]
+    },
+    "T1578.003": {
+      "name": "Delete Cloud Instance",
+      "tactics": [
+        "defense-impairment"
+      ],
+      "script": "scripts/mappings/T1578_003_delete_cloud_instance.sh",
+      "prevention": [
+        {
+          "type": "configuration",
+          "description": "Deletion protection on critical instances"
+        },
+        {
+          "type": "iam",
+          "description": "IAM Deny compute.instances.delete"
+        }
+      ],
+      "detection": [],
+      "telemetry": [
+        {
+          "log": "admin_activity",
+          "method": "v1.compute.instances.delete"
+        }
+      ]
+    },
+    "T1578.004": {
+      "name": "Revert Cloud Instance",
+      "tactics": [
+        "defense-impairment"
+      ],
+      "script": "scripts/mappings/T1578_004_revert_cloud_instance.sh",
+      "prevention": [
+        {
+          "type": "iam",
+          "description": "Restrict compute.disks.createSnapshot / attachDisk"
+        },
+        {
+          "type": "configuration",
+          "description": "Snapshot schedules with retention"
+        }
+      ],
+      "detection": [
+        {
+          "type": "scc",
+          "service": "Event Threat Detection",
+          "category": "Lateral Movement: Modified Boot Disk Attached to Instance"
+        }
+      ],
+      "telemetry": [
+        {
+          "log": "admin_activity",
+          "method": "v1.compute.instances.attachDisk"
+        },
+        {
+          "log": "admin_activity",
+          "method": "v1.compute.disks.createSnapshot"
+        },
+        {
+          "log": "admin_activity",
+          "method": "v1.compute.instances.stop"
+        }
+      ]
+    },
+    "T1578.005": {
+      "name": "Modify Cloud Compute Configurations",
+      "tactics": [
+        "defense-impairment"
+      ],
+      "script": "scripts/mappings/T1578_005_modify_cloud_compute_configurations.sh",
+      "prevention": [
+        {
+          "type": "org_policy",
+          "constraint": "constraints/compute.disableSerialPortAccess"
+        },
+        {
+          "type": "org_policy",
+          "constraint": "constraints/compute.requireOsLogin"
+        },
+        {
+          "type": "org_policy",
+          "constraint": "constraints/compute.vmCanIpForward"
+        }
+      ],
+      "detection": [
+        {
+          "type": "scc",
+          "service": "Security Health Analytics",
+          "category": "COMPUTE_SERIAL_PORTS_ENABLED"
+        },
+        {
+          "type": "scc",
+          "service": "Security Health Analytics",
+          "category": "IP_FORWARDING_ENABLED"
+        }
+      ],
+      "telemetry": [
+        {
+          "log": "admin_activity",
+          "method": "v1.compute.instances.setMetadata"
+        }
+      ]
+    },
+    "T1580": {
+      "name": "Cloud Infrastructure Discovery",
+      "tactics": [
+        "discovery"
+      ],
+      "script": "scripts/mappings/T1580_cloud_infrastructure_discovery.sh",
+      "prevention": [
+        {
+          "type": "iam",
+          "description": "Restrict compute.*.list / cloudasset search"
+        }
+      ],
+      "detection": [],
+      "telemetry": [
+        {
+          "log": "data_access",
+          "method": "v1.compute.instances.list"
+        },
+        {
+          "log": "data_access",
+          "method": "v1.compute.networks.list"
+        },
+        {
+          "log": "data_access",
+          "method": "v1.compute.firewalls.list"
+        }
+      ]
+    },
+    "T1606": {
+      "name": "Forge Web Credentials",
+      "tactics": [
+        "credential-access"
+      ],
+      "script": "scripts/mappings/T1606_forge_web_credentials.sh",
+      "prevention": [
+        {
+          "type": "org_policy",
+          "constraint": "constraints/iam.allowServiceAccountCredentialLifetimeExtension"
+        },
+        {
+          "type": "iam",
+          "description": "Restrict iam.serviceAccounts.getOpenIdToken"
+        }
+      ],
+      "detection": [
+        {
+          "type": "scc",
+          "service": "Event Threat Detection",
+          "category": "Privilege Escalation: Anomalous Impersonation of Service Account for Admin Activity"
+        }
+      ],
+      "telemetry": [
+        {
+          "log": "data_access",
+          "method": "GenerateIdToken"
+        }
+      ]
+    },
+    "T1606.001": {
+      "name": "Web Cookies",
+      "tactics": [
+        "credential-access"
+      ],
+      "script": "scripts/mappings/T1606_001_web_cookies.sh",
+      "prevention": [
+        {
+          "type": "iam",
+          "description": "Restrict iam.serviceAccounts.getAccessToken"
+        },
+        {
+          "type": "vpc_service_controls",
+          "description": "VPC Service Controls perimeter around the project"
+        }
+      ],
+      "detection": [
+        {
+          "type": "scc",
+          "service": "Event Threat Detection",
+          "category": "Privilege Escalation: Anomalous Impersonation of Service Account for Admin Activity"
+        }
+      ],
+      "telemetry": [
+        {
+          "log": "data_access",
+          "method": "GenerateAccessToken"
+        }
+      ]
+    },
+    "T1606.002": {
+      "name": "SAML Tokens",
+      "tactics": [
+        "credential-access"
+      ],
+      "script": "scripts/mappings/T1606_002_saml_tokens.sh",
+      "prevention": [
+        {
+          "type": "org_policy",
+          "constraint": "constraints/iam.workloadIdentityPoolProviders"
+        }
+      ],
+      "detection": [
+        {
+          "type": "scc",
+          "service": "Event Threat Detection",
+          "category": "Credential Access: Sensitive Role Granted To Hybrid Group"
+        }
+      ],
+      "telemetry": [
+        {
+          "log": "admin_activity",
+          "method": "google.iam.v1.WorkloadIdentityPools.CreateWorkloadIdentityPoolProvider"
+        }
+      ]
+    },
+    "T1614": {
+      "name": "System Location Discovery",
+      "tactics": [
+        "discovery"
+      ],
+      "script": "scripts/mappings/T1614_system_location_discovery.sh",
+      "prevention": [
+        {
+          "type": "org_policy",
+          "constraint": "constraints/gcp.resourceLocations"
+        }
+      ],
+      "detection": [],
+      "telemetry": [
+        {
+          "log": "data_access",
+          "method": "v1.compute.zones.list"
+        },
+        {
+          "log": "data_access",
+          "method": "v1.compute.regions.list"
+        }
+      ]
+    },
+    "T1619": {
+      "name": "Cloud Storage Object Discovery",
+      "tactics": [
+        "discovery"
+      ],
+      "script": "scripts/mappings/T1619_cloud_storage_object_discovery.sh",
+      "prevention": [
+        {
+          "type": "org_policy",
+          "constraint": "constraints/storage.uniformBucketLevelAccess"
+        },
+        {
+          "type": "org_policy",
+          "constraint": "constraints/storage.publicAccessPrevention"
+        }
+      ],
+      "detection": [
+        {
+          "type": "scc",
+          "service": "Security Health Analytics",
+          "category": "PUBLIC_BUCKET_ACL"
+        }
+      ],
+      "telemetry": [
+        {
+          "log": "data_access",
+          "method": "storage.objects.list"
+        }
+      ]
+    },
+    "T1621": {
+      "name": "Multi-Factor Authentication Request Generation",
+      "tactics": [
+        "credential-access"
+      ],
+      "script": "scripts/mappings/T1621_multi_factor_authentication_request_generation.sh",
+      "prevention": [
+        {
+          "type": "iam",
+          "description": "Phishing-resistant 2SV (security keys / passkeys) instead of push/SMS"
+        },
+        {
+          "type": "identity_platform",
+          "description": "Identity Platform SMS region policy and abuse protection"
+        }
+      ],
+      "detection": [],
+      "telemetry": [
+        {
+          "log": "admin_activity",
+          "method": "google.cloud.identitytoolkit.v1.AuthenticationService.SendVerificationCode"
+        }
+      ]
+    },
+    "T1648": {
+      "name": "Serverless Execution",
+      "tactics": [
+        "execution"
+      ],
+      "script": "scripts/mappings/T1648_serverless_execution.sh",
+      "prevention": [
+        {
+          "type": "org_policy",
+          "constraint": "constraints/cloudfunctions.allowedIngressSettings"
+        },
+        {
+          "type": "org_policy",
+          "constraint": "constraints/cloudfunctions.requireVPCConnector"
+        },
+        {
+          "type": "org_policy",
+          "constraint": "constraints/run.allowedIngress"
+        }
+      ],
+      "detection": [
+        {
+          "type": "scc",
+          "service": "Event Threat Detection",
+          "category": "Persistence: IAM Anomalous Grant"
+        }
+      ],
+      "telemetry": [
+        {
+          "log": "admin_activity",
+          "method": "google.cloud.functions.v2.FunctionService.CreateFunction"
+        },
+        {
+          "log": "admin_activity",
+          "method": "SetIamPolicy"
+        }
+      ]
+    },
+    "T1651": {
+      "name": "Cloud Administration Command",
+      "tactics": [
+        "execution"
+      ],
+      "script": "scripts/mappings/T1651_cloud_administration_command.sh",
+      "prevention": [
+        {
+          "type": "org_policy",
+          "constraint": "constraints/compute.requireOsLogin"
+        },
+        {
+          "type": "iam",
+          "description": "Restrict compute.instances.setMetadata and OS Config patch/exec permissions"
+        }
+      ],
+      "detection": [
+        {
+          "type": "scc",
+          "service": "Event Threat Detection",
+          "category": "Persistence: GCE Admin Added Startup Script"
+        }
+      ],
+      "telemetry": [
+        {
+          "log": "admin_activity",
+          "method": "v1.compute.instances.setMetadata"
+        },
+        {
+          "log": "admin_activity",
+          "method": "v1.compute.instances.insert"
+        }
+      ]
+    },
+    "T1654": {
+      "name": "Log Enumeration",
+      "tactics": [
+        "discovery"
+      ],
+      "script": "scripts/mappings/T1654_log_enumeration.sh",
+      "prevention": [
+        {
+          "type": "iam",
+          "description": "Restrict logging.privateLogEntries.list / logging.sinks.*"
+        },
+        {
+          "type": "org_policy",
+          "constraint": "constraints/gcp.detailedAuditLoggingMode"
+        }
+      ],
+      "detection": [
+        {
+          "type": "scc",
+          "service": "Security Health Analytics",
+          "category": "LOG_NOT_EXPORTED"
+        }
+      ],
+      "telemetry": [
+        {
+          "log": "admin_activity",
+          "method": "google.logging.v2.ConfigServiceV2.CreateSink"
+        },
+        {
+          "log": "data_access",
+          "method": "google.logging.v2.ConfigServiceV2.ListSinks"
+        }
+      ]
+    },
+    "T1666": {
+      "name": "Modify Cloud Resource Hierarchy",
+      "tactics": [
+        "defense-impairment"
+      ],
+      "script": "scripts/mappings/T1666_modify_cloud_resource_hierarchy.sh",
+      "prevention": [
+        {
+          "type": "iam",
+          "description": "Restrict resourcemanager.projects.move / folders.move; organization-level IAM Deny"
+        },
+        {
+          "type": "tags",
+          "description": "Organization tags with conditional org policies"
+        }
+      ],
+      "detection": [],
+      "telemetry": [
+        {
+          "log": "admin_activity",
+          "method": "MoveFolder"
+        },
+        {
+          "log": "admin_activity",
+          "method": "CreateFolder"
+        }
+      ]
+    },
+    "T1680": {
+      "name": "Local Storage Discovery",
+      "tactics": [
+        "discovery"
+      ],
+      "script": "scripts/mappings/T1680_local_storage_discovery.sh",
+      "prevention": [
+        {
+          "type": "iam",
+          "description": "Restrict compute.disks.list / get"
+        }
+      ],
+      "detection": [],
+      "telemetry": [
+        {
+          "log": "data_access",
+          "method": "v1.compute.disks.list"
+        }
+      ]
+    },
+    "T1685": {
+      "name": "Disable or Modify Tools",
+      "tactics": [
+        "defense-impairment"
+      ],
+      "script": "scripts/mappings/T1685_disable_or_modify_tools.sh",
+      "prevention": [
+        {
+          "type": "iam",
+          "description": "Restrict cloudasset.feeds.* and securitycenter admin roles"
+        },
+        {
+          "type": "org_policy",
+          "constraint": "constraints/gcp.restrictServiceUsage"
+        }
+      ],
+      "detection": [
+        {
+          "type": "scc",
+          "service": "Security Health Analytics",
+          "category": "AUDIT_CONFIG_NOT_MONITORED"
+        }
+      ],
+      "telemetry": [
+        {
+          "log": "admin_activity",
+          "method": "gcloud.asset.feeds.delete"
+        },
+        {
+          "log": "admin_activity",
+          "method": "gcloud.asset.feeds.update"
+        }
+      ]
+    },
+    "T1685.002": {
+      "name": "Disable or Modify Cloud Log",
+      "tactics": [
+        "defense-impairment"
+      ],
+      "script": "scripts/mappings/T1685_002_disable_or_modify_cloud_log.sh",
+      "prevention": [
+        {
+          "type": "org_policy",
+          "constraint": "constraints/gcp.detailedAuditLoggingMode"
+        },
+        {
+          "type": "iam",
+          "description": "Restrict logging.sinks.* and setIamPolicy (auditConfigs)"
+        },
+        {
+          "type": "configuration",
+          "description": "Locked log bucket retention"
+        }
+      ],
+      "detection": [
+        {
+          "type": "scc",
+          "service": "Security Health Analytics",
+          "category": "AUDIT_LOGGING_DISABLED"
+        },
+        {
+          "type": "scc",
+          "service": "Security Health Analytics",
+          "category": "LOG_NOT_EXPORTED"
+        }
+      ],
+      "telemetry": [
+        {
+          "log": "admin_activity",
+          "method": "SetIamPolicy"
+        }
+      ],
+      "notes": "Disabling Data Access logs is a SetIamPolicy call carrying auditConfigDeltas."
+    },
+    "T1686.001": {
+      "name": "Cloud Firewall",
+      "tactics": [
+        "defense-impairment"
+      ],
+      "script": "scripts/mappings/T1686_001_cloud_firewall.sh",
+      "prevention": [
+        {
+          "type": "iam",
+          "description": "Restrict compute.firewalls.* to network admins"
+        },
+        {
+          "type": "hierarchical_firewall",
+          "description": "Hierarchical firewall policies at org/folder level"
+        }
+      ],
+      "detection": [
+        {
+          "type": "scc",
+          "service": "Security Health Analytics",
+          "category": "OPEN_FIREWALL"
+        },
+        {
+          "type": "scc",
+          "service": "Security Health Analytics",
+          "category": "OPEN_SSH_PORT"
+        },
+        {
+          "type": "scc",
+          "service": "Security Health Analytics",
+          "category": "OPEN_RDP_PORT"
+        }
+      ],
+      "telemetry": [
+        {
+          "log": "admin_activity",
+          "method": "v1.compute.firewalls.insert"
+        },
+        {
+          "log": "admin_activity",
+          "method": "v1.compute.firewalls.delete"
+        }
+      ]
+    },
+    "T1687": {
+      "name": "Exploitation for Defense Impairment",
+      "tactics": [
+        "defense-impairment"
+      ],
+      "script": "scripts/mappings/T1687_exploitation_for_defense_impairment.sh",
+      "prevention": [
+        {
+          "type": "hierarchical_firewall",
+          "description": "Hierarchical firewall policies cannot be overridden by projects"
+        },
+        {
+          "type": "iam",
+          "description": "Restrict compute.firewalls.update"
+        }
+      ],
+      "detection": [
+        {
+          "type": "scc",
+          "service": "Security Health Analytics",
+          "category": "OPEN_FIREWALL"
+        },
+        {
+          "type": "scc",
+          "service": "Security Health Analytics",
+          "category": "FIREWALL_NOT_MONITORED"
+        }
+      ],
+      "telemetry": [
+        {
+          "log": "admin_activity",
+          "method": "v1.compute.firewalls.patch"
+        }
+      ]
+    }
+  }
+}

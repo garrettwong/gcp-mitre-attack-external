@@ -57,7 +57,7 @@ run_gcloud compute instances create "${INSTANCE_NAME}" \
 
 # Give the instance time to boot
 echo "[*] Waiting for instance to boot (15s)..."
-sleep 15
+sim_sleep 15
 
 # 1. Execution (The Attack Simulation via SSH attempt)
 echo "[*] Phase 1: Execution - Simulating remote service usage (SSH attempt)..."
@@ -68,7 +68,7 @@ echo "[*] Phase 1: Execution - Simulating remote service usage (SSH attempt)..."
         --project="${PROJECT_ID}" \
         --command="whoami" --quiet &
     SSH_PID=$!
-    sleep 10
+    sim_sleep 10
     kill "$SSH_PID" 2>/dev/null || true
 )
 
@@ -76,7 +76,7 @@ echo "[!] SSH attempt finished (expected timeout or failure)."
 
 # Give logs a few seconds to propagate
 echo "[*] Waiting for telemetry to propagate (10s)..."
-sleep 10
+sim_sleep 10
 
 # 2. Validation / Telemetry
 echo "[*] Phase 2: Validation - Checking Cloud Audit Logs for SSH-related events..."

@@ -23,9 +23,7 @@ run_gcloud org-policies describe constraints/iam.disableServiceAccountKeyCreatio
 # 2. Detection / Security Command Center (SCC)
 echo "[*] Querying Security Command Center for related findings..."
 if [ -n "${ORG_ID}" ]; then
-  run_gcloud scc findings list "${ORG_ID}" --location=global \
-    --filter="state=\"ACTIVE\" AND category=\"COLLECTION: DATA_STAGED\"" \
-    --limit=5
+  query_scc_findings
 else
   echo "ORG_ID not set, skipping SCC query."
 fi
@@ -41,7 +39,7 @@ echo "====================================================================="
 
 # --- SETUP ---
 echo "[*] SETUP: Creating a temporary GCS bucket and sensitive data..."
-STAGING_BUCKET="ttp-staging-$(date +%s)-$(cat /dev/urandom | LC_ALL=C tr -dc 'a-z0-9' | head -c 6)"
+STAGING_BUCKET="ttp-staging-$(date +%s)-$(random_suffix 6)"
 DATA_FILE=$(mktemp /tmp/sensitive_data.XXXXXXXX.txt)
 echo "Sensitive Data: Credit Card Numbers, API Keys" > "${DATA_FILE}"
 
@@ -60,7 +58,7 @@ run_gsutil ls "gs://${STAGING_BUCKET}/staged_data.txt"
 # Check logs (with a small sleep if not in simulation mode)
 if [ "$SIMULATE_GCP" != "true" ]; then
   echo "Waiting for logs to propagate..."
-  sleep 10
+  sim_sleep 10
 fi
 
 echo "Checking logs for storage.objects.create events..."

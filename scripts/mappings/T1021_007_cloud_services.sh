@@ -43,7 +43,7 @@ run_gcloud compute project-info add-metadata --metadata=serial-port-enable=true 
 
 # Give logs a few seconds to propagate
 echo "[*] Waiting for telemetry to propagate (15s)..."
-sleep 15
+sim_sleep 15
 
 # 2. Validation / Telemetry
 echo "[*] Phase 2: Validation - Checking Cloud Audit Logs for metadata update..."

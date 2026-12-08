@@ -45,9 +45,7 @@ run_gcloud org-policies describe constraints/iam.disableServiceAccountKeyCreatio
 # --- 4. Detection / Security Command Center (SCC) ---
 echo "[*] Querying Security Command Center for related findings..."
 if [ -n "${ORG_ID}" ]; then
-  run_gcloud scc findings list "${ORG_ID}" --location=global \
-    --filter="state=\"ACTIVE\" AND mute=\"UNMUTED\" AND category=\"CREDENTIAL_ACCESS: PASSWORD_GUESSING\"" \
-    --limit=5
+  query_scc_findings
 else
   echo "ORG_ID not set, skipping SCC query."
 fi

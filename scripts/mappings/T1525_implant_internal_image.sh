@@ -26,9 +26,7 @@ run_gcloud org-policies describe constraints/compute.trustedImageProjects --proj
 # 2. Detection / Security Command Center (SCC)
 echo "[*] Querying Security Command Center for related findings..."
 if [ -n "${ORG_ID}" ]; then
-  run_gcloud scc findings list "${ORG_ID}" --location=global \
-    --filter="state=\"ACTIVE\" AND mute=\"UNMUTED\" AND category=\"PERSISTENCE: IMAGE ANOMALY\"" \
-    --limit=5
+  query_scc_findings
 else
   echo "ORG_ID not set, skipping SCC query."
 fi
@@ -67,7 +65,7 @@ RETRY_COUNT=0
 SUCCESS=false
 
 while [ "$RETRY_COUNT" -lt "$MAX_RETRIES" ]; do
-    sleep 5
+    sim_sleep 5
     if run_gcloud compute images list --project "${PROJECT_ID}" --filter="name:${IMAGE_NAME}" --format="value(name)" | grep -q "${IMAGE_NAME}"; then
         echo "[+] SUCCESS: Image ${IMAGE_NAME} was created and verified."
         SUCCESS=true
@@ -82,7 +80,7 @@ if [ "$SUCCESS" = false ]; then
 fi
 
 echo "Waiting 15 seconds for logs to propagate..."
-sleep 15
+sim_sleep 15
 echo "Checking logs for images.insert events..."
 run_gcloud logging read "protoPayload.methodName=\"v1.compute.images.insert\" AND protoPayload.resourceName:\"images/${IMAGE_NAME}\"" \
     --project "${PROJECT_ID}" --limit 1 --format="table(timestamp, protoPayload.methodName, protoPayload.authenticationInfo.principalEmail)"

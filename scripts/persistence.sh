@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-source "$(dirname "$0")/common.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 
 function deploy_vm() {
     PROJECT_ID=$1
@@ -7,7 +7,7 @@ function deploy_vm() {
 
     PROJECT_NUMBER=$(get_project_number ${PROJECT_ID})
     SERVICE_ACCOUNT_EMAIL="${PROJECT_NUMBER}-compute@developer.gserviceaccount.com"
-    RAND=$(hexdump -n 2 -e '2/2 "%04X" 1 "\n"' /dev/random | tr '[:upper:]' '[:lower:]' | tr -d '[:space:]')
+    RAND=$(random_suffix 4)
 
     run_gcloud beta compute --project=$PROJECT_ID \
         instances create instance-${RAND} \
@@ -15,7 +15,7 @@ function deploy_vm() {
         --machine-type=e2-medium \
         --subnet=default \
         --network-tier=PREMIUM \
-        --metadata=startup-script=apt-get\ update$'\n'apt-get\ install\ -y\ apach2\ telnet \
+        --metadata=startup-script=apt-get\ update$'\n'apt-get\ install\ -y\ apache2\ telnet \
         --maintenance-policy=MIGRATE \
         --service-account=$SERVICE_ACCOUNT_EMAIL \
         --scopes=https://www.googleapis.com/auth/cloud-platform \
