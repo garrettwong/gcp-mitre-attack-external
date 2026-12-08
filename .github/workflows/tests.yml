@@ -30,7 +30,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.9", "3.12"]
+        python-version: ["3.11", "3.13"]
     env:
       # Belt and braces: the suite runs every script in simulation mode, and
       # no cloud credentials exist in CI.
