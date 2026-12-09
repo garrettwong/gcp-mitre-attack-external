@@ -1,18 +1,18 @@
 {
 "finding": {
-    "canonicalName": "projects/[PROJECT_NUMBER]/sources/15342121604597895036/findings/17890f4a397a6e912cabb11c8b7da3bd",
+    "canonicalName": "projects/[PROJECT_NUMBER]/sources/[SCC_SOURCE_ID_2]/findings/17890f4a397a6e912cabb11c8b7da3bd",
     "category": "resource_involved_in_coin_mining",
     "createTime": "2020-12-16T07:21:33.190Z",
     "eventTime": "2021-09-13T04:07:00.807Z",
     "findingClass": "THREAT",
-    "name": "organizations/[ORG_ID]/sources/15342121604597895036/findings/17890f4a397a6e912cabb11c8b7da3bd",
-    "parent": "organizations/[ORG_ID]/sources/15342121604597895036",
+    "name": "organizations/[ORG_ID]/sources/[SCC_SOURCE_ID_2]/findings/17890f4a397a6e912cabb11c8b7da3bd",
+    "parent": "organizations/[ORG_ID]/sources/[SCC_SOURCE_ID_2]",
     "resourceName": "//cloudresourcemanager.googleapis.com/projects/[PROJECT_NUMBER]",
     "securityMarks": {
-    "name": "organizations/[ORG_ID]/sources/15342121604597895036/findings/17890f4a397a6e912cabb11c8b7da3bd/securityMarks"
+    "name": "organizations/[ORG_ID]/sources/[SCC_SOURCE_ID_2]/findings/17890f4a397a6e912cabb11c8b7da3bd/securityMarks"
     },
     "sourceProperties": {
-    "abuse_target_ips": "104.140.244.186, 107.178.104.10",
+    "abuse_target_ips": "192.0.2.24, 192.0.2.25",
     "action_taken": "Notification sent",
     "end_time_usec": {
         "nanos": 0,
@@ -25,21 +25,21 @@
         "seconds": 1608101640
     },
     "summary_message": "We have recently detected activity on your Google Cloud Platform/APIs project that violates our Terms of Service or Acceptable Use Policy.",
-    "vm_ips": "35.238.242.14, 35.202.50.239"
+    "vm_ips": "192.0.2.26, 192.0.2.27"
     },
     "state": "INACTIVE"
 },
 "resource": {
     "folders": [
     {
-        "resourceFolder": "//cloudresourcemanager.googleapis.com/folders/580877974273",
+        "resourceFolder": "//cloudresourcemanager.googleapis.com/folders/[FOLDER_ID_1]",
         "resourceFolderDisplayName": "fldr-dev-domain"
     }
     ],
     "name": "//cloudresourcemanager.googleapis.com/projects/[PROJECT_NUMBER]",
     "parentDisplayName": "fldr-dev-domain",
-    "parentName": "//cloudresourcemanager.googleapis.com/folders/580877974273",
-    "projectDisplayName": "domain-project-232302",
+    "parentName": "//cloudresourcemanager.googleapis.com/folders/[FOLDER_ID_1]",
+    "projectDisplayName": "[PROJECT_ID_3]",
     "projectName": "//cloudresourcemanager.googleapis.com/projects/[PROJECT_NUMBER]"
 }
 }

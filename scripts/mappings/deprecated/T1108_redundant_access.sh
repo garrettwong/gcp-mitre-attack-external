@@ -13,7 +13,7 @@ source "$(dirname "$0")/../../common.sh"
 # Note: This technique has been deprecated in newer MITRE ATT&CK versions, 
 # but remains relevant for persistence simulation.
 
-PROJECT_ID="${PROJECT_SECURE:-mitre-secure-500915}"
+PROJECT_ID="${PROJECT_SECURE:-mitre-secure}"
 
 echo "====================================================================="
 echo "Evaluating GCP Coverage for T1108 (Redundant Access)..."

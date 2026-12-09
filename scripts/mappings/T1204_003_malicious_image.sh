@@ -11,7 +11,7 @@ source "$(dirname "$0")/../common.sh"
 # from a malicious or untrusted disk image.
 
 
-PROJECT_ID="${PROJECT_SECURE:-mitre-secure-500915}"
+PROJECT_ID="${PROJECT_SECURE:-mitre-secure}"
 
 echo "====================================================================="
 echo "Evaluating GCP Coverage for T1204.003 (Malicious Image)..."

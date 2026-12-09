@@ -12,7 +12,7 @@ source "$(dirname "$0")/../common.sh"
 # configurations (like startup scripts).
 
 
-PROJECT_ID="${PROJECT_SECURE:-mitre-secure-500915}"
+PROJECT_ID="${PROJECT_SECURE:-mitre-secure}"
 
 echo "====================================================================="
 echo "Evaluating GCP Coverage for T1204 (User Execution)..."

@@ -1,7 +1,7 @@
 [{
   "finding": {
-    "name": "organizations/[ORG_ID]/sources/7454665460954730982/findings/3fe7107fb56d411687cd7879a057733f",
-    "parent": "organizations/[ORG_ID]/sources/7454665460954730982",
+    "name": "organizations/[ORG_ID]/sources/[SCC_SOURCE_ID_1]/findings/3fe7107fb56d411687cd7879a057733f",
+    "parent": "organizations/[ORG_ID]/sources/[SCC_SOURCE_ID_1]",
     "resourceName": "//cloudresourcemanager.googleapis.com/projects/[PROJECT_NUMBER]",
     "state": "ACTIVE",
     "category": "Discovery: Service Account Self-Investigation",
@@ -35,7 +35,7 @@
         "serviceAccountGetsOwnIamPolicy": {
           "principalEmail": "srv-acct-admin@[PROJECT_ID].iam.gserviceaccount.com",
           "projectId": "[PROJECT_ID]",
-          "callerIp": "8.8.8.8",
+          "callerIp": "192.0.2.1",
           "callerUserAgent": "google-api-go-client/0.5,gzip(gfe)",
           "rawUserAgent": "google-api-go-client/0.5,gzip(gfe)"
         }
@@ -48,12 +48,12 @@
         },
         "cloudLoggingQueryUri": [{
           "displayName": "Cloud Logging Query Link",
-          "url": "https://console.cloud.google.com/logs/query;query\u003dtimestamp%3D%222021-08-20T10:25:51.741513Z%22%0AinsertId%3D%22-lwlnl8d8c7q%22%0Aresource.labels.project_id%3D%22[PROJECT_ID]%22?project\u003d[PROJECT_ID]"
+          "url": "https://console.cloud.google.com/logs/query;query=[REDACTED]"
         }]
       }
     },
     "securityMarks": {
-      "name": "organizations/[ORG_ID]/sources/7454665460954730982/findings/3fe7107fb56d411687cd7879a057733f/securityMarks"
+      "name": "organizations/[ORG_ID]/sources/[SCC_SOURCE_ID_1]/findings/3fe7107fb56d411687cd7879a057733f/securityMarks"
     },
     "eventTime": "2021-08-20T10:25:51.741Z",
     "createTime": "2021-08-20T10:25:54.804Z",
@@ -211,7 +211,7 @@
     },
     "severity": "LOW",
     "workflowState": "NEW",
-    "canonicalName": "projects/[PROJECT_NUMBER]/sources/7454665460954730982/findings/3fe7107fb56d411687cd7879a057733f",
+    "canonicalName": "projects/[PROJECT_NUMBER]/sources/[SCC_SOURCE_ID_1]/findings/3fe7107fb56d411687cd7879a057733f",
     "mute": "UNMUTED",
     "findingClass": "THREAT"
   },
@@ -219,19 +219,19 @@
     "name": "//cloudresourcemanager.googleapis.com/projects/[PROJECT_NUMBER]",
     "projectName": "//cloudresourcemanager.googleapis.com/projects/[PROJECT_NUMBER]",
     "projectDisplayName": "[PROJECT_ID]",
-    "parentName": "//cloudresourcemanager.googleapis.com/folders/561421552790",
-    "parentDisplayName": "palani",
+    "parentName": "//cloudresourcemanager.googleapis.com/folders/[FOLDER_ID_3]",
+    "parentDisplayName": "fldr-dev-2",
     "type": "google.cloud.resourcemanager.Project",
     "folders": [{
-      "resourceFolder": "//cloudresourcemanager.googleapis.com/folders/561421552790",
-      "resourceFolderDisplayName": "palani"
+      "resourceFolder": "//cloudresourcemanager.googleapis.com/folders/[FOLDER_ID_3]",
+      "resourceFolderDisplayName": "fldr-dev-2"
     }],
     "displayName": "[PROJECT_ID]"
   }
 },{
   "finding": {
-    "name": "organizations/[ORG_ID]/sources/7454665460954730982/findings/4VDS4v29tobKUAz4muboQh",
-    "parent": "organizations/[ORG_ID]/sources/7454665460954730982",
+    "name": "organizations/[ORG_ID]/sources/[SCC_SOURCE_ID_1]/findings/4VDS4v29tobKUAz4muboQh",
+    "parent": "organizations/[ORG_ID]/sources/[SCC_SOURCE_ID_1]",
     "resourceName": "//cloudresourcemanager.googleapis.com/projects/[PROJECT_NUMBER]",
     "state": "ACTIVE",
     "category": "Discovery: Service Account Self-Investigation",
@@ -265,7 +265,7 @@
         "serviceAccountGetsOwnIamPolicy": {
           "principalEmail": "srv-acct-admin@[PROJECT_ID].iam.gserviceaccount.com",
           "projectId": "[PROJECT_ID]",
-          "callerIp": "8.8.8.8",
+          "callerIp": "192.0.2.1",
           "callerUserAgent": "google-api-go-client/0.5,gzip(gfe)",
           "rawUserAgent": "google-api-go-client/0.5,gzip(gfe)"
         }
@@ -277,12 +277,12 @@
         },
         "cloudLoggingQueryUri": [{
           "displayName": "Cloud Logging Query Link",
-          "url": "https://console.cloud.google.com/logs/query;query\u003dtimestamp%3D%222021-07-29T07:09:12.693826Z%22%0AinsertId%3D%22-qmrrzge189w4%22%0Aresource.labels.project_id%3D%22[PROJECT_ID]%22?project\u003d[PROJECT_ID]"
+          "url": "https://console.cloud.google.com/logs/query;query=[REDACTED]"
         }]
       }
     },
     "securityMarks": {
-      "name": "organizations/[ORG_ID]/sources/7454665460954730982/findings/4VDS4v29tobKUAz4muboQh/securityMarks"
+      "name": "organizations/[ORG_ID]/sources/[SCC_SOURCE_ID_1]/findings/4VDS4v29tobKUAz4muboQh/securityMarks"
     },
     "eventTime": "2021-07-29T07:09:12.693Z",
     "createTime": "2021-07-29T07:09:17.192Z",
@@ -437,7 +437,7 @@
     },
     "severity": "LOW",
     "workflowState": "NEW",
-    "canonicalName": "projects/[PROJECT_NUMBER]/sources/7454665460954730982/findings/4VDS4v29tobKUAz4muboQh",
+    "canonicalName": "projects/[PROJECT_NUMBER]/sources/[SCC_SOURCE_ID_1]/findings/4VDS4v29tobKUAz4muboQh",
     "findingClass": "THREAT",
     "indicator": {
     }
@@ -446,19 +446,19 @@
     "name": "//cloudresourcemanager.googleapis.com/projects/[PROJECT_NUMBER]",
     "projectName": "//cloudresourcemanager.googleapis.com/projects/[PROJECT_NUMBER]",
     "projectDisplayName": "[PROJECT_ID]",
-    "parentName": "//cloudresourcemanager.googleapis.com/folders/561421552790",
-    "parentDisplayName": "palani",
+    "parentName": "//cloudresourcemanager.googleapis.com/folders/[FOLDER_ID_3]",
+    "parentDisplayName": "fldr-dev-2",
     "type": "google.cloud.resourcemanager.Project",
     "folders": [{
-      "resourceFolder": "//cloudresourcemanager.googleapis.com/folders/561421552790",
-      "resourceFolderDisplayName": "palani"
+      "resourceFolder": "//cloudresourcemanager.googleapis.com/folders/[FOLDER_ID_3]",
+      "resourceFolderDisplayName": "fldr-dev-2"
     }],
     "displayName": "[PROJECT_ID]"
   }
 },{
   "finding": {
-    "name": "organizations/[ORG_ID]/sources/7454665460954730982/findings/74nVYtuhcyjytLgYfuGdCg",
-    "parent": "organizations/[ORG_ID]/sources/7454665460954730982",
+    "name": "organizations/[ORG_ID]/sources/[SCC_SOURCE_ID_1]/findings/74nVYtuhcyjytLgYfuGdCg",
+    "parent": "organizations/[ORG_ID]/sources/[SCC_SOURCE_ID_1]",
     "resourceName": "//cloudresourcemanager.googleapis.com/projects/[PROJECT_NUMBER]",
     "state": "ACTIVE",
     "category": "Discovery: Service Account Self-Investigation",
@@ -492,7 +492,7 @@
         "serviceAccountGetsOwnIamPolicy": {
           "principalEmail": "srv-acct-admin@[PROJECT_ID].iam.gserviceaccount.com",
           "projectId": "[PROJECT_ID]",
-          "callerIp": "191.101.174.123",
+          "callerIp": "192.0.2.29",
           "callerUserAgent": "google-api-go-client/0.5,gzip(gfe)",
           "rawUserAgent": "google-api-go-client/0.5,gzip(gfe)"
         }
@@ -504,12 +504,12 @@
         },
         "cloudLoggingQueryUri": [{
           "displayName": "Cloud Logging Query Link",
-          "url": "https://console.cloud.google.com/logs/query;query\u003dtimestamp%3D%222021-08-11T05:28:04.804487Z%22%0AinsertId%3D%22ibdzame2bjag%22%0Aresource.labels.project_id%3D%22[PROJECT_ID]%22?project\u003d[PROJECT_ID]"
+          "url": "https://console.cloud.google.com/logs/query;query=[REDACTED]"
         }]
       }
     },
     "securityMarks": {
-      "name": "organizations/[ORG_ID]/sources/7454665460954730982/findings/74nVYtuhcyjytLgYfuGdCg/securityMarks"
+      "name": "organizations/[ORG_ID]/sources/[SCC_SOURCE_ID_1]/findings/74nVYtuhcyjytLgYfuGdCg/securityMarks"
     },
     "eventTime": "2021-08-11T05:28:04.804Z",
     "createTime": "2021-08-11T05:28:07.058Z",
@@ -664,7 +664,7 @@
     },
     "severity": "LOW",
     "workflowState": "NEW",
-    "canonicalName": "projects/[PROJECT_NUMBER]/sources/7454665460954730982/findings/74nVYtuhcyjytLgYfuGdCg",
+    "canonicalName": "projects/[PROJECT_NUMBER]/sources/[SCC_SOURCE_ID_1]/findings/74nVYtuhcyjytLgYfuGdCg",
     "mute": "UNMUTED",
     "findingClass": "THREAT"
   },
@@ -672,19 +672,19 @@
     "name": "//cloudresourcemanager.googleapis.com/projects/[PROJECT_NUMBER]",
     "projectName": "//cloudresourcemanager.googleapis.com/projects/[PROJECT_NUMBER]",
     "projectDisplayName": "[PROJECT_ID]",
-    "parentName": "//cloudresourcemanager.googleapis.com/folders/561421552790",
-    "parentDisplayName": "palani",
+    "parentName": "//cloudresourcemanager.googleapis.com/folders/[FOLDER_ID_3]",
+    "parentDisplayName": "fldr-dev-2",
     "type": "google.cloud.resourcemanager.Project",
     "folders": [{
-      "resourceFolder": "//cloudresourcemanager.googleapis.com/folders/561421552790",
-      "resourceFolderDisplayName": "palani"
+      "resourceFolder": "//cloudresourcemanager.googleapis.com/folders/[FOLDER_ID_3]",
+      "resourceFolderDisplayName": "fldr-dev-2"
     }],
     "displayName": "[PROJECT_ID]"
   }
 },{
   "finding": {
-    "name": "organizations/[ORG_ID]/sources/7454665460954730982/findings/8qHivd6B1pryoutuB2Ekwz",
-    "parent": "organizations/[ORG_ID]/sources/7454665460954730982",
+    "name": "organizations/[ORG_ID]/sources/[SCC_SOURCE_ID_1]/findings/8qHivd6B1pryoutuB2Ekwz",
+    "parent": "organizations/[ORG_ID]/sources/[SCC_SOURCE_ID_1]",
     "resourceName": "//cloudresourcemanager.googleapis.com/projects/[PROJECT_NUMBER]",
     "state": "ACTIVE",
     "category": "Discovery: Service Account Self-Investigation",
@@ -716,9 +716,9 @@
       }],
       "properties": {
         "serviceAccountGetsOwnIamPolicy": {
-          "principalEmail": "cloud-foundation-forseti-15728@[PROJECT_ID].iam.gserviceaccount.com",
+          "principalEmail": "forseti-scanner@[PROJECT_ID].iam.gserviceaccount.com",
           "projectId": "[PROJECT_ID]",
-          "callerIp": "191.101.174.50",
+          "callerIp": "192.0.2.30",
           "callerUserAgent": "google-api-go-client/0.5,gzip(gfe)",
           "rawUserAgent": "google-api-go-client/0.5,gzip(gfe)"
         }
@@ -730,12 +730,12 @@
         },
         "cloudLoggingQueryUri": [{
           "displayName": "Cloud Logging Query Link",
-          "url": "https://console.cloud.google.com/logs/query;query\u003dtimestamp%3D%222021-05-16T03:50:01.237995Z%22%0AinsertId%3D%22-gmzexve1pubw%22%0Aresource.labels.project_id%3D%22[PROJECT_ID]%22?project\u003d[PROJECT_ID]"
+          "url": "https://console.cloud.google.com/logs/query;query=[REDACTED]"
         }]
       }
     },
     "securityMarks": {
-      "name": "organizations/[ORG_ID]/sources/7454665460954730982/findings/8qHivd6B1pryoutuB2Ekwz/securityMarks"
+      "name": "organizations/[ORG_ID]/sources/[SCC_SOURCE_ID_1]/findings/8qHivd6B1pryoutuB2Ekwz/securityMarks"
     },
     "eventTime": "2021-05-16T03:50:01.237Z",
     "createTime": "2021-05-16T03:50:05.669Z",
@@ -890,26 +890,26 @@
     },
     "severity": "LOW",
     "workflowState": "NEW",
-    "canonicalName": "projects/[PROJECT_NUMBER]/sources/7454665460954730982/findings/8qHivd6B1pryoutuB2Ekwz",
+    "canonicalName": "projects/[PROJECT_NUMBER]/sources/[SCC_SOURCE_ID_1]/findings/8qHivd6B1pryoutuB2Ekwz",
     "findingClass": "THREAT"
   },
   "resource": {
     "name": "//cloudresourcemanager.googleapis.com/projects/[PROJECT_NUMBER]",
     "projectName": "//cloudresourcemanager.googleapis.com/projects/[PROJECT_NUMBER]",
     "projectDisplayName": "[PROJECT_ID]",
-    "parentName": "//cloudresourcemanager.googleapis.com/folders/561421552790",
-    "parentDisplayName": "palani",
+    "parentName": "//cloudresourcemanager.googleapis.com/folders/[FOLDER_ID_3]",
+    "parentDisplayName": "fldr-dev-2",
     "type": "google.cloud.resourcemanager.Project",
     "folders": [{
-      "resourceFolder": "//cloudresourcemanager.googleapis.com/folders/561421552790",
-      "resourceFolderDisplayName": "palani"
+      "resourceFolder": "//cloudresourcemanager.googleapis.com/folders/[FOLDER_ID_3]",
+      "resourceFolderDisplayName": "fldr-dev-2"
     }],
     "displayName": "[PROJECT_ID]"
   }
 },{
   "finding": {
-    "name": "organizations/[ORG_ID]/sources/7454665460954730982/findings/9xmYUJA3AmccKe94SVCokp",
-    "parent": "organizations/[ORG_ID]/sources/7454665460954730982",
+    "name": "organizations/[ORG_ID]/sources/[SCC_SOURCE_ID_1]/findings/9xmYUJA3AmccKe94SVCokp",
+    "parent": "organizations/[ORG_ID]/sources/[SCC_SOURCE_ID_1]",
     "resourceName": "//cloudresourcemanager.googleapis.com/projects/[PROJECT_NUMBER]",
     "state": "ACTIVE",
     "category": "Discovery: Service Account Self-Investigation",
@@ -943,7 +943,7 @@
         "serviceAccountGetsOwnIamPolicy": {
           "principalEmail": "srv-acct-admin@[PROJECT_ID].iam.gserviceaccount.com",
           "projectId": "[PROJECT_ID]",
-          "callerIp": "8.8.8.8",
+          "callerIp": "192.0.2.1",
           "callerUserAgent": "google-api-go-client/0.5,gzip(gfe)",
           "rawUserAgent": "google-api-go-client/0.5,gzip(gfe)"
         }
@@ -955,12 +955,12 @@
         },
         "cloudLoggingQueryUri": [{
           "displayName": "Cloud Logging Query Link",
-          "url": "https://console.cloud.google.com/logs/query;query\u003dtimestamp%3D%222021-07-16T04:53:59.517792Z%22%0AinsertId%3D%22ilre9zd6k92%22%0Aresource.labels.project_id%3D%22[PROJECT_ID]%22?project\u003d[PROJECT_ID]"
+          "url": "https://console.cloud.google.com/logs/query;query=[REDACTED]"
         }]
       }
     },
     "securityMarks": {
-      "name": "organizations/[ORG_ID]/sources/7454665460954730982/findings/9xmYUJA3AmccKe94SVCokp/securityMarks"
+      "name": "organizations/[ORG_ID]/sources/[SCC_SOURCE_ID_1]/findings/9xmYUJA3AmccKe94SVCokp/securityMarks"
     },
     "eventTime": "2021-07-16T04:53:59.517Z",
     "createTime": "2021-07-16T04:54:03.582Z",
@@ -1115,7 +1115,7 @@
     },
     "severity": "LOW",
     "workflowState": "NEW",
-    "canonicalName": "projects/[PROJECT_NUMBER]/sources/7454665460954730982/findings/9xmYUJA3AmccKe94SVCokp",
+    "canonicalName": "projects/[PROJECT_NUMBER]/sources/[SCC_SOURCE_ID_1]/findings/9xmYUJA3AmccKe94SVCokp",
     "findingClass": "THREAT",
     "indicator": {
     }
@@ -1124,19 +1124,19 @@
     "name": "//cloudresourcemanager.googleapis.com/projects/[PROJECT_NUMBER]",
     "projectName": "//cloudresourcemanager.googleapis.com/projects/[PROJECT_NUMBER]",
     "projectDisplayName": "[PROJECT_ID]",
-    "parentName": "//cloudresourcemanager.googleapis.com/folders/561421552790",
-    "parentDisplayName": "palani",
+    "parentName": "//cloudresourcemanager.googleapis.com/folders/[FOLDER_ID_3]",
+    "parentDisplayName": "fldr-dev-2",
     "type": "google.cloud.resourcemanager.Project",
     "folders": [{
-      "resourceFolder": "//cloudresourcemanager.googleapis.com/folders/561421552790",
-      "resourceFolderDisplayName": "palani"
+      "resourceFolder": "//cloudresourcemanager.googleapis.com/folders/[FOLDER_ID_3]",
+      "resourceFolderDisplayName": "fldr-dev-2"
     }],
     "displayName": "[PROJECT_ID]"
   }
 },{
   "finding": {
-    "name": "organizations/[ORG_ID]/sources/7454665460954730982/findings/BTmyDF82oHP8DfxA9xsEGh",
-    "parent": "organizations/[ORG_ID]/sources/7454665460954730982",
+    "name": "organizations/[ORG_ID]/sources/[SCC_SOURCE_ID_1]/findings/BTmyDF82oHP8DfxA9xsEGh",
+    "parent": "organizations/[ORG_ID]/sources/[SCC_SOURCE_ID_1]",
     "resourceName": "//cloudresourcemanager.googleapis.com/projects/[PROJECT_NUMBER]",
     "state": "ACTIVE",
     "category": "Discovery: Service Account Self-Investigation",
@@ -1170,7 +1170,7 @@
         "serviceAccountGetsOwnIamPolicy": {
           "principalEmail": "srv-acct-admin@[PROJECT_ID].iam.gserviceaccount.com",
           "projectId": "[PROJECT_ID]",
-          "callerIp": "191.101.174.119",
+          "callerIp": "192.0.2.31",
           "callerUserAgent": "google-api-go-client/0.5,gzip(gfe)",
           "rawUserAgent": "google-api-go-client/0.5,gzip(gfe)"
         }
@@ -1182,12 +1182,12 @@
         },
         "cloudLoggingQueryUri": [{
           "displayName": "Cloud Logging Query Link",
-          "url": "https://console.cloud.google.com/logs/query;query\u003dtimestamp%3D%222021-08-19T08:29:53.391931Z%22%0AinsertId%3D%22-b3cgrse1qch6%22%0Aresource.labels.project_id%3D%22[PROJECT_ID]%22?project\u003d[PROJECT_ID]"
+          "url": "https://console.cloud.google.com/logs/query;query=[REDACTED]"
         }]
       }
     },
     "securityMarks": {
-      "name": "organizations/[ORG_ID]/sources/7454665460954730982/findings/BTmyDF82oHP8DfxA9xsEGh/securityMarks"
+      "name": "organizations/[ORG_ID]/sources/[SCC_SOURCE_ID_1]/findings/BTmyDF82oHP8DfxA9xsEGh/securityMarks"
     },
     "eventTime": "2021-08-19T08:29:53.391Z",
     "createTime": "2021-08-19T08:29:57.405Z",
@@ -1342,7 +1342,7 @@
     },
     "severity": "LOW",
     "workflowState": "NEW",
-    "canonicalName": "projects/[PROJECT_NUMBER]/sources/7454665460954730982/findings/BTmyDF82oHP8DfxA9xsEGh",
+    "canonicalName": "projects/[PROJECT_NUMBER]/sources/[SCC_SOURCE_ID_1]/findings/BTmyDF82oHP8DfxA9xsEGh",
     "mute": "UNMUTED",
     "findingClass": "THREAT"
   },
@@ -1350,19 +1350,19 @@
     "name": "//cloudresourcemanager.googleapis.com/projects/[PROJECT_NUMBER]",
     "projectName": "//cloudresourcemanager.googleapis.com/projects/[PROJECT_NUMBER]",
     "projectDisplayName": "[PROJECT_ID]",
-    "parentName": "//cloudresourcemanager.googleapis.com/folders/561421552790",
-    "parentDisplayName": "palani",
+    "parentName": "//cloudresourcemanager.googleapis.com/folders/[FOLDER_ID_3]",
+    "parentDisplayName": "fldr-dev-2",
     "type": "google.cloud.resourcemanager.Project",
     "folders": [{
-      "resourceFolder": "//cloudresourcemanager.googleapis.com/folders/561421552790",
-      "resourceFolderDisplayName": "palani"
+      "resourceFolder": "//cloudresourcemanager.googleapis.com/folders/[FOLDER_ID_3]",
+      "resourceFolderDisplayName": "fldr-dev-2"
     }],
     "displayName": "[PROJECT_ID]"
   }
 },{
   "finding": {
-    "name": "organizations/[ORG_ID]/sources/7454665460954730982/findings/Fanovw4NNfj136PvR26fvb",
-    "parent": "organizations/[ORG_ID]/sources/7454665460954730982",
+    "name": "organizations/[ORG_ID]/sources/[SCC_SOURCE_ID_1]/findings/Fanovw4NNfj136PvR26fvb",
+    "parent": "organizations/[ORG_ID]/sources/[SCC_SOURCE_ID_1]",
     "resourceName": "//cloudresourcemanager.googleapis.com/projects/[PROJECT_NUMBER]",
     "state": "ACTIVE",
     "category": "Discovery: Service Account Self-Investigation",
@@ -1396,7 +1396,7 @@
         "serviceAccountGetsOwnIamPolicy": {
           "principalEmail": "srv-acct-admin@[PROJECT_ID].iam.gserviceaccount.com",
           "projectId": "[PROJECT_ID]",
-          "callerIp": "191.101.174.27",
+          "callerIp": "192.0.2.32",
           "callerUserAgent": "google-api-go-client/0.5,gzip(gfe)",
           "rawUserAgent": "google-api-go-client/0.5,gzip(gfe)"
         }
@@ -1408,12 +1408,12 @@
         },
         "cloudLoggingQueryUri": [{
           "displayName": "Cloud Logging Query Link",
-          "url": "https://console.cloud.google.com/logs/query;query\u003dtimestamp%3D%222021-05-25T05:28:46.159242Z%22%0AinsertId%3D%22-3vs6cje1xxjw%22%0Aresource.labels.project_id%3D%22[PROJECT_ID]%22?project\u003d[PROJECT_ID]"
+          "url": "https://console.cloud.google.com/logs/query;query=[REDACTED]"
         }]
       }
     },
     "securityMarks": {
-      "name": "organizations/[ORG_ID]/sources/7454665460954730982/findings/Fanovw4NNfj136PvR26fvb/securityMarks"
+      "name": "organizations/[ORG_ID]/sources/[SCC_SOURCE_ID_1]/findings/Fanovw4NNfj136PvR26fvb/securityMarks"
     },
     "eventTime": "2021-05-25T05:28:46.159Z",
     "createTime": "2021-05-25T05:28:49.034Z",
@@ -1568,26 +1568,26 @@
     },
     "severity": "LOW",
     "workflowState": "NEW",
-    "canonicalName": "projects/[PROJECT_NUMBER]/sources/7454665460954730982/findings/Fanovw4NNfj136PvR26fvb",
+    "canonicalName": "projects/[PROJECT_NUMBER]/sources/[SCC_SOURCE_ID_1]/findings/Fanovw4NNfj136PvR26fvb",
     "findingClass": "THREAT"
   },
   "resource": {
     "name": "//cloudresourcemanager.googleapis.com/projects/[PROJECT_NUMBER]",
     "projectName": "//cloudresourcemanager.googleapis.com/projects/[PROJECT_NUMBER]",
     "projectDisplayName": "[PROJECT_ID]",
-    "parentName": "//cloudresourcemanager.googleapis.com/folders/561421552790",
-    "parentDisplayName": "palani",
+    "parentName": "//cloudresourcemanager.googleapis.com/folders/[FOLDER_ID_3]",
+    "parentDisplayName": "fldr-dev-2",
     "type": "google.cloud.resourcemanager.Project",
     "folders": [{
-      "resourceFolder": "//cloudresourcemanager.googleapis.com/folders/561421552790",
-      "resourceFolderDisplayName": "palani"
+      "resourceFolder": "//cloudresourcemanager.googleapis.com/folders/[FOLDER_ID_3]",
+      "resourceFolderDisplayName": "fldr-dev-2"
     }],
     "displayName": "[PROJECT_ID]"
   }
 },{
   "finding": {
-    "name": "organizations/[ORG_ID]/sources/7454665460954730982/findings/Gxj984i93hR7Bm1SpcKiPd",
-    "parent": "organizations/[ORG_ID]/sources/7454665460954730982",
+    "name": "organizations/[ORG_ID]/sources/[SCC_SOURCE_ID_1]/findings/Gxj984i93hR7Bm1SpcKiPd",
+    "parent": "organizations/[ORG_ID]/sources/[SCC_SOURCE_ID_1]",
     "resourceName": "//cloudresourcemanager.googleapis.com/projects/[PROJECT_NUMBER]",
     "state": "ACTIVE",
     "category": "Discovery: Service Account Self-Investigation",
@@ -1621,7 +1621,7 @@
         "serviceAccountGetsOwnIamPolicy": {
           "principalEmail": "srv-acct-admin@[PROJECT_ID].iam.gserviceaccount.com",
           "projectId": "[PROJECT_ID]",
-          "callerIp": "191.101.174.22",
+          "callerIp": "192.0.2.33",
           "callerUserAgent": "google-api-go-client/0.5,gzip(gfe)",
           "rawUserAgent": "google-api-go-client/0.5,gzip(gfe)"
         }
@@ -1633,12 +1633,12 @@
         },
         "cloudLoggingQueryUri": [{
           "displayName": "Cloud Logging Query Link",
-          "url": "https://console.cloud.google.com/logs/query;query\u003dtimestamp%3D%222021-05-24T18:20:23.412120Z%22%0AinsertId%3D%22-fj62x5e18zxk%22%0Aresource.labels.project_id%3D%22[PROJECT_ID]%22?project\u003d[PROJECT_ID]"
+          "url": "https://console.cloud.google.com/logs/query;query=[REDACTED]"
         }]
       }
     },
     "securityMarks": {
-      "name": "organizations/[ORG_ID]/sources/7454665460954730982/findings/Gxj984i93hR7Bm1SpcKiPd/securityMarks"
+      "name": "organizations/[ORG_ID]/sources/[SCC_SOURCE_ID_1]/findings/Gxj984i93hR7Bm1SpcKiPd/securityMarks"
     },
     "eventTime": "2021-05-24T18:20:23.412Z",
     "createTime": "2021-05-24T18:20:28.039Z",
@@ -1793,26 +1793,26 @@
     },
     "severity": "LOW",
     "workflowState": "NEW",
-    "canonicalName": "projects/[PROJECT_NUMBER]/sources/7454665460954730982/findings/Gxj984i93hR7Bm1SpcKiPd",
+    "canonicalName": "projects/[PROJECT_NUMBER]/sources/[SCC_SOURCE_ID_1]/findings/Gxj984i93hR7Bm1SpcKiPd",
     "findingClass": "THREAT"
   },
   "resource": {
     "name": "//cloudresourcemanager.googleapis.com/projects/[PROJECT_NUMBER]",
     "projectName": "//cloudresourcemanager.googleapis.com/projects/[PROJECT_NUMBER]",
     "projectDisplayName": "[PROJECT_ID]",
-    "parentName": "//cloudresourcemanager.googleapis.com/folders/561421552790",
-    "parentDisplayName": "palani",
+    "parentName": "//cloudresourcemanager.googleapis.com/folders/[FOLDER_ID_3]",
+    "parentDisplayName": "fldr-dev-2",
     "type": "google.cloud.resourcemanager.Project",
     "folders": [{
-      "resourceFolder": "//cloudresourcemanager.googleapis.com/folders/561421552790",
-      "resourceFolderDisplayName": "palani"
+      "resourceFolder": "//cloudresourcemanager.googleapis.com/folders/[FOLDER_ID_3]",
+      "resourceFolderDisplayName": "fldr-dev-2"
     }],
     "displayName": "[PROJECT_ID]"
   }
 },{
   "finding": {
-    "name": "organizations/[ORG_ID]/sources/7454665460954730982/findings/HAo6GaxHXrUUuSkTpQ94du",
-    "parent": "organizations/[ORG_ID]/sources/7454665460954730982",
+    "name": "organizations/[ORG_ID]/sources/[SCC_SOURCE_ID_1]/findings/HAo6GaxHXrUUuSkTpQ94du",
+    "parent": "organizations/[ORG_ID]/sources/[SCC_SOURCE_ID_1]",
     "resourceName": "//cloudresourcemanager.googleapis.com/projects/[PROJECT_NUMBER]",
     "state": "ACTIVE",
     "category": "Discovery: Service Account Self-Investigation",
@@ -1846,7 +1846,7 @@
         "serviceAccountGetsOwnIamPolicy": {
           "principalEmail": "srv-acct-admin@[PROJECT_ID].iam.gserviceaccount.com",
           "projectId": "[PROJECT_ID]",
-          "callerIp": "191.101.174.162",
+          "callerIp": "192.0.2.34",
           "callerUserAgent": "google-api-go-client/0.5,gzip(gfe)",
           "rawUserAgent": "google-api-go-client/0.5,gzip(gfe)"
         }
@@ -1858,12 +1858,12 @@
         },
         "cloudLoggingQueryUri": [{
           "displayName": "Cloud Logging Query Link",
-          "url": "https://console.cloud.google.com/logs/query;query\u003dtimestamp%3D%222021-07-11T06:58:21.385925Z%22%0AinsertId%3D%22-9p387le3k28y%22%0Aresource.labels.project_id%3D%22[PROJECT_ID]%22?project\u003d[PROJECT_ID]"
+          "url": "https://console.cloud.google.com/logs/query;query=[REDACTED]"
         }]
       }
     },
     "securityMarks": {
-      "name": "organizations/[ORG_ID]/sources/7454665460954730982/findings/HAo6GaxHXrUUuSkTpQ94du/securityMarks"
+      "name": "organizations/[ORG_ID]/sources/[SCC_SOURCE_ID_1]/findings/HAo6GaxHXrUUuSkTpQ94du/securityMarks"
     },
     "eventTime": "2021-07-11T06:58:21.385Z",
     "createTime": "2021-07-11T06:58:25.816Z",
@@ -2018,7 +2018,7 @@
     },
     "severity": "LOW",
     "workflowState": "NEW",
-    "canonicalName": "projects/[PROJECT_NUMBER]/sources/7454665460954730982/findings/HAo6GaxHXrUUuSkTpQ94du",
+    "canonicalName": "projects/[PROJECT_NUMBER]/sources/[SCC_SOURCE_ID_1]/findings/HAo6GaxHXrUUuSkTpQ94du",
     "findingClass": "THREAT",
     "indicator": {
     }
@@ -2027,19 +2027,19 @@
     "name": "//cloudresourcemanager.googleapis.com/projects/[PROJECT_NUMBER]",
     "projectName": "//cloudresourcemanager.googleapis.com/projects/[PROJECT_NUMBER]",
     "projectDisplayName": "[PROJECT_ID]",
-    "parentName": "//cloudresourcemanager.googleapis.com/folders/561421552790",
-    "parentDisplayName": "palani",
+    "parentName": "//cloudresourcemanager.googleapis.com/folders/[FOLDER_ID_3]",
+    "parentDisplayName": "fldr-dev-2",
     "type": "google.cloud.resourcemanager.Project",
     "folders": [{
-      "resourceFolder": "//cloudresourcemanager.googleapis.com/folders/561421552790",
-      "resourceFolderDisplayName": "palani"
+      "resourceFolder": "//cloudresourcemanager.googleapis.com/folders/[FOLDER_ID_3]",
+      "resourceFolderDisplayName": "fldr-dev-2"
     }],
     "displayName": "[PROJECT_ID]"
   }
 },{
   "finding": {
-    "name": "organizations/[ORG_ID]/sources/7454665460954730982/findings/UpZqDU6LgQMxya7W9BVydg",
-    "parent": "organizations/[ORG_ID]/sources/7454665460954730982",
+    "name": "organizations/[ORG_ID]/sources/[SCC_SOURCE_ID_1]/findings/UpZqDU6LgQMxya7W9BVydg",
+    "parent": "organizations/[ORG_ID]/sources/[SCC_SOURCE_ID_1]",
     "resourceName": "//cloudresourcemanager.googleapis.com/projects/[PROJECT_NUMBER]",
     "state": "ACTIVE",
     "category": "Discovery: Service Account Self-Investigation",
@@ -2073,7 +2073,7 @@
         "serviceAccountGetsOwnIamPolicy": {
           "principalEmail": "srv-acct-admin@[PROJECT_ID].iam.gserviceaccount.com",
           "projectId": "[PROJECT_ID]",
-          "callerIp": "8.8.8.8",
+          "callerIp": "192.0.2.1",
           "callerUserAgent": "google-api-go-client/0.5,gzip(gfe)",
           "rawUserAgent": "google-api-go-client/0.5,gzip(gfe)"
         }
@@ -2085,12 +2085,12 @@
         },
         "cloudLoggingQueryUri": [{
           "displayName": "Cloud Logging Query Link",
-          "url": "https://console.cloud.google.com/logs/query;query\u003dtimestamp%3D%222021-08-16T06:21:24.613466Z%22%0AinsertId%3D%22tf3wkve1800y%22%0Aresource.labels.project_id%3D%22[PROJECT_ID]%22?project\u003d[PROJECT_ID]"
+          "url": "https://console.cloud.google.com/logs/query;query=[REDACTED]"
         }]
       }
     },
     "securityMarks": {
-      "name": "organizations/[ORG_ID]/sources/7454665460954730982/findings/UpZqDU6LgQMxya7W9BVydg/securityMarks"
+      "name": "organizations/[ORG_ID]/sources/[SCC_SOURCE_ID_1]/findings/UpZqDU6LgQMxya7W9BVydg/securityMarks"
     },
     "eventTime": "2021-08-16T06:21:24.613Z",
     "createTime": "2021-08-16T06:21:27.838Z",
@@ -2245,7 +2245,7 @@
     },
     "severity": "LOW",
     "workflowState": "NEW",
-    "canonicalName": "projects/[PROJECT_NUMBER]/sources/7454665460954730982/findings/UpZqDU6LgQMxya7W9BVydg",
+    "canonicalName": "projects/[PROJECT_NUMBER]/sources/[SCC_SOURCE_ID_1]/findings/UpZqDU6LgQMxya7W9BVydg",
     "mute": "UNMUTED",
     "findingClass": "THREAT"
   },
@@ -2253,19 +2253,19 @@
     "name": "//cloudresourcemanager.googleapis.com/projects/[PROJECT_NUMBER]",
     "projectName": "//cloudresourcemanager.googleapis.com/projects/[PROJECT_NUMBER]",
     "projectDisplayName": "[PROJECT_ID]",
-    "parentName": "//cloudresourcemanager.googleapis.com/folders/561421552790",
-    "parentDisplayName": "palani",
+    "parentName": "//cloudresourcemanager.googleapis.com/folders/[FOLDER_ID_3]",
+    "parentDisplayName": "fldr-dev-2",
     "type": "google.cloud.resourcemanager.Project",
     "folders": [{
-      "resourceFolder": "//cloudresourcemanager.googleapis.com/folders/561421552790",
-      "resourceFolderDisplayName": "palani"
+      "resourceFolder": "//cloudresourcemanager.googleapis.com/folders/[FOLDER_ID_3]",
+      "resourceFolderDisplayName": "fldr-dev-2"
     }],
     "displayName": "[PROJECT_ID]"
   }
 },{
   "finding": {
-    "name": "organizations/[ORG_ID]/sources/7454665460954730982/findings/Yo6hSRraGaGVLgjuodmZRa",
-    "parent": "organizations/[ORG_ID]/sources/7454665460954730982",
+    "name": "organizations/[ORG_ID]/sources/[SCC_SOURCE_ID_1]/findings/Yo6hSRraGaGVLgjuodmZRa",
+    "parent": "organizations/[ORG_ID]/sources/[SCC_SOURCE_ID_1]",
     "resourceName": "//cloudresourcemanager.googleapis.com/projects/[PROJECT_NUMBER]",
     "state": "ACTIVE",
     "category": "Discovery: Service Account Self-Investigation",
@@ -2299,7 +2299,7 @@
         "serviceAccountGetsOwnIamPolicy": {
           "principalEmail": "srv-acct-admin@[PROJECT_ID].iam.gserviceaccount.com",
           "projectId": "[PROJECT_ID]",
-          "callerIp": "191.101.174.144",
+          "callerIp": "192.0.2.35",
           "callerUserAgent": "google-api-go-client/0.5,gzip(gfe)",
           "rawUserAgent": "google-api-go-client/0.5,gzip(gfe)"
         }
@@ -2311,12 +2311,12 @@
         },
         "cloudLoggingQueryUri": [{
           "displayName": "Cloud Logging Query Link",
-          "url": "https://console.cloud.google.com/logs/query;query\u003dtimestamp%3D%222021-08-10T20:42:17.760397Z%22%0AinsertId%3D%22l3lma6e1ozju%22%0Aresource.labels.project_id%3D%22[PROJECT_ID]%22?project\u003d[PROJECT_ID]"
+          "url": "https://console.cloud.google.com/logs/query;query=[REDACTED]"
         }]
       }
     },
     "securityMarks": {
-      "name": "organizations/[ORG_ID]/sources/7454665460954730982/findings/Yo6hSRraGaGVLgjuodmZRa/securityMarks"
+      "name": "organizations/[ORG_ID]/sources/[SCC_SOURCE_ID_1]/findings/Yo6hSRraGaGVLgjuodmZRa/securityMarks"
     },
     "eventTime": "2021-08-10T20:42:17.760Z",
     "createTime": "2021-08-10T20:42:21.574Z",
@@ -2471,7 +2471,7 @@
     },
     "severity": "LOW",
     "workflowState": "NEW",
-    "canonicalName": "projects/[PROJECT_NUMBER]/sources/7454665460954730982/findings/Yo6hSRraGaGVLgjuodmZRa",
+    "canonicalName": "projects/[PROJECT_NUMBER]/sources/[SCC_SOURCE_ID_1]/findings/Yo6hSRraGaGVLgjuodmZRa",
     "mute": "UNMUTED",
     "findingClass": "THREAT"
   },
@@ -2479,19 +2479,19 @@
     "name": "//cloudresourcemanager.googleapis.com/projects/[PROJECT_NUMBER]",
     "projectName": "//cloudresourcemanager.googleapis.com/projects/[PROJECT_NUMBER]",
     "projectDisplayName": "[PROJECT_ID]",
-    "parentName": "//cloudresourcemanager.googleapis.com/folders/561421552790",
-    "parentDisplayName": "palani",
+    "parentName": "//cloudresourcemanager.googleapis.com/folders/[FOLDER_ID_3]",
+    "parentDisplayName": "fldr-dev-2",
     "type": "google.cloud.resourcemanager.Project",
     "folders": [{
-      "resourceFolder": "//cloudresourcemanager.googleapis.com/folders/561421552790",
-      "resourceFolderDisplayName": "palani"
+      "resourceFolder": "//cloudresourcemanager.googleapis.com/folders/[FOLDER_ID_3]",
+      "resourceFolderDisplayName": "fldr-dev-2"
     }],
     "displayName": "[PROJECT_ID]"
   }
 },{
   "finding": {
-    "name": "organizations/[ORG_ID]/sources/7454665460954730982/findings/bcEjc5hkWAVNAhUniDrtgk",
-    "parent": "organizations/[ORG_ID]/sources/7454665460954730982",
+    "name": "organizations/[ORG_ID]/sources/[SCC_SOURCE_ID_1]/findings/bcEjc5hkWAVNAhUniDrtgk",
+    "parent": "organizations/[ORG_ID]/sources/[SCC_SOURCE_ID_1]",
     "resourceName": "//cloudresourcemanager.googleapis.com/projects/[PROJECT_NUMBER]",
     "state": "ACTIVE",
     "category": "Discovery: Service Account Self-Investigation",
@@ -2525,7 +2525,7 @@
         "serviceAccountGetsOwnIamPolicy": {
           "principalEmail": "srv-acct-admin@[PROJECT_ID].iam.gserviceaccount.com",
           "projectId": "[PROJECT_ID]",
-          "callerIp": "191.101.174.96",
+          "callerIp": "192.0.2.36",
           "callerUserAgent": "google-api-go-client/0.5,gzip(gfe)",
           "rawUserAgent": "google-api-go-client/0.5,gzip(gfe)"
         }
@@ -2537,12 +2537,12 @@
         },
         "cloudLoggingQueryUri": [{
           "displayName": "Cloud Logging Query Link",
-          "url": "https://console.cloud.google.com/logs/query;query\u003dtimestamp%3D%222021-05-18T19:58:51.482707Z%22%0AinsertId%3D%22-2he4roe16qza%22%0Aresource.labels.project_id%3D%22[PROJECT_ID]%22?project\u003d[PROJECT_ID]"
+          "url": "https://console.cloud.google.com/logs/query;query=[REDACTED]"
         }]
       }
     },
     "securityMarks": {
-      "name": "organizations/[ORG_ID]/sources/7454665460954730982/findings/bcEjc5hkWAVNAhUniDrtgk/securityMarks"
+      "name": "organizations/[ORG_ID]/sources/[SCC_SOURCE_ID_1]/findings/bcEjc5hkWAVNAhUniDrtgk/securityMarks"
     },
     "eventTime": "2021-05-18T19:58:51.482Z",
     "createTime": "2021-05-18T19:58:54.740Z",
@@ -2697,26 +2697,26 @@
     },
     "severity": "LOW",
     "workflowState": "NEW",
-    "canonicalName": "projects/[PROJECT_NUMBER]/sources/7454665460954730982/findings/bcEjc5hkWAVNAhUniDrtgk",
+    "canonicalName": "projects/[PROJECT_NUMBER]/sources/[SCC_SOURCE_ID_1]/findings/bcEjc5hkWAVNAhUniDrtgk",
     "findingClass": "THREAT"
   },
   "resource": {
     "name": "//cloudresourcemanager.googleapis.com/projects/[PROJECT_NUMBER]",
     "projectName": "//cloudresourcemanager.googleapis.com/projects/[PROJECT_NUMBER]",
     "projectDisplayName": "[PROJECT_ID]",
-    "parentName": "//cloudresourcemanager.googleapis.com/folders/561421552790",
-    "parentDisplayName": "palani",
+    "parentName": "//cloudresourcemanager.googleapis.com/folders/[FOLDER_ID_3]",
+    "parentDisplayName": "fldr-dev-2",
     "type": "google.cloud.resourcemanager.Project",
     "folders": [{
-      "resourceFolder": "//cloudresourcemanager.googleapis.com/folders/561421552790",
-      "resourceFolderDisplayName": "palani"
+      "resourceFolder": "//cloudresourcemanager.googleapis.com/folders/[FOLDER_ID_3]",
+      "resourceFolderDisplayName": "fldr-dev-2"
     }],
     "displayName": "[PROJECT_ID]"
   }
 },{
   "finding": {
-    "name": "organizations/[ORG_ID]/sources/7454665460954730982/findings/fU6CUasU7pMmGJexNfdVr22",
-    "parent": "organizations/[ORG_ID]/sources/7454665460954730982",
+    "name": "organizations/[ORG_ID]/sources/[SCC_SOURCE_ID_1]/findings/fU6CUasU7pMmGJexNfdVr22",
+    "parent": "organizations/[ORG_ID]/sources/[SCC_SOURCE_ID_1]",
     "resourceName": "//cloudresourcemanager.googleapis.com/projects/[PROJECT_NUMBER]",
     "state": "ACTIVE",
     "category": "Discovery: Service Account Self-Investigation",
@@ -2750,7 +2750,7 @@
         "serviceAccountGetsOwnIamPolicy": {
           "principalEmail": "srv-acct-admin@[PROJECT_ID].iam.gserviceaccount.com",
           "projectId": "[PROJECT_ID]",
-          "callerIp": "191.101.174.105",
+          "callerIp": "192.0.2.37",
           "callerUserAgent": "google-api-go-client/0.5,gzip(gfe)",
           "rawUserAgent": "google-api-go-client/0.5,gzip(gfe)"
         }
@@ -2762,12 +2762,12 @@
         },
         "cloudLoggingQueryUri": [{
           "displayName": "Cloud Logging Query Link",
-          "url": "https://console.cloud.google.com/logs/query;query\u003dtimestamp%3D%222021-05-24T07:11:20.290740Z%22%0AinsertId%3D%22-3buysde10qr8%22%0Aresource.labels.project_id%3D%22[PROJECT_ID]%22?project\u003d[PROJECT_ID]"
+          "url": "https://console.cloud.google.com/logs/query;query=[REDACTED]"
         }]
       }
     },
     "securityMarks": {
-      "name": "organizations/[ORG_ID]/sources/7454665460954730982/findings/fU6CUasU7pMmGJexNfdVr22/securityMarks"
+      "name": "organizations/[ORG_ID]/sources/[SCC_SOURCE_ID_1]/findings/fU6CUasU7pMmGJexNfdVr22/securityMarks"
     },
     "eventTime": "2021-05-24T07:11:20.290Z",
     "createTime": "2021-05-24T07:11:24.484Z",
@@ -2922,26 +2922,26 @@
     },
     "severity": "LOW",
     "workflowState": "NEW",
-    "canonicalName": "projects/[PROJECT_NUMBER]/sources/7454665460954730982/findings/fU6CUasU7pMmGJexNfdVr22",
+    "canonicalName": "projects/[PROJECT_NUMBER]/sources/[SCC_SOURCE_ID_1]/findings/fU6CUasU7pMmGJexNfdVr22",
     "findingClass": "THREAT"
   },
   "resource": {
     "name": "//cloudresourcemanager.googleapis.com/projects/[PROJECT_NUMBER]",
     "projectName": "//cloudresourcemanager.googleapis.com/projects/[PROJECT_NUMBER]",
     "projectDisplayName": "[PROJECT_ID]",
-    "parentName": "//cloudresourcemanager.googleapis.com/folders/561421552790",
-    "parentDisplayName": "palani",
+    "parentName": "//cloudresourcemanager.googleapis.com/folders/[FOLDER_ID_3]",
+    "parentDisplayName": "fldr-dev-2",
     "type": "google.cloud.resourcemanager.Project",
     "folders": [{
-      "resourceFolder": "//cloudresourcemanager.googleapis.com/folders/561421552790",
-      "resourceFolderDisplayName": "palani"
+      "resourceFolder": "//cloudresourcemanager.googleapis.com/folders/[FOLDER_ID_3]",
+      "resourceFolderDisplayName": "fldr-dev-2"
     }],
     "displayName": "[PROJECT_ID]"
   }
 },{
   "finding": {
-    "name": "organizations/[ORG_ID]/sources/7454665460954730982/findings/mqGHBkH1qKzqE6VWjfB2Mg",
-    "parent": "organizations/[ORG_ID]/sources/7454665460954730982",
+    "name": "organizations/[ORG_ID]/sources/[SCC_SOURCE_ID_1]/findings/mqGHBkH1qKzqE6VWjfB2Mg",
+    "parent": "organizations/[ORG_ID]/sources/[SCC_SOURCE_ID_1]",
     "resourceName": "//cloudresourcemanager.googleapis.com/projects/[PROJECT_NUMBER]",
     "state": "ACTIVE",
     "category": "Discovery: Service Account Self-Investigation",
@@ -2975,7 +2975,7 @@
         "serviceAccountGetsOwnIamPolicy": {
           "principalEmail": "srv-acct-admin@[PROJECT_ID].iam.gserviceaccount.com",
           "projectId": "[PROJECT_ID]",
-          "callerIp": "8.8.8.8",
+          "callerIp": "192.0.2.1",
           "callerUserAgent": "google-api-go-client/0.5,gzip(gfe)",
           "rawUserAgent": "google-api-go-client/0.5,gzip(gfe)"
         }
@@ -2987,12 +2987,12 @@
         },
         "cloudLoggingQueryUri": [{
           "displayName": "Cloud Logging Query Link",
-          "url": "https://console.cloud.google.com/logs/query;query\u003dtimestamp%3D%222021-06-12T20:39:24.843725Z%22%0AinsertId%3D%221y3jbme10s0e%22%0Aresource.labels.project_id%3D%22[PROJECT_ID]%22?project\u003d[PROJECT_ID]"
+          "url": "https://console.cloud.google.com/logs/query;query=[REDACTED]"
         }]
       }
     },
     "securityMarks": {
-      "name": "organizations/[ORG_ID]/sources/7454665460954730982/findings/mqGHBkH1qKzqE6VWjfB2Mg/securityMarks"
+      "name": "organizations/[ORG_ID]/sources/[SCC_SOURCE_ID_1]/findings/mqGHBkH1qKzqE6VWjfB2Mg/securityMarks"
     },
     "eventTime": "2021-06-12T20:39:24.843Z",
     "createTime": "2021-06-12T20:39:27.918Z",
@@ -3147,26 +3147,26 @@
     },
     "severity": "LOW",
     "workflowState": "NEW",
-    "canonicalName": "projects/[PROJECT_NUMBER]/sources/7454665460954730982/findings/mqGHBkH1qKzqE6VWjfB2Mg",
+    "canonicalName": "projects/[PROJECT_NUMBER]/sources/[SCC_SOURCE_ID_1]/findings/mqGHBkH1qKzqE6VWjfB2Mg",
     "findingClass": "THREAT"
   },
   "resource": {
     "name": "//cloudresourcemanager.googleapis.com/projects/[PROJECT_NUMBER]",
     "projectName": "//cloudresourcemanager.googleapis.com/projects/[PROJECT_NUMBER]",
     "projectDisplayName": "[PROJECT_ID]",
-    "parentName": "//cloudresourcemanager.googleapis.com/folders/561421552790",
-    "parentDisplayName": "palani",
+    "parentName": "//cloudresourcemanager.googleapis.com/folders/[FOLDER_ID_3]",
+    "parentDisplayName": "fldr-dev-2",
     "type": "google.cloud.resourcemanager.Project",
     "folders": [{
-      "resourceFolder": "//cloudresourcemanager.googleapis.com/folders/561421552790",
-      "resourceFolderDisplayName": "palani"
+      "resourceFolder": "//cloudresourcemanager.googleapis.com/folders/[FOLDER_ID_3]",
+      "resourceFolderDisplayName": "fldr-dev-2"
     }],
     "displayName": "[PROJECT_ID]"
   }
 },{
   "finding": {
-    "name": "organizations/[ORG_ID]/sources/7454665460954730982/findings/qNc922ciwBhWcerKGXEQJ22",
-    "parent": "organizations/[ORG_ID]/sources/7454665460954730982",
+    "name": "organizations/[ORG_ID]/sources/[SCC_SOURCE_ID_1]/findings/qNc922ciwBhWcerKGXEQJ22",
+    "parent": "organizations/[ORG_ID]/sources/[SCC_SOURCE_ID_1]",
     "resourceName": "//cloudresourcemanager.googleapis.com/projects/[PROJECT_NUMBER]",
     "state": "ACTIVE",
     "category": "Discovery: Service Account Self-Investigation",
@@ -3200,7 +3200,7 @@
         "serviceAccountGetsOwnIamPolicy": {
           "principalEmail": "srv-acct-admin@[PROJECT_ID].iam.gserviceaccount.com",
           "projectId": "[PROJECT_ID]",
-          "callerIp": "191.101.174.123",
+          "callerIp": "192.0.2.29",
           "callerUserAgent": "google-api-go-client/0.5,gzip(gfe)",
           "rawUserAgent": "google-api-go-client/0.5,gzip(gfe)"
         }
@@ -3212,12 +3212,12 @@
         },
         "cloudLoggingQueryUri": [{
           "displayName": "Cloud Logging Query Link",
-          "url": "https://console.cloud.google.com/logs/query;query\u003dtimestamp%3D%222021-08-17T04:41:57.709126Z%22%0AinsertId%3D%22-vcoy51e1rmdc%22%0Aresource.labels.project_id%3D%22[PROJECT_ID]%22?project\u003d[PROJECT_ID]"
+          "url": "https://console.cloud.google.com/logs/query;query=[REDACTED]"
         }]
       }
     },
     "securityMarks": {
-      "name": "organizations/[ORG_ID]/sources/7454665460954730982/findings/qNc922ciwBhWcerKGXEQJ22/securityMarks"
+      "name": "organizations/[ORG_ID]/sources/[SCC_SOURCE_ID_1]/findings/qNc922ciwBhWcerKGXEQJ22/securityMarks"
     },
     "eventTime": "2021-08-17T04:41:57.709Z",
     "createTime": "2021-08-17T04:42:01.866Z",
@@ -3372,7 +3372,7 @@
     },
     "severity": "LOW",
     "workflowState": "NEW",
-    "canonicalName": "projects/[PROJECT_NUMBER]/sources/7454665460954730982/findings/qNc922ciwBhWcerKGXEQJ22",
+    "canonicalName": "projects/[PROJECT_NUMBER]/sources/[SCC_SOURCE_ID_1]/findings/qNc922ciwBhWcerKGXEQJ22",
     "mute": "UNMUTED",
     "findingClass": "THREAT"
   },
@@ -3380,19 +3380,19 @@
     "name": "//cloudresourcemanager.googleapis.com/projects/[PROJECT_NUMBER]",
     "projectName": "//cloudresourcemanager.googleapis.com/projects/[PROJECT_NUMBER]",
     "projectDisplayName": "[PROJECT_ID]",
-    "parentName": "//cloudresourcemanager.googleapis.com/folders/561421552790",
-    "parentDisplayName": "palani",
+    "parentName": "//cloudresourcemanager.googleapis.com/folders/[FOLDER_ID_3]",
+    "parentDisplayName": "fldr-dev-2",
     "type": "google.cloud.resourcemanager.Project",
     "folders": [{
-      "resourceFolder": "//cloudresourcemanager.googleapis.com/folders/561421552790",
-      "resourceFolderDisplayName": "palani"
+      "resourceFolder": "//cloudresourcemanager.googleapis.com/folders/[FOLDER_ID_3]",
+      "resourceFolderDisplayName": "fldr-dev-2"
     }],
     "displayName": "[PROJECT_ID]"
   }
 },{
   "finding": {
-    "name": "organizations/[ORG_ID]/sources/7454665460954730982/findings/skAU52Ssmjw4TYwsVA732x",
-    "parent": "organizations/[ORG_ID]/sources/7454665460954730982",
+    "name": "organizations/[ORG_ID]/sources/[SCC_SOURCE_ID_1]/findings/skAU52Ssmjw4TYwsVA732x",
+    "parent": "organizations/[ORG_ID]/sources/[SCC_SOURCE_ID_1]",
     "resourceName": "//cloudresourcemanager.googleapis.com/projects/[PROJECT_NUMBER]",
     "state": "ACTIVE",
     "category": "Discovery: Service Account Self-Investigation",
@@ -3426,7 +3426,7 @@
         "serviceAccountGetsOwnIamPolicy": {
           "principalEmail": "srv-acct-admin@[PROJECT_ID].iam.gserviceaccount.com",
           "projectId": "[PROJECT_ID]",
-          "callerIp": "8.8.8.8",
+          "callerIp": "192.0.2.1",
           "callerUserAgent": "google-api-go-client/0.5,gzip(gfe)",
           "rawUserAgent": "google-api-go-client/0.5,gzip(gfe)"
         }
@@ -3438,12 +3438,12 @@
         },
         "cloudLoggingQueryUri": [{
           "displayName": "Cloud Logging Query Link",
-          "url": "https://console.cloud.google.com/logs/query;query\u003dtimestamp%3D%222021-07-23T17:46:39.328812Z%22%0AinsertId%3D%224zudnuddjfk%22%0Aresource.labels.project_id%3D%22[PROJECT_ID]%22?project\u003d[PROJECT_ID]"
+          "url": "https://console.cloud.google.com/logs/query;query=[REDACTED]"
         }]
       }
     },
     "securityMarks": {
-      "name": "organizations/[ORG_ID]/sources/7454665460954730982/findings/skAU52Ssmjw4TYwsVA732x/securityMarks"
+      "name": "organizations/[ORG_ID]/sources/[SCC_SOURCE_ID_1]/findings/skAU52Ssmjw4TYwsVA732x/securityMarks"
     },
     "eventTime": "2021-07-23T17:46:39.328Z",
     "createTime": "2021-07-23T17:46:42.824Z",
@@ -3598,7 +3598,7 @@
     },
     "severity": "LOW",
     "workflowState": "NEW",
-    "canonicalName": "projects/[PROJECT_NUMBER]/sources/7454665460954730982/findings/skAU52Ssmjw4TYwsVA732x",
+    "canonicalName": "projects/[PROJECT_NUMBER]/sources/[SCC_SOURCE_ID_1]/findings/skAU52Ssmjw4TYwsVA732x",
     "findingClass": "THREAT",
     "indicator": {
     }
@@ -3607,19 +3607,19 @@
     "name": "//cloudresourcemanager.googleapis.com/projects/[PROJECT_NUMBER]",
     "projectName": "//cloudresourcemanager.googleapis.com/projects/[PROJECT_NUMBER]",
     "projectDisplayName": "[PROJECT_ID]",
-    "parentName": "//cloudresourcemanager.googleapis.com/folders/561421552790",
-    "parentDisplayName": "palani",
+    "parentName": "//cloudresourcemanager.googleapis.com/folders/[FOLDER_ID_3]",
+    "parentDisplayName": "fldr-dev-2",
     "type": "google.cloud.resourcemanager.Project",
     "folders": [{
-      "resourceFolder": "//cloudresourcemanager.googleapis.com/folders/561421552790",
-      "resourceFolderDisplayName": "palani"
+      "resourceFolder": "//cloudresourcemanager.googleapis.com/folders/[FOLDER_ID_3]",
+      "resourceFolderDisplayName": "fldr-dev-2"
     }],
     "displayName": "[PROJECT_ID]"
   }
 },{
   "finding": {
-    "name": "organizations/[ORG_ID]/sources/7454665460954730982/findings/uWDm7StseHdZyBarJUXQu22",
-    "parent": "organizations/[ORG_ID]/sources/7454665460954730982",
+    "name": "organizations/[ORG_ID]/sources/[SCC_SOURCE_ID_1]/findings/uWDm7StseHdZyBarJUXQu22",
+    "parent": "organizations/[ORG_ID]/sources/[SCC_SOURCE_ID_1]",
     "resourceName": "//cloudresourcemanager.googleapis.com/projects/[PROJECT_NUMBER]",
     "state": "ACTIVE",
     "category": "Discovery: Service Account Self-Investigation",
@@ -3653,7 +3653,7 @@
         "serviceAccountGetsOwnIamPolicy": {
           "principalEmail": "srv-acct-admin@[PROJECT_ID].iam.gserviceaccount.com",
           "projectId": "[PROJECT_ID]",
-          "callerIp": "8.8.8.8",
+          "callerIp": "192.0.2.1",
           "callerUserAgent": "google-api-go-client/0.5,gzip(gfe)",
           "rawUserAgent": "google-api-go-client/0.5,gzip(gfe)"
         }
@@ -3665,12 +3665,12 @@
         },
         "cloudLoggingQueryUri": [{
           "displayName": "Cloud Logging Query Link",
-          "url": "https://console.cloud.google.com/logs/query;query\u003dtimestamp%3D%222021-08-11T07:27:21.753605Z%22%0AinsertId%3D%22-4zpnd1e14wm4%22%0Aresource.labels.project_id%3D%22[PROJECT_ID]%22?project\u003d[PROJECT_ID]"
+          "url": "https://console.cloud.google.com/logs/query;query=[REDACTED]"
         }]
       }
     },
     "securityMarks": {
-      "name": "organizations/[ORG_ID]/sources/7454665460954730982/findings/uWDm7StseHdZyBarJUXQu22/securityMarks"
+      "name": "organizations/[ORG_ID]/sources/[SCC_SOURCE_ID_1]/findings/uWDm7StseHdZyBarJUXQu22/securityMarks"
     },
     "eventTime": "2021-08-11T07:27:21.753Z",
     "createTime": "2021-08-11T07:27:24.259Z",
@@ -3825,7 +3825,7 @@
     },
     "severity": "LOW",
     "workflowState": "NEW",
-    "canonicalName": "projects/[PROJECT_NUMBER]/sources/7454665460954730982/findings/uWDm7StseHdZyBarJUXQu22",
+    "canonicalName": "projects/[PROJECT_NUMBER]/sources/[SCC_SOURCE_ID_1]/findings/uWDm7StseHdZyBarJUXQu22",
     "mute": "UNMUTED",
     "findingClass": "THREAT"
   },
@@ -3833,12 +3833,12 @@
     "name": "//cloudresourcemanager.googleapis.com/projects/[PROJECT_NUMBER]",
     "projectName": "//cloudresourcemanager.googleapis.com/projects/[PROJECT_NUMBER]",
     "projectDisplayName": "[PROJECT_ID]",
-    "parentName": "//cloudresourcemanager.googleapis.com/folders/561421552790",
-    "parentDisplayName": "palani",
+    "parentName": "//cloudresourcemanager.googleapis.com/folders/[FOLDER_ID_3]",
+    "parentDisplayName": "fldr-dev-2",
     "type": "google.cloud.resourcemanager.Project",
     "folders": [{
-      "resourceFolder": "//cloudresourcemanager.googleapis.com/folders/561421552790",
-      "resourceFolderDisplayName": "palani"
+      "resourceFolder": "//cloudresourcemanager.googleapis.com/folders/[FOLDER_ID_3]",
+      "resourceFolderDisplayName": "fldr-dev-2"
     }],
     "displayName": "[PROJECT_ID]"
   }

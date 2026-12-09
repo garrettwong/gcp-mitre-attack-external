@@ -1,12 +1,12 @@
 {
-  "textPayload": "Sep 13 05:46:22 instance-1 bash[2766]: wliu:#011 curl \"http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token\" -H \"Metadata-Flavor: Google\"",
+  "textPayload": "Sep 13 05:46:22 instance-1 bash[2766]: user1:#011 curl \"http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token\" -H \"Metadata-Flavor: Google\"",
   "insertId": "7lind42ss9rdu3kwr",
   "resource": {
     "type": "gce_instance",
     "labels": {
       "project_id": "[PROJECT_ID]",
       "zone": "us-central1-a",
-      "instance_id": "8184164428893347630"
+      "instance_id": "[RESOURCE_ID_5]"
     }
   },
   "timestamp": "2021-09-13T05:46:22Z",

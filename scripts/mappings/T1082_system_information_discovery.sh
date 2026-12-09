@@ -11,7 +11,7 @@ source "$(dirname "$0")/../common.sh"
 # In GCP, this involves discovering VM instance details, project configurations, 
 # and available resources.
 
-PROJECT_ID="${PROJECT_SECURE:-mitre-secure-500915}"
+PROJECT_ID="${PROJECT_SECURE:-mitre-secure}"
 
 echo "====================================================================="
 echo "Evaluating GCP Coverage for T1082 (System Information Discovery)..."

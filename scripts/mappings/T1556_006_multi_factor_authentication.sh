@@ -11,7 +11,7 @@ source "$(dirname "$0")/../common.sh"
 # This script maps Google Cloud controls, telemetry, and policies 
 # to demonstrate coverage for this specific TTP.
 
-PROJECT_ID="${PROJECT_SECURE:-mitre-secure-500915}"
+PROJECT_ID="${PROJECT_SECURE:-mitre-secure}"
 
 
 echo "====================================================================="

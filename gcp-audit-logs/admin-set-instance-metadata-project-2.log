@@ -5,7 +5,7 @@
       "principalEmail": "user@domain.com"
     },
     "requestMetadata": {
-      "callerIp": "8.8.8.8",
+      "callerIp": "192.0.2.1",
       "callerSuppliedUserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/93.0.4577.63 Safari/537.36,gzip(gfe),gzip(gfe)",
       "requestAttributes": {
         "time": "2021-09-13T02:52:16.762326Z",
@@ -49,10 +49,10 @@
       "name": "operation-1631501536060-5cbd78d81e54a-d0e05d0c-dc9f8e1f",
       "targetId": "[PROJECT_NUMBER]",
       "operationType": "compute.projects.setCommonInstanceMetadata",
-      "id": "967174441535734287",
+      "id": "[RESOURCE_ID_4]",
       "insertTime": "2021-09-12T19:52:16.411-07:00",
       "status": "RUNNING",
-      "selfLinkWithId": "https://www.googleapis.com/compute/v1/projects/[PROJECT_ID]/global/operations/967174441535734287"
+      "selfLinkWithId": "https://www.googleapis.com/compute/v1/projects/[PROJECT_ID]/global/operations/[RESOURCE_ID_4]"
     },
     "resourceLocation": {
       "currentLocations": [

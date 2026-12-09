@@ -23,7 +23,7 @@ filterwarnings = ["error"]
 
 [tool.coverage.run]
 branch = true
-include = ["scripts/gcp_simulator.py", "scripts/mitre_coverage.py", "visualize.py"]
+include = ["scripts/gcp_simulator.py", "scripts/mitre_coverage.py", "scripts/sanitize_audit_logs.py", "visualize.py"]
 
 [tool.coverage.report]
 fail_under = 95

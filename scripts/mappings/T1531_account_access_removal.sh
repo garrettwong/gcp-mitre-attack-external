@@ -9,7 +9,7 @@ source "$(dirname "$0")/../common.sh"
 # Adversaries may interrupt availability of system and network resources by inhibiting access to accounts utilized by legitimate users. 
 # Accounts may be deleted, locked, or manipulated (ex: changed credentials) to remove access.
 
-PROJECT_ID="${PROJECT_SECURE:-mitre-secure-500915}"
+PROJECT_ID="${PROJECT_SECURE:-mitre-secure}"
 
 echo "====================================================================="
 echo "Evaluating GCP Coverage for T1531 (Account Access Removal)..."

@@ -6,7 +6,7 @@
       "principalEmail": "user@domain.com"
     },
     "requestMetadata": {
-      "callerIp": "8.8.8.8",
+      "callerIp": "192.0.2.1",
       "callerSuppliedUserAgent": "apitools Python/3.6.8 gsutil/4.67 (darwin) analytics/enabled interactive/True command/cp google-cloud-sdk/356.0.0,gzip(gfe)",
       "requestAttributes": {
         "time": "2021-09-13T03:03:09.019837601Z",
