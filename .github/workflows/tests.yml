@@ -14,8 +14,14 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Prerequisite: no secrets or real GCP identifiers may be committed.
+  sensitive-data:
+    name: Sensitive data scan
+    uses: ./.github/workflows/sensitive-data-scan.yml
+
   lint:
     name: Shell lint
+    needs: sensitive-data
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -26,6 +32,7 @@ jobs:
 
   test:
     name: Test (Python ${{ matrix.python-version }})
+    needs: sensitive-data
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -57,9 +64,6 @@ jobs:
 
       - name: Validate ATT&CK coverage manifest
         run: python scripts/mitre_coverage.py validate
-
-      - name: Check sample audit logs are sanitized
-        run: python scripts/sanitize_audit_logs.py --check
 
       - name: Run test suite (coverage gate in pyproject.toml)
         run: python -m pytest

@@ -21,6 +21,7 @@ looks identifying (see ``find_leaks``). The test suite runs it.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import ipaddress
 import json
 import re
@@ -36,16 +37,31 @@ PLACEHOLDER = re.compile(r"^\[[A-Z0-9_]+\]$")
 ALLOWED_EMAIL_DOMAINS = ("domain.com", "example.com")
 ALLOWED_EMAIL_SUFFIX = re.compile(r"@\[PROJECT_ID(_\d+)?\]\.iam\.gserviceaccount\.com$")
 
-# Names of people / companies found in the original exports, and their
-# replacements. Matched as whole words.
-LITERALS: Dict[str, str] = {
-    "wliu": "user1",
-    "palani": "fldr-dev-2",
-    "instance-5-exiger": "instance-5",
-    "cloud-foundation-forseti-15728": "forseti-scanner",
-    "t53w5-647": "[ACCOUNT_ID]",
-    "t53w5": "[ACCOUNT_NAME]",
+# Names of people / companies found in the original exports, stored as
+# SHA-256 digests so the names themselves never appear in the repository.
+# Any token (letters, digits, hyphens) whose digest matches is replaced.
+# Add one with:  python3 -c 'import hashlib,sys;print(hashlib.sha256(sys.argv[1].encode()).hexdigest())' NAME
+LITERAL_HASHES: Dict[str, str] = {
+    "88444f53060c5a48c9319764e4ee0da7fd363a812ca4523975e2641d6813778f": "user1",
+    "16fe966d4674242f5ddff3d02e2372f042d9e15d638a4f4a0204d544f170ff45": "fldr-dev-2",
+    "9c4007ad8d863da2a07920b6b7692d56fd84c62794974b8f8ca892b2b405cd59": "instance-5",
+    "1b4d8f9cb770fe66ffc5cacfe19695578ee43a0a38bb2e99b1df74a2e6a9cbc7": "forseti-scanner",
+    "dac7d20915f6e994be40630e715ce51bdd2f58df0b29176419dfef7923718576": "[ACCOUNT_ID]",
+    "89f3d9aae4e6206423e31545278914c65436d415e93a668da02a52a828279f0a": "[ACCOUNT_NAME]",
+    # Synthetic entry exercised by tests/test_audit_log_samples.py.
+    "605912658d2486ef1c1e31142dc101138b665690f4b71030e1e272a635dbdd25": "user0",
 }
+TOKEN = re.compile(r"(?<![A-Za-z0-9-])[A-Za-z0-9][A-Za-z0-9-]*(?![A-Za-z0-9-])")
+
+
+def _digest(token: str) -> str:
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
+def replace_hashed_literals(text: str) -> str:
+    return TOKEN.sub(lambda m: LITERAL_HASHES.get(_digest(m.group(0)), m.group(0)), text)
+
+
 # Opaque tokens that encode internal identifiers.
 TOKEN_KEYS = ("vpcServiceControlsUniqueId", "reason")
 NUMERIC_ID_KEYS = ("instance_id", "targetId", "subnetworkId", "id", "unique_id")
@@ -121,7 +137,6 @@ class Sanitizer:
     def rewrite(self, text: str) -> str:
         literals: Dict[str, str] = {}
         self.collect(json.loads(text), literals)
-        literals.update(LITERALS)
         # Longest first, so a value is replaced before any of its prefixes.
         for value in sorted(literals, key=len, reverse=True):
             text = re.sub(rf"(?<![A-Za-z0-9]){re.escape(value)}(?![A-Za-z0-9])", lambda _m, v=value: literals[v], text)
@@ -145,6 +160,7 @@ class Sanitizer:
             (r"(https://github\.com/)[^/\"\s]+/[^/\"\s]+/blob/[0-9a-f]{40}/",
              lambda m: m.group(1) + "example-org/example-repo/blob/[COMMIT_SHA]/"),
         ]
+        text = replace_hashed_literals(text)
         for pattern, repl in rules:
             text = re.sub(pattern, repl, text)
         text = IPV4.sub(lambda m: self.ip(m.group(1)) if _is_public(m.group(1)) else m.group(1), text)
@@ -178,9 +194,9 @@ def find_leaks(text: str) -> List[str]:
         email = m.group(0)
         if not (email.endswith(tuple("@" + d for d in ALLOWED_EMAIL_DOMAINS)) or ALLOWED_EMAIL_SUFFIX.search(email)):
             leaks.append(f"email address: {email}")
-    for name in LITERALS:
-        if re.search(rf"(?<![A-Za-z0-9-]){re.escape(name)}(?![A-Za-z0-9-])", text):
-            leaks.append(f"known identifier: {name}")
+    for m in TOKEN.finditer(text):
+        if _digest(m.group(0)) in LITERAL_HASHES:
+            leaks.append(f"known identifier (sha256 {_digest(m.group(0))[:12]})")
     return leaks
 
 

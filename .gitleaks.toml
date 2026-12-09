@@ -1,0 +1,24 @@
+# gitleaks configuration (run by .github/workflows/sensitive-data-scan.yml).
+# Uses gitleaks' default secret rules; the allowlist below only exempts
+# synthetic test data, simulator fakes and sanitized placeholders.
+title = "gcp-mitre-attack-external"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Synthetic test fixtures and third-party MITRE ATT&CK data"
+paths = [
+  '''^tests/test_audit_log_samples\.py$''',
+  '''^tests/test_scan_sensitive_data\.py$''',
+  '''^static/mitre/enterprise-attack\.json$''',
+  '''^static/mitre/iaas-techniques(-array)?\.json$''',
+]
+
+[[allowlists]]
+description = "Simulator fakes and sanitized placeholders"
+regexes = [
+  '''(?i)simulat''',                  # ya29.simulated-access-token, SIMULATED-NOT-A-REAL-KEY
+  '''eyJzaW11bGF0ZWQiOnRydWV9''',     # base64 of {"simulated":true} in the fake identity token
+  '''^\[[A-Z0-9_]+\]$''',             # [PRIVATE_KEY_ID], [REDACTED_TOKEN], ...
+]

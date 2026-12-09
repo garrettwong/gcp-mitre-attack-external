@@ -1,9 +1,10 @@
 PYTHON ?= python3
 SHELL_SCRIPTS := $(shell git ls-files '*.sh' 2>/dev/null || find . -name '*.sh' -not -path './.git/*')
 
-.PHONY: help test lint validate verify-telemetry artifacts simulate dashboard clean
+.PHONY: help scan test lint validate verify-telemetry artifacts simulate dashboard clean
 
 help:
+	@echo "make scan              secrets / real GCP identifier scan (CI prerequisite)"
 	@echo "make test              run the full test suite with coverage (what CI runs)"
 	@echo "make lint              bash -n + shellcheck (errors) on every shell script"
 	@echo "make validate          validate the ATT&CK coverage manifest"
@@ -11,6 +12,10 @@ help:
 	@echo "make artifacts         regenerate the coverage matrix, Navigator layer and detections"
 	@echo "make simulate          run orchestrate.sh in simulation mode"
 	@echo "make dashboard         render visual_results.svg / summary.json from logs/"
+
+scan:
+	$(PYTHON) scripts/scan_sensitive_data.py
+	$(PYTHON) scripts/sanitize_audit_logs.py --check
 
 test:
 	$(PYTHON) -m pytest

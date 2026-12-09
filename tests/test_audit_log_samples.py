@@ -11,34 +11,37 @@ import sanitize_audit_logs as sal
 
 SAMPLES = sal.default_files()
 
+# Synthetic name registered in the sanitizer's hashed list for testing.
+KNOWN_NAME = "synthetic-leaked-name"
+
 DIRTY = json.dumps({
     "protoPayload": {
         "authenticationInfo": {"principalEmail": "jane.doe@acme-corp.io"},
-        "requestMetadata": {"callerIp": "35.238.138.238"},
-        "resourceName": "projects/-/serviceAccounts/106627732878159666173",
+        "requestMetadata": {"callerIp": "34.0.0.1"},
+        "resourceName": "projects/-/serviceAccounts/100000000000000000001",
         "status": {"details": [{"violations": [{
-            "subject": "projects/acme-prod-123/serviceAccounts/106627732878159666173?configvalue=106627732878159666173"}]}]},
+            "subject": "projects/acme-prod-123/serviceAccounts/100000000000000000001?configvalue=100000000000000000001"}]}]},
     },
-    "resource": {"labels": {"project_id": "acme-prod-123", "instance_id": "8184164428893347630",
-                            "unique_id": "106627732878159666173"}},
+    "resource": {"labels": {"project_id": "acme-prod-123", "instance_id": "8000000000000000001",
+                            "unique_id": "100000000000000000001"}},
     "sourceProperties": {
         "projectId": "acme-prod-123",
-        "customerOrganizationNumber": "793924137099",
-        "private_key_identifier": "c1d1502136b604d246782b458836284fde3e1ea4",
-        "url": "https://github.com/someone/leaky/blob/3c90eb38f3540089380cf5e51885a69a68669174/acme-prod-123-c1d1502136b6.json",
-        "vpcServiceControlsUniqueId": "ljv4RZNmza4g69MMoOXBtRrlNKRYTcQdoxQiqlfhmDZhClaMVgjoWA",
+        "customerOrganizationNumber": "111122223333",
+        "private_key_identifier": "deadbeefdeadbeefdeadbeefdeadbeefdeadbeef",
+        "url": "https://github.com/someone/leaky/blob/0123456789abcdef0123456789abcdef01234567/acme-prod-123-deadbeefdead.json",
+        "vpcServiceControlsUniqueId": "SyntheticVpcScTokenSyntheticVpcScToken0001",
         "link": "https://console.cloud.google.com/logs/query;query=insertId%3D%22abc%22?project=acme-prod-123",
-        "vm_identifier_0": "acme-prod-123/instance/3631797160546850879",
-        "textPayload": "instance-1 bash[1]: wliu: curl metadata",
+        "vm_identifier_0": "acme-prod-123/instance/3000000000000000001",
+        "textPayload": "instance-1 bash[1]: " + KNOWN_NAME + ": curl metadata",
         "srcIp": "10.128.0.38",
         "doc": "203.0.113.7",
     },
     "resourceContainer": "projects/acme-dev-9",
-    "parentName": "//cloudresourcemanager.googleapis.com/folders/561421552790",
-    "name": "organizations/793924137099/sources/7454665460954730982/findings/f1",
-    "perimeter": "accessPolicies/30507210272/servicePerimeters/p",
-    "canonicalName": "projects/1022877695365/sources/7454665460954730982/findings/f1",
-    "sourceId": {"projectNumber": "1022877695365"},
+    "parentName": "//cloudresourcemanager.googleapis.com/folders/777788889999",
+    "name": "organizations/111122223333/sources/9999888877776666555/findings/f1",
+    "perimeter": "accessPolicies/12121212121/servicePerimeters/p",
+    "canonicalName": "projects/444455556666/sources/9999888877776666555/findings/f1",
+    "sourceId": {"projectNumber": "444455556666"},
 }, indent=2)
 
 
@@ -63,8 +66,8 @@ def test_find_leaks_detects_every_category():
     found = "\n".join(sal.find_leaks(DIRTY))
     for label in ("organization number", "project number", "folder number", "access policy number",
                   "SCC source number", "service account unique ID", "numeric resource ID", "key identifier",
-                  "console deep link", "external repository", "public IP address: 35.238.138.238",
-                  "email address: jane.doe@acme-corp.io", "known identifier: wliu"):
+                  "console deep link", "external repository", "public IP address: 34.0.0.1",
+                  "email address: jane.doe@acme-corp.io", "known identifier (sha256"):
         assert label in found, label
     assert "203.0.113.7" not in found and "10.128.0.38" not in found
 
@@ -73,9 +76,9 @@ def test_rewrite_removes_everything():
     clean = sal.Sanitizer().rewrite(DIRTY)
     doc = json.loads(clean)
     assert sal.find_leaks(clean) == ["email address: jane.doe@acme-corp.io"]
-    for original in ("acme-prod-123", "acme-dev-9", "793924137099", "1022877695365", "561421552790",
-                     "30507210272", "7454665460954730982", "106627732878159666173", "8184164428893347630",
-                     "3631797160546850879", "c1d1502136b6", "someone/leaky", "ljv4RZNmza4g", "35.238.138.238", "wliu"):
+    for original in ("acme-prod-123", "acme-dev-9", "111122223333", "444455556666", "777788889999",
+                     "12121212121", "9999888877776666555", "100000000000000000001", "8000000000000000001",
+                     "3000000000000000001", "deadbeefdead", "someone/leaky", "SyntheticVpcScToken", "34.0.0.1", KNOWN_NAME):
         assert original not in clean, original
     props = doc["sourceProperties"]
     assert props["projectId"] == "[PROJECT_ID_2]"
