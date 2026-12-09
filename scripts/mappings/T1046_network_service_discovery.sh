@@ -88,7 +88,7 @@ run_gcloud compute instances create "${SCANNER_INSTANCE}" \
 
 # Wait for instances to be ready
 echo "[*] Waiting for instances to boot (45s)..."
-sleep 45
+sim_sleep 45
 
 # Get target IP
 TARGET_IP=$(run_gcloud compute instances describe "${TARGET_INSTANCE}" \
@@ -114,7 +114,7 @@ run_gcloud compute ssh "${SCANNER_INSTANCE}" \
 
 # Give logs a few seconds to propagate
 echo "[*] Waiting for telemetry to propagate (20s)..."
-sleep 20
+sim_sleep 20
 
 # 2. Validation / Telemetry
 echo "[*] Phase 2: Validation - Checking Cloud Audit Logs for telemetry..."

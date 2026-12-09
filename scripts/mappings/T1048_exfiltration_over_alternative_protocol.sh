@@ -67,7 +67,7 @@ run_gcloud compute instances create "${INSTANCE_NAME}" \
 
 # Wait for instance to be ready
 echo "[*] Waiting for instance to boot (30s)..."
-sleep 30
+sim_sleep 30
 
 # 1. Execution (The Attack Simulation - Exfiltration Over ICMP)
 echo "[*] Phase 1: Execution - Simulating exfiltration over ICMP..."
@@ -89,7 +89,7 @@ run_gcloud compute ssh "${INSTANCE_NAME}" \
 
 # Give logs a few seconds to propagate
 echo "[*] Waiting for telemetry to propagate (20s)..."
-sleep 20
+sim_sleep 20
 
 # 2. Validation / Telemetry
 echo "[*] Phase 2: Validation - Checking Cloud Audit Logs for telemetry..."

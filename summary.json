@@ -1,20 +1,36 @@
 {
   "status": "Success",
   "metrics": {
-    "total": 30,
-    "ok": 28,
-    "errors": 2,
-    "pending": 0,
-    "success_rate": "93",
-    "coverage": "100"
+    "total": 104,
+    "ok": 104,
+    "errors": 0,
+    "success_rate": "100",
+    "coverage": "100.0"
+  },
+  "attack_coverage": {
+    "total": 104,
+    "covered": 104,
+    "coverage_percent": 100.0,
+    "prevent_and_detect": 104,
+    "scc_detected": 80,
+    "with_org_policy": 67
+  },
+  "controls": {
+    "total": 25,
+    "passed": 25,
+    "failed": 0,
+    "blocked_attacks": 10
   },
   "projects_segmentation": {
-    "Default (Vulnerable)": 48,
-    "Secure (Hardened)": 137
+    "Default (Vulnerable)": 16,
+    "Secure (Hardened)": 948
   },
   "audit_summary": {
-    "gcloud": 164,
-    "gsutil": 21
+    "gcloud": 1036,
+    "gsutil": 43,
+    "ssh": 1,
+    "curl": 12,
+    "bq": 5
   },
   "image_file": "visual_results.svg"
 }

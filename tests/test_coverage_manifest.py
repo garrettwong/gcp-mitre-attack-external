@@ -1,0 +1,297 @@
+"""The coverage manifest is the contract between the MITRE ATT&CK matrix, the
+Google Cloud controls, and the simulation scripts. These tests hold it to
+100% coverage of the active ATT&CK IaaS techniques."""
+
+from __future__ import annotations
+
+import copy
+import json
+import re
+from pathlib import Path
+
+import pytest
+
+import mitre_coverage as mc
+from conftest import MAPPINGS, ROOT
+
+ATTACK = mc.load_attack_techniques()
+
+
+# ---------------------------------------------------------------------------
+# The real manifest
+# ---------------------------------------------------------------------------
+
+def test_manifest_validates_cleanly(manifest):
+    assert mc.validate(manifest, ATTACK) == []
+
+
+def test_every_active_iaas_technique_is_covered(manifest):
+    assert len(ATTACK) == 104
+    assert set(manifest["techniques"]) == set(ATTACK)
+    summary = mc.summarize(manifest)
+    assert summary["total"] == 104
+    assert summary["covered"] == 104
+    assert summary["coverage_percent"] == 100.0
+    assert summary["prevent_and_detect"] == 104
+
+
+def test_every_tactic_is_fully_covered(manifest):
+    by_tactic = mc.summarize(manifest)["by_tactic"]
+    assert set(by_tactic) == set(mc.TACTIC_ORDER)
+    for tactic, bucket in by_tactic.items():
+        assert bucket["total"] > 0, tactic
+        assert bucket["covered"] == bucket["total"], tactic
+
+
+def test_revoked_and_deprecated_techniques_are_tracked(manifest):
+    raw = json.loads((ROOT / "static/mitre/iaas-techniques-array.json").read_text())
+    inactive = set()
+    for obj in raw:
+        if obj.get("revoked") or obj.get("x_mitre_deprecated"):
+            inactive.add(next(r["external_id"] for r in obj["external_references"] if r["source_name"] == "mitre-attack"))
+    assert inactive == set(manifest["deprecated"])
+    for tid, info in manifest["deprecated"].items():
+        assert (ROOT / info["script"]).is_file(), tid
+
+
+def test_scripts_map_one_to_one_onto_techniques(manifest):
+    scripts = sorted(p.name for p in MAPPINGS.glob("T*.sh"))
+    assert len(scripts) == 104
+    assert sorted(Path(e["script"]).name for e in manifest["techniques"].values()) == scripts
+
+
+def test_script_headers_name_their_technique(manifest):
+    for tid, entry in manifest["techniques"].items():
+        header = (ROOT / entry["script"]).read_text()[:1500]
+        m = re.search(r"Technique:\s*(T\d{4}(?:\.\d{3})?)", header)
+        assert m, f"{entry['script']} has no 'Technique:' header"
+        assert m.group(1) == tid, entry["script"]
+
+
+def test_every_org_policy_referenced_anywhere_is_real():
+    """A check against a constraint that does not exist can never find a
+    policy, so it silently reports 'not found' forever."""
+    for path in list((ROOT / "scripts").rglob("*.sh")) + [ROOT / "cleanup.sh"]:
+        for constraint in re.findall(r"constraints/([A-Za-z]+\.[A-Za-z0-9]+)", path.read_text()):
+            assert constraint in mc.KNOWN_CONSTRAINTS, f"{path.relative_to(ROOT)}: constraints/{constraint}"
+
+
+def test_scripts_do_not_hard_code_scc_categories():
+    """SCC categories come from the manifest via query_scc_findings."""
+    for path in MAPPINGS.glob("T*.sh"):
+        text = path.read_text()
+        assert not re.search(r"category\s*[=:]\s*\\\"", text), f"{path.name} hard-codes an SCC category"
+
+
+@pytest.mark.parametrize("tid", ["T1098.004", "T1078", "T1213.006"])
+def test_scc_filter(manifest, tid):
+    flt = mc.scc_filter(manifest["techniques"][tid])
+    for d in manifest["techniques"][tid]["detection"]:
+        assert f'category="{d["category"]}"' in flt
+
+
+def test_scc_filter_empty_without_detectors(manifest):
+    assert mc.scc_filter(manifest["techniques"]["T1020.001"]) == ""
+
+
+# ---------------------------------------------------------------------------
+# Coverage levels
+# ---------------------------------------------------------------------------
+
+@pytest.mark.parametrize("entry,level", [
+    ({"prevention": [1], "detection": [1], "telemetry": []}, "prevent+detect"),
+    ({"prevention": [1], "detection": [], "telemetry": [{"method": "m"}]}, "prevent+detect"),
+    ({"prevention": [], "detection": [1], "telemetry": []}, "detect"),
+    ({"prevention": [1], "detection": [], "telemetry": [{"log": "guest"}]}, "prevent"),
+    ({"prevention": [], "detection": [], "telemetry": [{"log": "guest"}]}, "visibility"),
+    ({"prevention": [], "detection": [], "telemetry": []}, "none"),
+])
+def test_coverage_level(entry, level):
+    assert mc.coverage_level(entry) == level
+
+
+# ---------------------------------------------------------------------------
+# Validation catches broken manifests
+# ---------------------------------------------------------------------------
+
+def _broken(manifest, mutate):
+    m = copy.deepcopy(manifest)
+    mutate(m)
+    return mc.validate(m, ATTACK)
+
+
+@pytest.mark.parametrize("mutate,expected", [
+    (lambda m: m["techniques"].pop("T1530"), "T1530: active ATT&CK IaaS technique missing"),
+    (lambda m: m["techniques"].__setitem__("T9999", m["techniques"]["T1530"]), "T9999: in manifest but not an active"),
+    (lambda m: m["techniques"].__setitem__("T12", m["techniques"]["T1530"]), "T12: malformed technique ID"),
+    (lambda m: m["techniques"]["T1530"].__setitem__("name", "Wrong"), "name 'Wrong'"),
+    (lambda m: m["techniques"]["T1530"].__setitem__("tactics", ["impact"]), "tactics ['impact']"),
+    (lambda m: m["techniques"]["T1530"].__setitem__("script", ""), "no simulation script"),
+    (lambda m: m["techniques"]["T1530"].__setitem__("script", "scripts/mappings/T1530_nope.sh"), "does not exist"),
+    (lambda m: m["techniques"]["T1530"].__setitem__("script", "scripts/mappings/README.md"), "is not executable"),
+    (lambda m: m["techniques"]["T1530"].__setitem__("script", m["techniques"]["T1537"]["script"]), "is named for T1537"),
+    (lambda m: m["techniques"]["T1530"].__setitem__("prevention", []), "no preventive control"),
+    (lambda m: m["techniques"]["T1530"]["prevention"].append({"type": "magic"}), "unknown prevention type 'magic'"),
+    (lambda m: m["techniques"]["T1530"]["prevention"].append({"type": "org_policy", "constraint": "constraints/compute.madeUp"}),
+     "unknown org policy constraint"),
+    (lambda m: m["techniques"]["T1530"]["prevention"].append({"type": "org_policy", "constraint": "storage.uniformBucketLevelAccess"}),
+     "unknown org policy constraint"),
+    (lambda m: m["techniques"]["T1530"]["prevention"].append({"type": "iam"}), "iam prevention needs a description"),
+    (lambda m: m["techniques"]["T1530"]["detection"].append({"type": "alert"}), "detection type must be 'scc'"),
+    (lambda m: m["techniques"]["T1530"]["detection"].append({"type": "scc", "service": "Magic", "category": "x"}),
+     "unknown SCC service 'Magic'"),
+    (lambda m: m["techniques"]["T1530"]["detection"].append(
+        {"type": "scc", "service": "Event Threat Detection", "category": "COLLECTION: CLOUD STORAGE"}),
+     "unknown Event Threat Detection category"),
+    (lambda m: m["techniques"]["T1530"].__setitem__("telemetry", []), "no telemetry source"),
+    (lambda m: m["techniques"]["T1530"]["telemetry"].append({"log": "admin_activity"}), "admin_activity telemetry needs a method"),
+    (lambda m: m["techniques"]["T1530"]["telemetry"].append({"log": "guest"}), "guest telemetry needs a description"),
+    (lambda m: m["techniques"]["T1530"]["telemetry"].append({"log": "carrier_pigeon"}), "unknown telemetry log"),
+    (lambda m: m["techniques"]["T1530"].__setitem__("telemetry", [{"log": "guest", "description": "x"}]),
+     "no Cloud Audit Log method"),
+    (lambda m: m["techniques"]["T1530"].update(detection=[], telemetry=[{"log": "guest", "description": "x"}]),
+     "coverage level 'prevent' is below 'detect'"),
+    (lambda m: m["deprecated"].__setitem__("T1530", {"replaced_by": None, "script": m["techniques"]["T1530"]["script"]}),
+     "T1530: listed as deprecated and as active"),
+    (lambda m: m["deprecated"]["T1081"].__setitem__("replaced_by", "T0000"), "replaced_by T0000"),
+    (lambda m: m["deprecated"]["T1081"].__setitem__("script", "scripts/mappings/deprecated/none.sh"), "deprecated script"),
+    (lambda m: m["deprecated"].pop("T1108"), "T1108_redundant_access.sh: simulation script not referenced"),
+])
+def test_validate_rejects(manifest, mutate, expected):
+    errors = _broken(manifest, mutate)
+    assert any(expected in e for e in errors), errors
+
+
+# ---------------------------------------------------------------------------
+# Generated artifacts
+# ---------------------------------------------------------------------------
+
+def test_report(manifest):
+    report = mc.render_report(manifest)
+    assert "**104 / 104 (100.0%)**" in report
+    for tac in mc.TACTIC_ORDER:
+        assert f"## {tac}" in report
+    for tid in manifest["techniques"]:
+        assert f"| {tid} |" in report
+    assert "## Revoked / deprecated techniques" in report
+    assert "(deprecated, no replacement)" in report
+
+
+def test_committed_report_and_navigator_are_up_to_date(manifest):
+    """static/mitre/coverage-matrix.md and gcp-aggregate-layer.json are
+    generated; regenerate with `make artifacts` after editing the manifest."""
+    report = (ROOT / "static/mitre/coverage-matrix.md").read_text()
+    assert report.rstrip("\n") == mc.render_report(manifest).rstrip("\n")
+    gcloud_script = (ROOT / "scripts/create_detections.sh").read_text()
+    assert gcloud_script == mc.render_detections_gcloud(mc.detection_rules(manifest))
+    layer = json.loads((ROOT / "static/mitre/gcp-aggregate-layer.json").read_text())
+    assert layer == mc.render_navigator(manifest)
+    detections = json.loads((ROOT / "static/mitre/gcp-detections.json").read_text())
+    assert detections == mc.detection_rules(manifest)
+
+
+def test_navigator_layer(manifest):
+    layer = mc.render_navigator(manifest)
+    assert layer["domain"] == "enterprise-attack"
+    assert layer["versions"]["attack"] == "19"
+    ids = {t["techniqueID"] for t in layer["techniques"]}
+    assert ids == set(manifest["techniques"])
+    pairs = {(t["techniqueID"], t["tactic"]) for t in layer["techniques"]}
+    assert len(pairs) == sum(len(e["tactics"]) for e in manifest["techniques"].values())
+    assert all(t["score"] == 100 for t in layer["techniques"])
+
+
+def test_detection_rules(manifest):
+    rules = mc.detection_rules(manifest)
+    assert len(rules) == 104
+    by_tid = {r["technique"]: r for r in rules}
+    rule = by_tid["T1098.004"]
+    assert rule["name"] == "mitre_t1098_004"
+    assert 'protoPayload.methodName="v1.compute.instances.setMetadata"' in rule["filter"]
+    assert "cloudaudit.googleapis.com%2Factivity" in rule["filter"]
+    assert all(r["filter"] for r in rules)
+    script = mc.render_detections_gcloud(rules)
+    assert script.startswith("#!/usr/bin/env bash")
+    assert script.count("gcloud logging metrics create") == 104
+
+
+def test_detections_shell_is_valid_bash(manifest, tmp_path):
+    import subprocess
+    path = tmp_path / "d.sh"
+    path.write_text(mc.render_detections_gcloud(mc.detection_rules(manifest)))
+    assert subprocess.run(["bash", "-n", str(path)], capture_output=True).returncode == 0
+
+
+def test_script_technique_id():
+    assert mc.script_technique_id("T1078_004_cloud_accounts.sh") == "T1078.004"
+    assert mc.script_technique_id("scripts/mappings/T1530_data.sh") == "T1530"
+    assert mc.script_technique_id("run_coverage_tests.sh") is None
+    assert sorted(["T1078.004", "T1078", "T1530"], key=mc.tid_sort_key) == ["T1078", "T1078.004", "T1530"]
+
+
+def test_load_attack_skips_objects_without_attack_id(tmp_path):
+    path = tmp_path / "t.json"
+    path.write_text(json.dumps([
+        {"name": "x", "external_references": [{"source_name": "capec", "external_id": "C1"}]},
+        {"name": "Old", "revoked": True, "external_references": [{"source_name": "mitre-attack", "external_id": "T0001"}]},
+        {"name": "Ok", "external_references": [{"source_name": "mitre-attack", "external_id": "T0002"}],
+         "kill_chain_phases": [{"kill_chain_name": "mitre-attack", "phase_name": "impact"},
+                               {"kill_chain_name": "other", "phase_name": "x"}]},
+    ]))
+    assert mc.load_attack_techniques(path) == {"T0002": {"name": "Ok", "tactics": ["impact"]}}
+
+
+# ---------------------------------------------------------------------------
+# CLI
+# ---------------------------------------------------------------------------
+
+def test_cli_validate(capsys):
+    assert mc.main(["validate"]) == 0
+    assert "104 techniques, 104 detected (100.0%), 0 error(s)" in capsys.readouterr().out
+
+
+def test_cli_validate_failure(tmp_path, manifest, capsys):
+    broken = copy.deepcopy(manifest)
+    broken["techniques"].pop("T1530")
+    path = tmp_path / "m.json"
+    path.write_text(json.dumps(broken))
+    assert mc.main(["--manifest", str(path), "validate"]) == 1
+    assert "T1530" in capsys.readouterr().err
+
+
+def test_cli_outputs(tmp_path, capsys):
+    assert mc.main(["report", "-o", str(tmp_path / "r.md")]) == 0
+    assert (tmp_path / "r.md").read_text().startswith("# GCP Coverage")
+    assert mc.main(["navigator", "-o", str(tmp_path / "n.json")]) == 0
+    assert json.loads((tmp_path / "n.json").read_text())["name"].startswith("GCP")
+    assert mc.main(["detections", "--format", "gcloud", "-o", str(tmp_path / "d.sh")]) == 0
+    assert mc.main(["detections"]) == 0
+    assert json.loads(capsys.readouterr().out)[0]["technique"] == "T1020.001"
+    assert mc.main(["summary"]) == 0
+    assert json.loads(capsys.readouterr().out)["coverage_percent"] == 100.0
+    assert mc.main(["report"]) == 0
+    assert "# GCP Coverage" in capsys.readouterr().out
+
+
+def test_cli_scc_filter(capsys):
+    assert mc.main(["scc-filter", "T1098.004"]) == 0
+    assert 'category="Persistence: GCE Admin Added SSH Key"' in capsys.readouterr().out
+    assert mc.main(["scc-filter", "T0000"]) == 2
+
+
+def test_cli_verify_telemetry_subset(capsys):
+    assert mc.main(["verify-telemetry", "T1098.004", "T1020.001"]) == 0
+    assert "verified telemetry for 2/2" in capsys.readouterr().out
+
+
+def test_verify_telemetry_reports_missing_and_failing(manifest, tmp_path):
+    m = copy.deepcopy(manifest)
+    m["techniques"]["T1098.004"]["telemetry"].append({"log": "admin_activity", "method": "never.emitted"})
+    errors = mc.verify_telemetry(m, ["T1098.004"])
+    assert errors == ["T1098.004: simulation did not emit ['never.emitted']"]
+    failing = tmp_path / "scripts" / "mappings"
+    failing.mkdir(parents=True)
+    (failing / "T1098_004_x.sh").write_text("#!/usr/bin/env bash\necho boom >&2\nexit 3\n")
+    m["techniques"]["T1098.004"]["script"] = "scripts/mappings/T1098_004_x.sh"
+    errors = mc.verify_telemetry(m, ["T1098.004"], root=tmp_path)
+    assert errors and "exited 3" in errors[0] and "boom" in errors[0]

@@ -68,10 +68,10 @@ run_gcloud compute instances create "${INSTANCE_NAME}" \
 # Wait for instance to be ready
 if [ "$SIMULATE_GCP" = "true" ]; then
     echo "[*] Simulation mode: Skipping long wait..."
-    sleep 2
+    sim_sleep 2
 else
     echo "[*] Waiting for instance to boot (45s)..."
-    sleep 45
+    sim_sleep 45
 fi
 
 # 1. Execution (The Attack Simulation - System Network Connections Discovery)
@@ -97,10 +97,10 @@ run_gcloud compute firewall-rules list --project="${PROJECT_ID}" \
 
 # Give logs a few seconds to propagate
 if [ "$SIMULATE_GCP" = "true" ]; then
-    sleep 2
+    sim_sleep 2
 else
     echo "[*] Waiting for telemetry to propagate (20s)..."
-    sleep 20
+    sim_sleep 20
 fi
 
 # 2. Validation / Telemetry

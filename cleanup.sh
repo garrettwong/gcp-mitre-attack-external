@@ -39,12 +39,15 @@ delete_resource() {
 cleanup_sa_keys() {
     local project=$1
     echo -n "Cleaning up SA keys in $project... "
-    local project_num=$(run_gcloud projects describe "$project" --format="get(projectNumber)" 2>/dev/null) || true
+    local project_num
+    project_num=$(run_gcloud projects describe "$project" --format="get(projectNumber)" 2>/dev/null) || true
     if [ ! -z "$project_num" ]; then
         local sa_email="${project_num}-compute@developer.gserviceaccount.com"
-        local keys=$(run_gcloud iam service-accounts keys list --iam-account="$sa_email" --project="$project" --managed-by=user --format="value(name)" 2>/dev/null) || true
+        local keys
+        keys=$(run_gcloud iam service-accounts keys list --iam-account="$sa_email" --project="$project" --managed-by=user --format="value(name)" 2>/dev/null) || true
         for key in $keys; do
-            run_gcloud iam service-accounts keys delete "$key" --iam-account="$sa_email" --project="$project" > /dev/null 2>&1
+            run_gcloud iam service-accounts keys delete "$key" --iam-account="$sa_email" --project="$project" --quiet > /dev/null 2>&1 \
+                || echo -n "(could not delete key ${key}) "
         done
         echo -e "${COLOR_GREEN}Done${COLOR_RESET}"
     else
@@ -54,7 +57,7 @@ cleanup_sa_keys() {
 
 # 1. Cleanup PROJECT_DEFAULT
 echo -e "\n[*] Cleaning up project: ${PROJECT_DEFAULT}"
-run_gcloud config set project "$PROJECT_DEFAULT" > /dev/null 2>&1
+run_gcloud config set project "$PROJECT_DEFAULT" > /dev/null 2>&1 || true
 
 # Delete instances
 delete_resource "run_gcloud compute instances delete instance-1 --zone=us-central1-a" "instance-1"
@@ -67,12 +70,15 @@ cleanup_sa_keys "$PROJECT_DEFAULT"
 
 # Reset metadata
 echo -n "Resetting project metadata... "
-run_gcloud compute project-info remove-metadata --keys=enable-oslogin,ssh-keys > /dev/null 2>&1
-echo -e "${COLOR_GREEN}Done${COLOR_RESET}"
+if run_gcloud compute project-info remove-metadata --keys=enable-oslogin,ssh-keys > /dev/null 2>&1; then
+    echo -e "${COLOR_GREEN}Done${COLOR_RESET}"
+else
+    echo -e "${COLOR_YELLOW}Skip/Error${COLOR_RESET}"
+fi
 
 # 2. Cleanup PROJECT_SECURE
 echo -e "\n[*] Cleaning up project: ${PROJECT_SECURE}"
-run_gcloud config set project "$PROJECT_SECURE" > /dev/null 2>&1
+run_gcloud config set project "$PROJECT_SECURE" > /dev/null 2>&1 || true
 
 # Delete instances
 delete_resource "run_gcloud compute instances delete instance-1 --zone=us-central1-a" "instance-1 in ${PROJECT_SECURE}"
@@ -85,8 +91,11 @@ cleanup_sa_keys "$PROJECT_SECURE"
 
 # Reset metadata
 echo -n "Resetting project metadata... "
-run_gcloud compute project-info remove-metadata --keys=enable-oslogin,ssh-keys > /dev/null 2>&1
-echo -e "${COLOR_GREEN}Done${COLOR_RESET}"
+if run_gcloud compute project-info remove-metadata --keys=enable-oslogin,ssh-keys > /dev/null 2>&1; then
+    echo -e "${COLOR_GREEN}Done${COLOR_RESET}"
+else
+    echo -e "${COLOR_YELLOW}Skip/Error${COLOR_RESET}"
+fi
 
 # 3. Global Resources
 echo -e "\n[*] Cleaning up Global Resources..."
@@ -124,9 +133,10 @@ done
 
 # Local files
 echo -e "\n[*] Removing local artifacts..."
+# Only files the demo scenarios write: service account keys and the
+# org-policy specs created by 1b/2b/4b. Never a blanket *.json.
 rm -f key.json key2.json
-rm -f scripts/*.json
-rm -f *.json
+rm -f iam.*.json compute.*.json gcp.*.json scripts/iam.*.json scripts/compute.*.json scripts/gcp.*.json
 rm -f persistence-ssh-metadata-config
 rm -rf .ssh_keys .gcloud_config
 rm -f ~/.ssh/persistence ~/.ssh/persistence.pub

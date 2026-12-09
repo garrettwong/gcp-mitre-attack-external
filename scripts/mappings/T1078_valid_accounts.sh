@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+source "$(dirname "$0")/../common.sh"
 # MITRE ATT&CK Mapping Script
 # Technique: T1078 - Valid Accounts
 # Tactics: stealth, persistence, privilege-escalation, initial-access
@@ -7,7 +8,6 @@
 # Description:
 # Adversaries may obtain and abuse credentials of existing accounts as a means of gaining Initial Access, Persistence, Privilege Escalation, or Defense Evasion.
 
-# Fallback for run_gcloud if common.sh is missing or not sourced
 
 PROJECT_ID=$(run_gcloud config get-value project) || true
 if [ -z "${PROJECT_ID}" ]; then
@@ -30,9 +30,7 @@ run_gcloud org-policies describe constraints/iam.disableServiceAccountKeyCreatio
 echo "[*] Querying Security Command Center for related findings..."
 # Use an environment variable for ORG_ID if available
 if [ -n "${ORG_ID}" ]; then
-  run_gcloud scc findings list "${ORG_ID}" --location=global \
-    --filter="state=\"ACTIVE\" AND mute=\"UNMUTED\" AND category=\"PERSISTENCE: IAM ANOMALY\"" \
-    --limit=5
+  query_scc_findings
 else
   echo "ORG_ID not set, skipping SCC query."
 fi
@@ -68,7 +66,7 @@ run_gcloud iam service-accounts add-iam-policy-binding "${SA_EMAIL}" \
     --role="roles/iam.serviceAccountTokenCreator" --project="${PROJECT_ID}" --quiet > /dev/null
 
 echo "[*] Waiting for IAM propagation (60s)..."
-sleep 60
+sim_sleep 60
 
 # --- EXECUTION ---
 echo "[*] Phase 2: EXECUTION - Simulating abuse of valid credentials (impersonation)..."
@@ -81,7 +79,7 @@ for i in {1..5}; do
         break
     else
         echo "[!] Impersonation not yet active, waiting 20s (Attempt $i/5)..."
-        sleep 20
+        sim_sleep 20
     fi
 done
 
@@ -92,7 +90,7 @@ run_gcloud projects get-iam-policy "${PROJECT_ID}" --impersonate-service-account
 # --- VALIDATION ---
 echo "[*] Phase 3: VALIDATION - Verifying telemetry in Cloud Audit Logs..."
 echo "[*] Waiting for logs to propagate (30s)..."
-sleep 30
+sim_sleep 30
 
 echo "[+] Searching logs for activity related to the simulation..."
 # Look for GenerateAccessToken (Admin Activity) and any other activity from the SA or impersonator

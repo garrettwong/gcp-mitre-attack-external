@@ -1,0 +1,44 @@
+PYTHON ?= python3
+SHELL_SCRIPTS := $(shell git ls-files '*.sh' 2>/dev/null || find . -name '*.sh' -not -path './.git/*')
+
+.PHONY: help test lint validate verify-telemetry artifacts simulate dashboard clean
+
+help:
+	@echo "make test              run the full test suite with coverage (what CI runs)"
+	@echo "make lint              bash -n + shellcheck (errors) on every shell script"
+	@echo "make validate          validate the ATT&CK coverage manifest"
+	@echo "make verify-telemetry  run every technique simulation and check its telemetry"
+	@echo "make artifacts         regenerate the coverage matrix, Navigator layer and detections"
+	@echo "make simulate          run orchestrate.sh in simulation mode"
+	@echo "make dashboard         render visual_results.svg / summary.json from logs/"
+
+test:
+	$(PYTHON) -m pytest
+
+lint:
+	@for f in $(SHELL_SCRIPTS); do bash -n "$$f" || exit 1; done
+	@shellcheck -S error -x $(SHELL_SCRIPTS)
+	@echo "lint: $(words $(SHELL_SCRIPTS)) shell scripts passed bash -n and shellcheck"
+
+validate:
+	$(PYTHON) scripts/mitre_coverage.py validate
+
+verify-telemetry:
+	$(PYTHON) scripts/mitre_coverage.py verify-telemetry
+
+artifacts:
+	$(PYTHON) scripts/mitre_coverage.py report -o static/mitre/coverage-matrix.md
+	$(PYTHON) scripts/mitre_coverage.py navigator -o static/mitre/gcp-aggregate-layer.json
+	$(PYTHON) scripts/mitre_coverage.py detections -o static/mitre/gcp-detections.json
+	$(PYTHON) scripts/mitre_coverage.py detections --format gcloud -o scripts/create_detections.sh
+	chmod +x scripts/create_detections.sh
+
+simulate:
+	FORCE_SIMULATE=true ./orchestrate.sh
+
+dashboard:
+	$(PYTHON) visualize.py
+
+clean:
+	rm -rf logs .pytest_cache htmlcov .coverage coverage.xml
+	find . -name __pycache__ -type d -prune -exec rm -rf {} +

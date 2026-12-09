@@ -25,9 +25,7 @@ run_gcloud org-policies describe constraints/compute.disableSerialPortAccess --p
 # 2. Detection / Security Command Center (SCC)
 echo "[*] Querying Security Command Center for related findings..."
 if [ -n "${ORG_ID}" ]; then
-  run_gcloud scc findings list "${ORG_ID}" --location=global \
-    --filter="state=\"ACTIVE\" AND mute=\"UNMUTED\" AND category=\"DISCOVERY: SYSTEM_INFO\"" \
-    --limit=5
+  query_scc_findings
 else
   echo "ORG_ID not set, skipping SCC query."
 fi
@@ -58,7 +56,7 @@ run_gcloud iam service-accounts create "${SA_NAME}" \
     --project "${PROJECT_ID}"
 
 # Give IAM a few seconds to propagate
-sleep 5
+sim_sleep 5
 
 # --- EXECUTION ---
 echo "[*] Phase 1: Execution - Performing System Information Discovery..."
@@ -80,7 +78,7 @@ run_gcloud compute machine-types list --project "${PROJECT_ID}" --limit 5
 echo "[*] Phase 2: Validation - Checking Cloud Audit Logs for discovery telemetry..."
 # Note: Discovery actions like 'list' and 'get' are often in Data Access logs, 
 # which might not be enabled by default. 
-sleep 15
+sim_sleep 15
 
 # Querying for Projects.Get which is often logged in Activity logs when project-info is described
 LOG_QUERY="protoPayload.methodName:\"v1.compute.projects.get\" OR protoPayload.methodName:\"google.compute.v1.Projects.Get\""

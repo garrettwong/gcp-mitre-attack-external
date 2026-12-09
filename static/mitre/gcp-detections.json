@@ -1,0 +1,626 @@
+[
+  {
+    "technique": "T1020.001",
+    "name": "mitre_t1020_001",
+    "description": "MITRE ATT&CK T1020.001 Traffic Duplication (exfiltration)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.packetMirrorings.insert\")"
+  },
+  {
+    "technique": "T1021",
+    "name": "mitre_t1021",
+    "description": "MITRE ATT&CK T1021 Remote Services (lateral-movement)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.insert\")"
+  },
+  {
+    "technique": "T1021.007",
+    "name": "mitre_t1021_007",
+    "description": "MITRE ATT&CK T1021.007 Cloud Services (lateral-movement)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.projects.setCommonInstanceMetadata\")"
+  },
+  {
+    "technique": "T1021.008",
+    "name": "mitre_t1021_008",
+    "description": "MITRE ATT&CK T1021.008 Direct Cloud VM Connections (lateral-movement)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.firewalls.insert\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"v1.compute.instances.get\")"
+  },
+  {
+    "technique": "T1036.010",
+    "name": "mitre_t1036_010",
+    "description": "MITRE ATT&CK T1036.010 Masquerade Account Name (stealth)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.admin.v1.CreateServiceAccount\")"
+  },
+  {
+    "technique": "T1040",
+    "name": "mitre_t1040",
+    "description": "MITRE ATT&CK T1040 Network Sniffing (credential-access, discovery)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"v1.compute.instances.get\")"
+  },
+  {
+    "technique": "T1046",
+    "name": "mitre_t1046",
+    "description": "MITRE ATT&CK T1046 Network Service Discovery (discovery)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"v1.compute.instances.get\")"
+  },
+  {
+    "technique": "T1048",
+    "name": "mitre_t1048",
+    "description": "MITRE ATT&CK T1048 Exfiltration Over Alternative Protocol (exfiltration)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.firewalls.insert\")"
+  },
+  {
+    "technique": "T1049",
+    "name": "mitre_t1049",
+    "description": "MITRE ATT&CK T1049 System Network Connections Discovery (discovery)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"v1.compute.firewalls.list\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"v1.compute.networks.list\")"
+  },
+  {
+    "technique": "T1059",
+    "name": "mitre_t1059",
+    "description": "MITRE ATT&CK T1059 Command and Scripting Interpreter (execution)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"v1.compute.instances.list\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"v1.compute.networks.list\")"
+  },
+  {
+    "technique": "T1059.009",
+    "name": "mitre_t1059_009",
+    "description": "MITRE ATT&CK T1059.009 Cloud API (execution)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.admin.v1.CreateServiceAccountKey\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.admin.v1.CreateServiceAccount\")"
+  },
+  {
+    "technique": "T1069",
+    "name": "mitre_t1069",
+    "description": "MITRE ATT&CK T1069 Permission Groups Discovery (discovery)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"GetIamPolicy\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"google.iam.admin.v1.ListRoles\")"
+  },
+  {
+    "technique": "T1069.003",
+    "name": "mitre_t1069_003",
+    "description": "MITRE ATT&CK T1069.003 Cloud Groups (discovery)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"GetIamPolicy\")"
+  },
+  {
+    "technique": "T1074",
+    "name": "mitre_t1074",
+    "description": "MITRE ATT&CK T1074 Data Staged (collection)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"storage.buckets.create\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"storage.objects.create\")"
+  },
+  {
+    "technique": "T1074.002",
+    "name": "mitre_t1074_002",
+    "description": "MITRE ATT&CK T1074.002 Remote Data Staging (collection)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"storage.buckets.create\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"storage.objects.create\")"
+  },
+  {
+    "technique": "T1078",
+    "name": "mitre_t1078",
+    "description": "MITRE ATT&CK T1078 Valid Accounts (stealth, persistence, privilege-escalation, initial-access)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.admin.v1.CreateServiceAccount\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"SetIamPolicy\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"storage.buckets.list\")"
+  },
+  {
+    "technique": "T1078.001",
+    "name": "mitre_t1078_001",
+    "description": "MITRE ATT&CK T1078.001 Default Accounts (stealth, persistence, privilege-escalation, initial-access)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"google.iam.admin.v1.ListServiceAccountKeys\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"GetIamPolicy\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"storage.buckets.create\")"
+  },
+  {
+    "technique": "T1078.004",
+    "name": "mitre_t1078_004",
+    "description": "MITRE ATT&CK T1078.004 Cloud Accounts (stealth, persistence, privilege-escalation, initial-access)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.admin.v1.CreateServiceAccount\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"SetIamPolicy\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.admin.v1.SetIAMPolicy\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"storage.buckets.list\")"
+  },
+  {
+    "technique": "T1082",
+    "name": "mitre_t1082",
+    "description": "MITRE ATT&CK T1082 System Information Discovery (discovery)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"v1.compute.instances.list\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"v1.compute.zones.list\")"
+  },
+  {
+    "technique": "T1087",
+    "name": "mitre_t1087",
+    "description": "MITRE ATT&CK T1087 Account Discovery (discovery)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"google.iam.admin.v1.ListServiceAccounts\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"GetIamPolicy\")"
+  },
+  {
+    "technique": "T1087.004",
+    "name": "mitre_t1087_004",
+    "description": "MITRE ATT&CK T1087.004 Cloud Account (discovery)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"google.iam.admin.v1.ListServiceAccounts\")"
+  },
+  {
+    "technique": "T1098",
+    "name": "mitre_t1098",
+    "description": "MITRE ATT&CK T1098 Account Manipulation (persistence, privilege-escalation)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.admin.v1.SetIAMPolicy\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.admin.v1.CreateServiceAccount\")"
+  },
+  {
+    "technique": "T1098.001",
+    "name": "mitre_t1098_001",
+    "description": "MITRE ATT&CK T1098.001 Additional Cloud Credentials (persistence, privilege-escalation)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.admin.v1.CreateServiceAccountKey\")"
+  },
+  {
+    "technique": "T1098.003",
+    "name": "mitre_t1098_003",
+    "description": "MITRE ATT&CK T1098.003 Additional Cloud Roles (persistence, privilege-escalation)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"SetIamPolicy\")"
+  },
+  {
+    "technique": "T1098.004",
+    "name": "mitre_t1098_004",
+    "description": "MITRE ATT&CK T1098.004 SSH Authorized Keys (persistence, privilege-escalation)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.setMetadata\")"
+  },
+  {
+    "technique": "T1110",
+    "name": "mitre_t1110",
+    "description": "MITRE ATT&CK T1110 Brute Force (credential-access)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"google.login.LoginService.loginFailure\")"
+  },
+  {
+    "technique": "T1110.001",
+    "name": "mitre_t1110_001",
+    "description": "MITRE ATT&CK T1110.001 Password Guessing (credential-access)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"google.login.LoginService.loginFailure\")"
+  },
+  {
+    "technique": "T1110.003",
+    "name": "mitre_t1110_003",
+    "description": "MITRE ATT&CK T1110.003 Password Spraying (credential-access)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"google.login.LoginService.loginFailure\")"
+  },
+  {
+    "technique": "T1110.004",
+    "name": "mitre_t1110_004",
+    "description": "MITRE ATT&CK T1110.004 Credential Stuffing (credential-access)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"google.login.LoginService.loginFailure\")"
+  },
+  {
+    "technique": "T1119",
+    "name": "mitre_t1119",
+    "description": "MITRE ATT&CK T1119 Automated Collection (collection)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"storage.objects.list\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"storage.objects.create\")"
+  },
+  {
+    "technique": "T1136",
+    "name": "mitre_t1136",
+    "description": "MITRE ATT&CK T1136 Create Account (persistence)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.setMetadata\")"
+  },
+  {
+    "technique": "T1136.003",
+    "name": "mitre_t1136_003",
+    "description": "MITRE ATT&CK T1136.003 Cloud Account (persistence)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.admin.v1.CreateServiceAccount\")"
+  },
+  {
+    "technique": "T1190",
+    "name": "mitre_t1190",
+    "description": "MITRE ATT&CK T1190 Exploit Public-Facing Application (initial-access)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.cloud.run.v2.Services.CreateService\")"
+  },
+  {
+    "technique": "T1199",
+    "name": "mitre_t1199",
+    "description": "MITRE ATT&CK T1199 Trusted Relationship (initial-access)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"SetIamPolicy\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.admin.v1.CreateServiceAccount\")"
+  },
+  {
+    "technique": "T1201",
+    "name": "mitre_t1201",
+    "description": "MITRE ATT&CK T1201 Password Policy Discovery (discovery)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"google.cloud.orgpolicy.v2.OrgPolicy.ListPolicies\")"
+  },
+  {
+    "technique": "T1204",
+    "name": "mitre_t1204",
+    "description": "MITRE ATT&CK T1204 User Execution (execution)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.insert\")"
+  },
+  {
+    "technique": "T1204.003",
+    "name": "mitre_t1204_003",
+    "description": "MITRE ATT&CK T1204.003 Malicious Image (execution)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.insert\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"v1.compute.instances.list\")"
+  },
+  {
+    "technique": "T1211",
+    "name": "mitre_t1211",
+    "description": "MITRE ATT&CK T1211 Exploitation for Stealth (stealth)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.setMetadata\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.insert\")"
+  },
+  {
+    "technique": "T1213",
+    "name": "mitre_t1213",
+    "description": "MITRE ATT&CK T1213 Data from Information Repositories (collection)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"google.devtools.artifactregistry.v1.ArtifactRegistry.ListPackages\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"google.devtools.artifactregistry.v1.ArtifactRegistry.ListRepositories\")"
+  },
+  {
+    "technique": "T1213.006",
+    "name": "mitre_t1213_006",
+    "description": "MITRE ATT&CK T1213.006 Databases (collection)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"google.cloud.bigquery.v2.JobService.InsertJob\")"
+  },
+  {
+    "technique": "T1485",
+    "name": "mitre_t1485",
+    "description": "MITRE ATT&CK T1485 Data Destruction (impact)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"storage.buckets.delete\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"storage.objects.delete\")"
+  },
+  {
+    "technique": "T1485.001",
+    "name": "mitre_t1485_001",
+    "description": "MITRE ATT&CK T1485.001 Lifecycle-Triggered Deletion (impact)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"storage.buckets.update\")"
+  },
+  {
+    "technique": "T1486",
+    "name": "mitre_t1486",
+    "description": "MITRE ATT&CK T1486 Data Encrypted for Impact (impact)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"storage.objects.create\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"storage.objects.delete\")"
+  },
+  {
+    "technique": "T1489",
+    "name": "mitre_t1489",
+    "description": "MITRE ATT&CK T1489 Service Stop (impact)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.stop\")"
+  },
+  {
+    "technique": "T1490",
+    "name": "mitre_t1490",
+    "description": "MITRE ATT&CK T1490 Inhibit System Recovery (impact)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.snapshots.delete\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.disks.createSnapshot\")"
+  },
+  {
+    "technique": "T1491",
+    "name": "mitre_t1491",
+    "description": "MITRE ATT&CK T1491 Defacement (impact)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"storage.objects.create\")"
+  },
+  {
+    "technique": "T1491.002",
+    "name": "mitre_t1491_002",
+    "description": "MITRE ATT&CK T1491.002 External Defacement (impact)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"storage.objects.create\")"
+  },
+  {
+    "technique": "T1496",
+    "name": "mitre_t1496",
+    "description": "MITRE ATT&CK T1496 Resource Hijacking (impact)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.insert\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.setMetadata\")"
+  },
+  {
+    "technique": "T1496.001",
+    "name": "mitre_t1496_001",
+    "description": "MITRE ATT&CK T1496.001 Compute Hijacking (impact)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.insert\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.setMetadata\")"
+  },
+  {
+    "technique": "T1496.002",
+    "name": "mitre_t1496_002",
+    "description": "MITRE ATT&CK T1496.002 Bandwidth Hijacking (impact)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.insert\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"storage.setIamPermissions\")"
+  },
+  {
+    "technique": "T1498",
+    "name": "mitre_t1498",
+    "description": "MITRE ATT&CK T1498 Network Denial of Service (impact)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.insert\")"
+  },
+  {
+    "technique": "T1498.001",
+    "name": "mitre_t1498_001",
+    "description": "MITRE ATT&CK T1498.001 Direct Network Flood (impact)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.insert\")"
+  },
+  {
+    "technique": "T1498.002",
+    "name": "mitre_t1498_002",
+    "description": "MITRE ATT&CK T1498.002 Reflection Amplification (impact)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.insert\")"
+  },
+  {
+    "technique": "T1499",
+    "name": "mitre_t1499",
+    "description": "MITRE ATT&CK T1499 Endpoint Denial of Service (impact)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.insert\")"
+  },
+  {
+    "technique": "T1499.002",
+    "name": "mitre_t1499_002",
+    "description": "MITRE ATT&CK T1499.002 Service Exhaustion Flood (impact)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.insert\")"
+  },
+  {
+    "technique": "T1499.003",
+    "name": "mitre_t1499_003",
+    "description": "MITRE ATT&CK T1499.003 Application Exhaustion Flood (impact)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.firewalls.insert\")"
+  },
+  {
+    "technique": "T1499.004",
+    "name": "mitre_t1499_004",
+    "description": "MITRE ATT&CK T1499.004 Application or System Exploitation (impact)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.insert\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.firewalls.insert\")"
+  },
+  {
+    "technique": "T1518",
+    "name": "mitre_t1518",
+    "description": "MITRE ATT&CK T1518 Software Discovery (discovery)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"google.api.serviceusage.v1.ServiceUsage.ListServices\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"google.devtools.artifactregistry.v1.ArtifactRegistry.ListRepositories\")"
+  },
+  {
+    "technique": "T1518.001",
+    "name": "mitre_t1518_001",
+    "description": "MITRE ATT&CK T1518.001 Security Software Discovery (discovery)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"v1.compute.firewalls.list\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.securityPolicies.delete\")"
+  },
+  {
+    "technique": "T1525",
+    "name": "mitre_t1525",
+    "description": "MITRE ATT&CK T1525 Implant Internal Image (persistence)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.images.insert\")"
+  },
+  {
+    "technique": "T1526",
+    "name": "mitre_t1526",
+    "description": "MITRE ATT&CK T1526 Cloud Service Discovery (discovery)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"google.api.serviceusage.v1.ServiceUsage.ListServices\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"storage.buckets.list\")"
+  },
+  {
+    "technique": "T1528",
+    "name": "mitre_t1528",
+    "description": "MITRE ATT&CK T1528 Steal Application Access Token (credential-access)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"GenerateAccessToken\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.admin.v1.SetIAMPolicy\")"
+  },
+  {
+    "technique": "T1530",
+    "name": "mitre_t1530",
+    "description": "MITRE ATT&CK T1530 Data from Cloud Storage (collection)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"storage.objects.list\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"storage.objects.create\")"
+  },
+  {
+    "technique": "T1531",
+    "name": "mitre_t1531",
+    "description": "MITRE ATT&CK T1531 Account Access Removal (impact)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.admin.v1.DeleteServiceAccount\")"
+  },
+  {
+    "technique": "T1535",
+    "name": "mitre_t1535",
+    "description": "MITRE ATT&CK T1535 Unused/Unsupported Cloud Regions (stealth)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.insert\")"
+  },
+  {
+    "technique": "T1537",
+    "name": "mitre_t1537",
+    "description": "MITRE ATT&CK T1537 Transfer Data to Cloud Account (exfiltration)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"storage.objects.create\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"storage.buckets.create\")"
+  },
+  {
+    "technique": "T1538",
+    "name": "mitre_t1538",
+    "description": "MITRE ATT&CK T1538 Cloud Service Dashboard (discovery)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"GetIamPolicy\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"google.api.serviceusage.v1.ServiceUsage.ListServices\")"
+  },
+  {
+    "technique": "T1546",
+    "name": "mitre_t1546",
+    "description": "MITRE ATT&CK T1546 Event Triggered Execution (privilege-escalation, persistence)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"storage.notifications.insert\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.pubsub.v1.Publisher.CreateTopic\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.pubsub.v1.Subscriber.CreateSubscription\")"
+  },
+  {
+    "technique": "T1548",
+    "name": "mitre_t1548",
+    "description": "MITRE ATT&CK T1548 Abuse Elevation Control Mechanism (privilege-escalation)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.admin.v1.SetIAMPolicy\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"SetIamPolicy\")"
+  },
+  {
+    "technique": "T1548.005",
+    "name": "mitre_t1548_005",
+    "description": "MITRE ATT&CK T1548.005 Temporary Elevated Cloud Access (privilege-escalation)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"GenerateAccessToken\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.admin.v1.SetIAMPolicy\")"
+  },
+  {
+    "technique": "T1550",
+    "name": "mitre_t1550",
+    "description": "MITRE ATT&CK T1550 Use Alternate Authentication Material (lateral-movement)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.admin.v1.CreateServiceAccountKey\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"GenerateAccessToken\")"
+  },
+  {
+    "technique": "T1550.001",
+    "name": "mitre_t1550_001",
+    "description": "MITRE ATT&CK T1550.001 Application Access Token (lateral-movement)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"GenerateAccessToken\")"
+  },
+  {
+    "technique": "T1550.004",
+    "name": "mitre_t1550_004",
+    "description": "MITRE ATT&CK T1550.004 Web Session Cookie (lateral-movement)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"GenerateIdToken\")"
+  },
+  {
+    "technique": "T1552",
+    "name": "mitre_t1552",
+    "description": "MITRE ATT&CK T1552 Unsecured Credentials (credential-access)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"storage.objects.get\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"storage.objects.list\")"
+  },
+  {
+    "technique": "T1552.001",
+    "name": "mitre_t1552_001",
+    "description": "MITRE ATT&CK T1552.001 Credentials In Files (credential-access)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"storage.objects.get\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"storage.objects.list\")"
+  },
+  {
+    "technique": "T1552.005",
+    "name": "mitre_t1552_005",
+    "description": "MITRE ATT&CK T1552.005 Cloud Instance Metadata API (credential-access)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.insert\")"
+  },
+  {
+    "technique": "T1555",
+    "name": "mitre_t1555",
+    "description": "MITRE ATT&CK T1555 Credentials from Password Stores (credential-access)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"google.cloud.secretmanager.v1.SecretManagerService.AccessSecretVersion\")"
+  },
+  {
+    "technique": "T1555.006",
+    "name": "mitre_t1555_006",
+    "description": "MITRE ATT&CK T1555.006 Cloud Secrets Management Stores (credential-access)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"google.cloud.secretmanager.v1.SecretManagerService.AccessSecretVersion\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"google.cloud.secretmanager.v1.SecretManagerService.ListSecrets\")"
+  },
+  {
+    "technique": "T1556",
+    "name": "mitre_t1556",
+    "description": "MITRE ATT&CK T1556 Modify Authentication Process (defense-impairment, persistence, credential-access)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.setMetadata\")"
+  },
+  {
+    "technique": "T1556.006",
+    "name": "mitre_t1556_006",
+    "description": "MITRE ATT&CK T1556.006 Multi-Factor Authentication (defense-impairment, persistence, credential-access)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"SetIamPolicy\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.admin.v1.CreateServiceAccount\")"
+  },
+  {
+    "technique": "T1556.007",
+    "name": "mitre_t1556_007",
+    "description": "MITRE ATT&CK T1556.007 Hybrid Identity (defense-impairment, persistence, credential-access)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.v1.WorkloadIdentityPools.CreateWorkloadIdentityPoolProvider\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.v1.WorkloadIdentityPools.CreateWorkloadIdentityPool\")"
+  },
+  {
+    "technique": "T1556.009",
+    "name": "mitre_t1556_009",
+    "description": "MITRE ATT&CK T1556.009 Conditional Access Policies (defense-impairment, persistence, credential-access)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.identity.accesscontextmanager.v1.AccessContextManager.UpdateAccessLevel\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.identity.accesscontextmanager.v1.AccessContextManager.CreateAccessLevel\")"
+  },
+  {
+    "technique": "T1578",
+    "name": "mitre_t1578",
+    "description": "MITRE ATT&CK T1578 Modify Cloud Compute Infrastructure (defense-impairment)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.insert\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.setMetadata\")"
+  },
+  {
+    "technique": "T1578.001",
+    "name": "mitre_t1578_001",
+    "description": "MITRE ATT&CK T1578.001 Create Snapshot (defense-impairment)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.disks.createSnapshot\")"
+  },
+  {
+    "technique": "T1578.002",
+    "name": "mitre_t1578_002",
+    "description": "MITRE ATT&CK T1578.002 Create Cloud Instance (defense-impairment)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.insert\")"
+  },
+  {
+    "technique": "T1578.003",
+    "name": "mitre_t1578_003",
+    "description": "MITRE ATT&CK T1578.003 Delete Cloud Instance (defense-impairment)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.delete\")"
+  },
+  {
+    "technique": "T1578.004",
+    "name": "mitre_t1578_004",
+    "description": "MITRE ATT&CK T1578.004 Revert Cloud Instance (defense-impairment)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.attachDisk\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.disks.createSnapshot\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.stop\")"
+  },
+  {
+    "technique": "T1578.005",
+    "name": "mitre_t1578_005",
+    "description": "MITRE ATT&CK T1578.005 Modify Cloud Compute Configurations (defense-impairment)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.setMetadata\")"
+  },
+  {
+    "technique": "T1580",
+    "name": "mitre_t1580",
+    "description": "MITRE ATT&CK T1580 Cloud Infrastructure Discovery (discovery)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"v1.compute.instances.list\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"v1.compute.networks.list\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"v1.compute.firewalls.list\")"
+  },
+  {
+    "technique": "T1606",
+    "name": "mitre_t1606",
+    "description": "MITRE ATT&CK T1606 Forge Web Credentials (credential-access)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"GenerateIdToken\")"
+  },
+  {
+    "technique": "T1606.001",
+    "name": "mitre_t1606_001",
+    "description": "MITRE ATT&CK T1606.001 Web Cookies (credential-access)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"GenerateAccessToken\")"
+  },
+  {
+    "technique": "T1606.002",
+    "name": "mitre_t1606_002",
+    "description": "MITRE ATT&CK T1606.002 SAML Tokens (credential-access)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.v1.WorkloadIdentityPools.CreateWorkloadIdentityPoolProvider\")"
+  },
+  {
+    "technique": "T1614",
+    "name": "mitre_t1614",
+    "description": "MITRE ATT&CK T1614 System Location Discovery (discovery)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"v1.compute.zones.list\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"v1.compute.regions.list\")"
+  },
+  {
+    "technique": "T1619",
+    "name": "mitre_t1619",
+    "description": "MITRE ATT&CK T1619 Cloud Storage Object Discovery (discovery)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"storage.objects.list\")"
+  },
+  {
+    "technique": "T1621",
+    "name": "mitre_t1621",
+    "description": "MITRE ATT&CK T1621 Multi-Factor Authentication Request Generation (credential-access)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.cloud.identitytoolkit.v1.AuthenticationService.SendVerificationCode\")"
+  },
+  {
+    "technique": "T1648",
+    "name": "mitre_t1648",
+    "description": "MITRE ATT&CK T1648 Serverless Execution (execution)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.cloud.functions.v2.FunctionService.CreateFunction\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"SetIamPolicy\")"
+  },
+  {
+    "technique": "T1651",
+    "name": "mitre_t1651",
+    "description": "MITRE ATT&CK T1651 Cloud Administration Command (execution)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.setMetadata\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.insert\")"
+  },
+  {
+    "technique": "T1654",
+    "name": "mitre_t1654",
+    "description": "MITRE ATT&CK T1654 Log Enumeration (discovery)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.logging.v2.ConfigServiceV2.CreateSink\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"google.logging.v2.ConfigServiceV2.ListSinks\")"
+  },
+  {
+    "technique": "T1666",
+    "name": "mitre_t1666",
+    "description": "MITRE ATT&CK T1666 Modify Cloud Resource Hierarchy (defense-impairment)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"MoveFolder\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"CreateFolder\")"
+  },
+  {
+    "technique": "T1680",
+    "name": "mitre_t1680",
+    "description": "MITRE ATT&CK T1680 Local Storage Discovery (discovery)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"v1.compute.disks.list\")"
+  },
+  {
+    "technique": "T1685",
+    "name": "mitre_t1685",
+    "description": "MITRE ATT&CK T1685 Disable or Modify Tools (defense-impairment)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"gcloud.asset.feeds.delete\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"gcloud.asset.feeds.update\")"
+  },
+  {
+    "technique": "T1685.002",
+    "name": "mitre_t1685_002",
+    "description": "MITRE ATT&CK T1685.002 Disable or Modify Cloud Log (defense-impairment)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"SetIamPolicy\")"
+  },
+  {
+    "technique": "T1686.001",
+    "name": "mitre_t1686_001",
+    "description": "MITRE ATT&CK T1686.001 Cloud Firewall (defense-impairment)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.firewalls.insert\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.firewalls.delete\")"
+  },
+  {
+    "technique": "T1687",
+    "name": "mitre_t1687",
+    "description": "MITRE ATT&CK T1687 Exploitation for Defense Impairment (defense-impairment)",
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.firewalls.patch\")"
+  }
+]

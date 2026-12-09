@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+source "$(dirname "$0")/../common.sh"
 
 # MITRE ATT&CK Mapping Script
 # Technique: T1078.004 - Cloud Accounts
@@ -9,7 +10,6 @@
 # Valid accounts in cloud environments may allow adversaries to perform actions to achieve 
 # Initial Access, Persistence, Privilege Escalation, or Defense Evasion.
 
-# Fallback for run_gcloud if common.sh is missing
 
 PROJECT_ID=$(run_gcloud config get-value project)
 SA_NAME="mitre-valid-account-test"
@@ -28,7 +28,7 @@ echo "[+] Creating service account: ${SA_NAME}"
 run_gcloud iam service-accounts create "${SA_NAME}" --display-name="MITRE Test Account" --project="${PROJECT_ID}"
 
 echo "[+] Waiting for SA propagation (10s)..."
-sleep 10
+sim_sleep 10
 
 echo "[+] Assigning roles/viewer to the service account at project level"
 run_gcloud projects add-iam-policy-binding "${PROJECT_ID}" \
@@ -41,7 +41,7 @@ run_gcloud iam service-accounts add-iam-policy-binding "${SA_EMAIL}" \
     --role="roles/iam.serviceAccountTokenCreator" --project="${PROJECT_ID}" --quiet > /dev/null
 
 echo "[+] Waiting for IAM propagation (60s)..."
-sleep 60
+sim_sleep 60
 
 # --- EXECUTION ---
 echo "[*] Phase 2: Execution (Simulating abuse of valid cloud account via impersonation)..."
@@ -55,14 +55,14 @@ for i in {1..5}; do
         break
     else
         echo "[!] Impersonation failed, waiting 20s..."
-        sleep 20
+        sim_sleep 20
     fi
 done
 
 # --- VALIDATION ---
 echo "[*] Phase 3: Validation (Checking telemetry)..."
 echo "[+] Waiting for logs to propagate (30s)..."
-sleep 30
+sim_sleep 30
 
 echo "[+] Checking Cloud Audit Logs for activity from ${SA_EMAIL}"
 # Search for any logs from this SA

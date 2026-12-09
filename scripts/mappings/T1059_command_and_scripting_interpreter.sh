@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 source "$(dirname "$0")/../common.sh"
 # MITRE ATT&CK Active Simulation Script
-# Technique: T1059.004 - Command and Scripting Interpreter: Unix Shell
+# Technique: T1059 - Command and Scripting Interpreter (simulated via sub-technique T1059.004 Unix Shell)
 # Tactics: execution
 # Platform: Google Cloud Platform (GCP)
 # 
@@ -32,9 +32,10 @@ trap cleanup EXIT
 # 0. Infrastructure Setup
 echo "[*] Phase 0: Setup - Preparing the discovery script..."
 cat <<EOF > "${DISCOVERY_SCRIPT}"
-#!/bin/bash
-# Source common.sh to inherit run_gcloud mock if SIMULATE_GCP is set
-source "\$(dirname "\$0")/../common.sh"
+#!/usr/bin/env bash
+# Source common.sh (absolute path, expanded when this file is written) so
+# the child inherits run_gcloud and the simulation settings.
+source "${PROJECT_ROOT}/scripts/common.sh"
 echo "--- Starting Automated GCP Reconnaissance ---"
 echo "Listing Compute Instances..."
 run_gcloud compute instances list --project="${PROJECT_ID}" --limit=5
@@ -52,7 +53,7 @@ echo "[*] Phase 1: Execution - Running the malicious bash script..."
 # Give logs a few seconds to propagate
 echo "[*] Waiting for telemetry to propagate (15s)..."
 if [ "$SIMULATE_GCP" != "true" ]; then
-    sleep 15
+    sim_sleep 15
 fi
 
 # 2. Validation / Telemetry

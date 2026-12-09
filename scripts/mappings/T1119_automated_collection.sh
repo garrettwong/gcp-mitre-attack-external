@@ -24,9 +24,7 @@ run_gcloud org-policies describe constraints/iam.disableServiceAccountKeyCreatio
 # 2. Detection / Security Command Center (SCC)
 echo "[*] Querying Security Command Center for related findings..."
 if [ -n "${ORG_ID}" ]; then
-  run_gcloud scc findings list "${ORG_ID}" --location=global \
-    --filter="state=\"ACTIVE\" AND category=\"COLLECTION: AUTOMATED_COLLECTION\"" \
-    --limit=5
+  query_scc_findings
 else
   echo "ORG_ID not set, skipping SCC query."
 fi
@@ -79,7 +77,7 @@ echo "[*] VALIDATION: Verifying telemetry..."
 # Data access logs for storage.objects.list and storage.objects.get should be generated if enabled
 if [ "$SIMULATE_GCP" != "true" ]; then
   echo "Waiting for logs to propagate..."
-  sleep 15
+  sim_sleep 15
 fi
 
 echo "Checking logs for storage.objects.list events..."

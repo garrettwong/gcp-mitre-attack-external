@@ -50,9 +50,7 @@ run_gcloud org-policies describe constraints/iam.disableServiceAccountKeyCreatio
 echo "[*] Querying Security Command Center for related findings..."
 # Note: ORG_ID needs to be set in environment or config.env
 if [ -n "${ORG_ID}" ]; then
-  run_gcloud scc findings list "${ORG_ID}" --location=global \
-    --filter="state=\"ACTIVE\" AND category=\"PERSISTENCE: IAM ANOMALY\"" \
-    --limit=5
+  query_scc_findings
 else
   echo "[!] ORG_ID not set, skipping SCC query."
 fi

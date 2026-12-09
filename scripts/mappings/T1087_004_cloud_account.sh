@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+source "$(dirname "$0")/../common.sh"
 
 # MITRE ATT&CK Mapping Script
 # Technique: T1087.004 - Cloud Account (Discovery)
@@ -10,7 +11,6 @@
 # created and configured by an organization for use by users, service accounts, or 
 # for administration of resources.
 
-# Fallback for run_gcloud if common.sh is missing
 
 # Determine Project ID
 PROJECT_ID=$(run_gcloud config get-value project 2>/dev/null) || true
@@ -33,7 +33,7 @@ run_gcloud iam service-accounts create "${SA_NAME}" \
     --project "${PROJECT_ID}"
 
 echo "[*] Waiting for propagation (5s)..."
-sleep 5
+sim_sleep 5
 
 # --- EXECUTION ---
 echo "[*] EXECUTION: Performing Cloud Account discovery..."
@@ -57,7 +57,7 @@ run_gcloud iam service-accounts describe "${SA_EMAIL}" --project "${PROJECT_ID}"
 # --- VALIDATION ---
 echo "[*] VALIDATION: Verifying telemetry in Cloud Audit Logs..."
 echo "[*] Waiting 30 seconds for logs to propagate..."
-sleep 30
+sim_sleep 30
 
 # Search for the list and get-iam-policy events
 run_gcloud logging read "protoPayload.methodName:(\"google.iam.v1.IAMPolicy.GetIamPolicy\" OR \"google.iam.v1.ServiceAccounts.ListServiceAccounts\")" \

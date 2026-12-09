@@ -1,0 +1,70 @@
+name: tests
+
+# Every commit on every branch, and every pull request.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Shell lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install shellcheck
+        run: command -v shellcheck || (sudo apt-get update && sudo apt-get install -y shellcheck)
+      - name: bash -n and shellcheck (errors)
+        run: make lint
+
+  test:
+    name: Test (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.13"]
+    env:
+      # Belt and braces: the suite runs every script in simulation mode, and
+      # no cloud credentials exist in CI.
+      FORCE_SIMULATE: "true"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-dev.txt
+          command -v shellcheck || (sudo apt-get update && sudo apt-get install -y shellcheck)
+
+      - name: Forbid skipped / expected-failure tests
+        run: |
+          if grep -rnE 'pytest\.skip|mark\.skip|skipif|xfail|unittest\.skip|importorskip' tests/ \
+               | grep -v 'tests/conftest.py'; then
+            echo "::error::Tests must not be skipped or marked xfail"; exit 1
+          fi
+
+      - name: Validate ATT&CK coverage manifest
+        run: python scripts/mitre_coverage.py validate
+
+      - name: Run test suite (coverage gate in pyproject.toml)
+        run: python -m pytest
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-${{ matrix.python-version }}
+          path: coverage.xml
+          if-no-files-found: ignore
