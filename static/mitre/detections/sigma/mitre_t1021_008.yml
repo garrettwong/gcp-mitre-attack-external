@@ -1,7 +1,7 @@
 title: "GCP T1021.008 Direct Cloud VM Connections"
 id: "720a6687-315b-5d61-8a60-7cf661e510c3"
 status: "experimental"
-description: "Detects Cloud Audit Log activity for MITRE ATT&CK T1021.008 Direct Cloud VM Connections (lateral-movement)."
+description: "Detects activity for MITRE ATT&CK T1021.008 Direct Cloud VM Connections (lateral-movement)."
 references:
   - "https://attack.mitre.org/techniques/T1021/008/"
 author: "gcp-mitre-attack"

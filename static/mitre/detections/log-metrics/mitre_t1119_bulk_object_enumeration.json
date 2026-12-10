@@ -1,0 +1,20 @@
+{
+  "name": "mitre_t1119_bulk_object_enumeration",
+  "description": "MITRE ATT&CK T1119 Automated Collection: Burst of object reads and listings by one principal (collection)",
+  "filter": "protoPayload.methodName=~\"^storage.objects.(list|get)$\"",
+  "metricDescriptor": {
+    "metricKind": "DELTA",
+    "valueType": "INT64",
+    "unit": "1",
+    "labels": [
+      {
+        "key": "principal",
+        "valueType": "STRING",
+        "description": "Value of protoPayload.authenticationInfo.principalEmail"
+      }
+    ]
+  },
+  "labelExtractors": {
+    "principal": "EXTRACT(protoPayload.authenticationInfo.principalEmail)"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "name": "mitre_t1614_location_enumeration",
+  "description": "MITRE ATT&CK T1614 System Location Discovery: Zone and region enumeration (discovery)",
+  "filter": "protoPayload.methodName=~\"^v1.compute.(zones|regions).(list|get)$\"",
+  "metricDescriptor": {
+    "metricKind": "DELTA",
+    "valueType": "INT64",
+    "unit": "1",
+    "labels": [
+      {
+        "key": "principal",
+        "valueType": "STRING",
+        "description": "Value of protoPayload.authenticationInfo.principalEmail"
+      }
+    ]
+  },
+  "labelExtractors": {
+    "principal": "EXTRACT(protoPayload.authenticationInfo.principalEmail)"
+  }
+}

@@ -1,0 +1,48 @@
+name: "mitre_t1578_003_mass_instance_deletion"
+title: "GCP T1578.003 Several VM instances deleted by one principal (events)"
+id: "04b1720c-b37e-5180-b1d8-bb92d6a15d58"
+status: "experimental"
+description: "Detects activity for MITRE ATT&CK T1578.003 Delete Cloud Instance: Several VM instances deleted by one principal (defense-impairment)."
+references:
+  - "https://attack.mitre.org/techniques/T1578/003/"
+author: "gcp-mitre-attack"
+date: 2026-12-10
+tags:
+  - "attack.defense-impairment"
+  - "attack.t1578.003"
+logsource:
+  product: "gcp"
+  service: "gcp.audit"
+detection:
+  selection_1:
+    protoPayload.methodName|re: "^(v1|beta).compute.instances.delete$"
+  selection_2:
+    protoPayload.authenticationInfo.principalEmail|contains: "cloudservices.gserviceaccount.com"
+  condition: "selection_1 and not selection_2"
+falsepositives:
+  - "Legitimate administrative activity; tune by principal, project or resource."
+level: "informational"
+---
+title: "GCP T1578.003 Several VM instances deleted by one principal"
+id: "a59037d3-6e84-51ad-a175-433f4c29bcab"
+status: "experimental"
+description: "Detects MITRE ATT&CK T1578.003 Delete Cloud Instance: Several VM instances deleted by one principal (defense-impairment): at least 3 events per protoPayload.authenticationInfo.principalEmail within 10m."
+references:
+  - "https://attack.mitre.org/techniques/T1578/003/"
+author: "gcp-mitre-attack"
+date: 2026-12-10
+tags:
+  - "attack.defense-impairment"
+  - "attack.t1578.003"
+correlation:
+  type: "event_count"
+  rules:
+    - "mitre_t1578_003_mass_instance_deletion"
+  group-by:
+    - "protoPayload.authenticationInfo.principalEmail"
+  timespan: "10m"
+  condition:
+    gte: 3
+falsepositives:
+  - "Legitimate administrative activity; tune by principal, project or resource."
+level: "critical"

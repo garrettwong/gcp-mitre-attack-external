@@ -10,7 +10,7 @@
   },
   "conditions": [
     {
-      "displayName": "T1654 audit log match",
+      "displayName": "T1654 log match",
       "conditionMatchedLog": {
         "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.logging.v2.ConfigServiceV2.CreateSink\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"google.logging.v2.ConfigServiceV2.ListSinks\")",
         "labelExtractors": {

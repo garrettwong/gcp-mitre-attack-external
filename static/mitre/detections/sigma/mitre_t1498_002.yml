@@ -1,7 +1,7 @@
 title: "GCP T1498.002 Reflection Amplification"
 id: "a0f27c15-abda-504a-b10c-a9e53fe5ac91"
 status: "experimental"
-description: "Detects Cloud Audit Log activity for MITRE ATT&CK T1498.002 Reflection Amplification (impact)."
+description: "Detects activity for MITRE ATT&CK T1498.002 Reflection Amplification (impact)."
 references:
   - "https://attack.mitre.org/techniques/T1498/002/"
 author: "gcp-mitre-attack"

@@ -1,0 +1,20 @@
+{
+  "name": "mitre_t1526_cloud_service_enumeration",
+  "description": "MITRE ATT&CK T1526 Cloud Service Discovery: Cloud service enumeration (discovery)",
+  "filter": "protoPayload.methodName=~\"(ServiceUsage.ListServices|storage.buckets.list|FunctionService.ListFunctions|v1.compute.instances.aggregatedList|Services.ListServices)$\"",
+  "metricDescriptor": {
+    "metricKind": "DELTA",
+    "valueType": "INT64",
+    "unit": "1",
+    "labels": [
+      {
+        "key": "principal",
+        "valueType": "STRING",
+        "description": "Value of protoPayload.authenticationInfo.principalEmail"
+      }
+    ]
+  },
+  "labelExtractors": {
+    "principal": "EXTRACT(protoPayload.authenticationInfo.principalEmail)"
+  }
+}

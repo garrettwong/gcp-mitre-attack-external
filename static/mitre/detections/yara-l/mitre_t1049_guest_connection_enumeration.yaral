@@ -1,0 +1,16 @@
+rule mitre_t1049_guest_connection_enumeration {
+  meta:
+    author = "gcp-mitre-attack"
+    description = "MITRE ATT&CK T1049 System Network Connections Discovery: Network connection enumeration on a VM (discovery)"
+    reference = "https://attack.mitre.org/techniques/T1049/"
+    mitre_attack_tactic = "discovery"
+    mitre_attack_technique = "T1049"
+    severity = "Medium"
+    source = "static/mitre/gcp-coverage-manifest.json"
+
+  events:
+    $e.metadata.log_type = "AUDITD" and re.regex($e.target.process.command_line, `(netstat|lsof -i|ss -[a-z]*[tu])`)
+
+  condition:
+    $e
+}

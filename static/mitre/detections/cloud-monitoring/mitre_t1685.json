@@ -10,7 +10,7 @@
   },
   "conditions": [
     {
-      "displayName": "T1685 audit log match",
+      "displayName": "T1685 log match",
       "conditionMatchedLog": {
         "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"gcloud.asset.feeds.delete\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"gcloud.asset.feeds.update\")",
         "labelExtractors": {

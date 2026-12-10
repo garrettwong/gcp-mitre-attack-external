@@ -1,7 +1,7 @@
 title: "GCP T1040 Network Sniffing"
 id: "6b350ed3-65f8-5a1a-808a-b71abdf2b910"
 status: "experimental"
-description: "Detects Cloud Audit Log activity for MITRE ATT&CK T1040 Network Sniffing (credential-access, discovery)."
+description: "Detects activity for MITRE ATT&CK T1040 Network Sniffing (credential-access, discovery)."
 references:
   - "https://attack.mitre.org/techniques/T1040/"
 author: "gcp-mitre-attack"

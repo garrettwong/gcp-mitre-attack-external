@@ -1,0 +1,23 @@
+rule mitre_t1119_bulk_object_enumeration {
+  meta:
+    author = "gcp-mitre-attack"
+    description = "MITRE ATT&CK T1119 Automated Collection: Burst of object reads and listings by one principal (collection)"
+    reference = "https://attack.mitre.org/techniques/T1119/"
+    mitre_attack_tactic = "collection"
+    mitre_attack_technique = "T1119"
+    severity = "Medium"
+    source = "static/mitre/gcp-coverage-manifest.json"
+
+  events:
+    re.regex($e.metadata.product_event_type, `^storage.objects.(list|get)$`)
+    $group = $e.principal.user.email_addresses
+
+  match:
+    $group over 10m
+
+  outcome:
+    $event_count = count_distinct($e.metadata.id)
+
+  condition:
+    #e >= 100
+}

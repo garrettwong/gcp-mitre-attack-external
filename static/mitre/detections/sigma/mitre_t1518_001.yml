@@ -1,7 +1,7 @@
 title: "GCP T1518.001 Security Software Discovery"
 id: "c3909089-2704-5ac1-85ad-b59f075575e4"
 status: "experimental"
-description: "Detects Cloud Audit Log activity for MITRE ATT&CK T1518.001 Security Software Discovery (discovery)."
+description: "Detects activity for MITRE ATT&CK T1518.001 Security Software Discovery (discovery)."
 references:
   - "https://attack.mitre.org/techniques/T1518/001/"
 author: "gcp-mitre-attack"

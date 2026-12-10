@@ -1,7 +1,7 @@
 title: "GCP T1098.003 Additional Cloud Roles"
 id: "0305d783-1114-52ac-a0d2-5aff7466c42d"
 status: "experimental"
-description: "Detects Cloud Audit Log activity for MITRE ATT&CK T1098.003 Additional Cloud Roles (persistence, privilege-escalation)."
+description: "Detects activity for MITRE ATT&CK T1098.003 Additional Cloud Roles (persistence, privilege-escalation)."
 references:
   - "https://attack.mitre.org/techniques/T1098/003/"
 author: "gcp-mitre-attack"

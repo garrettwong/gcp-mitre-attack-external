@@ -1,7 +1,7 @@
 title: "GCP T1606.001 Web Cookies"
 id: "2c5c2241-9975-53ff-92be-d6786701b6bb"
 status: "experimental"
-description: "Detects Cloud Audit Log activity for MITRE ATT&CK T1606.001 Web Cookies (credential-access)."
+description: "Detects activity for MITRE ATT&CK T1606.001 Web Cookies (credential-access)."
 references:
   - "https://attack.mitre.org/techniques/T1606/001/"
 author: "gcp-mitre-attack"

@@ -10,7 +10,7 @@
   },
   "conditions": [
     {
-      "displayName": "T1078.004 audit log match",
+      "displayName": "T1078.004 log match",
       "conditionMatchedLog": {
         "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.admin.v1.CreateServiceAccount\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"SetIamPolicy\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.admin.v1.SetIAMPolicy\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"storage.buckets.list\")",
         "labelExtractors": {

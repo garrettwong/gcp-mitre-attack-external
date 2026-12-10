@@ -326,14 +326,29 @@ def _now() -> str:
 AUDIT_LOG_ACTIVITY = "cloudaudit.googleapis.com%2Factivity"
 
 
+GUEST_EXEC_METHOD = "guest.auditd.execve"
+GUEST_EXEC_LOG = "auditd"
+
+
 def to_log_entry(ev: Dict[str, Any], log_id: str = AUDIT_LOG_ACTIVITY,
                  default_project: str = "mitre-secure") -> Dict[str, Any]:
     """Render one simulator audit event as a Cloud Logging LogEntry, the
-    shape real detections (log filters) are evaluated against."""
+    shape real detections (log filters) are evaluated against. Guest
+    process executions become Ops Agent auditd entries."""
     ok = ev.get("status", "").startswith("SUCCESS")
+    project = ev.get("project") or default_project
+    if ev.get("tool") == "guest":
+        return {
+            "timestamp": ev.get("timestamp"),
+            "logName": f"projects/{project}/logs/{GUEST_EXEC_LOG}",
+            "resource": {"type": "gce_instance",
+                         "labels": {"instance_id": ev.get("resource", "").rsplit("/", 1)[-1]}},
+            "textPayload": 'type=EXECVE msg=audit(0.000:1): proctitle="{}"'.format(
+                ev.get("command", "").replace('"', "'")),
+        }
     return {
         "timestamp": ev.get("timestamp"),
-        "logName": f"projects/{ev.get('project') or default_project}/logs/{log_id}",
+        "logName": f"projects/{project}/logs/{log_id}",
         "protoPayload": {
             "methodName": ev.get("method"),
             "resourceName": ev.get("resource") or ev.get("command", "").split(" ")[-1],
@@ -717,8 +732,35 @@ class Simulator:
             self.state.save()
             return exc.code, "", f"ERROR: ({tool}) {exc}\n"
         self.write_audit(tool, args, "SUCCESS (SIMULATED)", self._resource_name(tool, args))
+        if tool == "gcloud":
+            self.write_guest_exec(ParsedCommand(args))
         self.state.save()
         return 0, (out + "\n") if out else "", ""
+
+    def write_guest_exec(self, p: ParsedCommand) -> None:
+        """``gcloud compute ssh VM --command=CMD`` runs CMD on the guest.
+        With the Ops Agent shipping auditd records to Cloud Logging (log ID
+        ``auditd``) that leaves a process-execution trail; record it so
+        guest-level detections can be tested offline."""
+        cmd = p.flag("command")
+        if p.kind != "compute" or p.verb != "ssh" or not cmd or not p.name or not self.audit_log:
+            return
+        instance = p.name.split("@")[-1]
+        zone = p.flag("zone") or "us-central1-a"
+        project = p.flag("project") or self.project
+        entry = {
+            "timestamp": _now(),
+            "tool": "guest",
+            "technique": self.technique,
+            "command": cmd,
+            "method": GUEST_EXEC_METHOD,
+            "principal": self.account,
+            "project": project,
+            "resource": f"projects/{project}/zones/{zone}/instances/{instance}",
+            "status": "SUCCESS (SIMULATED)",
+        }
+        with Path(self.audit_log).open("a") as fh:
+            fh.write(json.dumps(entry) + "\n")
 
     # -- policy enforcement ------------------------------------------------
     def _policy(self, constraint: str) -> Optional[Dict[str, Any]]:

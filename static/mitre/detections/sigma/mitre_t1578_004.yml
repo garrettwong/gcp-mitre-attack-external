@@ -1,7 +1,7 @@
 title: "GCP T1578.004 Revert Cloud Instance"
 id: "3a03e0d0-06fa-52d1-b386-6c4aa419094d"
 status: "experimental"
-description: "Detects Cloud Audit Log activity for MITRE ATT&CK T1578.004 Revert Cloud Instance (defense-impairment)."
+description: "Detects activity for MITRE ATT&CK T1578.004 Revert Cloud Instance (defense-impairment)."
 references:
   - "https://attack.mitre.org/techniques/T1578/004/"
 author: "gcp-mitre-attack"

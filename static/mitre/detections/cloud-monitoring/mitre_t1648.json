@@ -10,7 +10,7 @@
   },
   "conditions": [
     {
-      "displayName": "T1648 audit log match",
+      "displayName": "T1648 log match",
       "conditionMatchedLog": {
         "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.cloud.functions.v2.FunctionService.CreateFunction\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"SetIamPolicy\")",
         "labelExtractors": {

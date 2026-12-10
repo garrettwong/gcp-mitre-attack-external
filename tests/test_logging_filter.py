@@ -47,7 +47,7 @@ def test_fields_and_leaves():
 @pytest.mark.parametrize("text,message", [
     ("", "empty filter"),
     ("   ", "empty filter"),
-    ('textPayload:"x"', "unsupported field"),
+    ('jsonPayload.x:"x"', "unsupported field"),
     ('logName != "x"', "unexpected input"),
     ('logName:"x" AND', "expected word"),
     ('logName:"x" logName:"y"', "unexpected 'logName'"),

@@ -1,0 +1,20 @@
+{
+  "name": "mitre_t1074_002_bulk_object_staging",
+  "description": "MITRE ATT&CK T1074.002 Remote Data Staging: Burst of object writes by one principal (collection)",
+  "filter": "protoPayload.methodName=\"storage.objects.create\"",
+  "metricDescriptor": {
+    "metricKind": "DELTA",
+    "valueType": "INT64",
+    "unit": "1",
+    "labels": [
+      {
+        "key": "principal",
+        "valueType": "STRING",
+        "description": "Value of protoPayload.authenticationInfo.principalEmail"
+      }
+    ]
+  },
+  "labelExtractors": {
+    "principal": "EXTRACT(protoPayload.authenticationInfo.principalEmail)"
+  }
+}

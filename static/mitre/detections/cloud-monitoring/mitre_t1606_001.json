@@ -10,7 +10,7 @@
   },
   "conditions": [
     {
-      "displayName": "T1606.001 audit log match",
+      "displayName": "T1606.001 log match",
       "conditionMatchedLog": {
         "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"GenerateAccessToken\")",
         "labelExtractors": {

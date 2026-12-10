@@ -1,0 +1,46 @@
+name: "mitre_t1580_infrastructure_enumeration"
+title: "GCP T1580 Burst of compute and network inventory calls (events)"
+id: "d23d3fe0-e221-56a2-983a-e5582411e1e2"
+status: "experimental"
+description: "Detects activity for MITRE ATT&CK T1580 Cloud Infrastructure Discovery: Burst of compute and network inventory calls (discovery)."
+references:
+  - "https://attack.mitre.org/techniques/T1580/"
+author: "gcp-mitre-attack"
+date: 2026-12-10
+tags:
+  - "attack.discovery"
+  - "attack.t1580"
+logsource:
+  product: "gcp"
+  service: "gcp.audit"
+detection:
+  selection_1:
+    protoPayload.methodName|re: "^v1.compute.(instances|networks|subnetworks|firewalls|disks|snapshots|routes).(list|aggregatedList)$"
+  condition: "selection_1"
+falsepositives:
+  - "Legitimate administrative activity; tune by principal, project or resource."
+level: "informational"
+---
+title: "GCP T1580 Burst of compute and network inventory calls"
+id: "6eba9318-c992-5164-a063-8d1bad61b1ac"
+status: "experimental"
+description: "Detects MITRE ATT&CK T1580 Cloud Infrastructure Discovery: Burst of compute and network inventory calls (discovery): at least 30 events per protoPayload.authenticationInfo.principalEmail within 10m."
+references:
+  - "https://attack.mitre.org/techniques/T1580/"
+author: "gcp-mitre-attack"
+date: 2026-12-10
+tags:
+  - "attack.discovery"
+  - "attack.t1580"
+correlation:
+  type: "event_count"
+  rules:
+    - "mitre_t1580_infrastructure_enumeration"
+  group-by:
+    - "protoPayload.authenticationInfo.principalEmail"
+  timespan: "10m"
+  condition:
+    gte: 30
+falsepositives:
+  - "Legitimate administrative activity; tune by principal, project or resource."
+level: "medium"

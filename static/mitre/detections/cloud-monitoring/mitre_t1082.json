@@ -10,7 +10,7 @@
   },
   "conditions": [
     {
-      "displayName": "T1082 audit log match",
+      "displayName": "T1082 log match",
       "conditionMatchedLog": {
         "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"v1.compute.instances.list\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"v1.compute.zones.list\")",
         "labelExtractors": {

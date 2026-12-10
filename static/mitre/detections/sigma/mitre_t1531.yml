@@ -1,7 +1,7 @@
 title: "GCP T1531 Account Access Removal"
 id: "3418c00e-8122-5fc6-8d79-28deea0e597b"
 status: "experimental"
-description: "Detects Cloud Audit Log activity for MITRE ATT&CK T1531 Account Access Removal (impact)."
+description: "Detects activity for MITRE ATT&CK T1531 Account Access Removal (impact)."
 references:
   - "https://attack.mitre.org/techniques/T1531/"
 author: "gcp-mitre-attack"

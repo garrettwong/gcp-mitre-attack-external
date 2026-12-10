@@ -4,12 +4,13 @@
 [![MITRE ATT&CK](https://img.shields.io/badge/MITRE-ATT%26CK-FF6600)](https://attack.mitre.org/matrices/enterprise/cloud/iaas/)
 [![tests](https://github.com/garrettwong/gcp-mitre-attack-external/actions/workflows/tests.yml/badge.svg)](https://github.com/garrettwong/gcp-mitre-attack-external/actions/workflows/tests.yml)
 [![ATT&CK IaaS coverage](https://img.shields.io/badge/ATT%26CK%20IaaS%20coverage-104%2F104-34a853)](static/mitre/coverage-matrix.md)
+[![Detections](https://img.shields.io/badge/detections-80%20SCC%20%2B%2024%20custom-4285f4)](static/mitre/coverage-matrix.md)
 
 This repository provides a comprehensive framework for simulating, detecting, and preventing MITRE ATT&CK techniques within Google Cloud Platform (GCP). It was originally inspired by the fwd:cloudsec talk ["OH CR&P! I think we've been breached"](https://fwdcloudsec.org/speakers.html#oh-crp).
 
 ## 🎯 Core Objectives
 
-1.  **Demonstrate Coverage:** Map all 104 active MITRE ATT&CK (v19.1) IaaS techniques to GCP-native controls: Organization Policies (prevention), Security Command Center (detection) and Cloud Audit Logs (telemetry). See the [coverage matrix](static/mitre/coverage-matrix.md).
+1.  **Demonstrate Coverage:** Map all 104 active MITRE ATT&CK (v19.1) IaaS techniques to GCP-native controls: Organization Policies (prevention), Security Command Center plus custom log-based detections where SCC has no detector (detection), and Cloud Audit Logs (telemetry). See the [coverage matrix](static/mitre/coverage-matrix.md).
 2.  **Comparative Analysis:** Contrast "Default/Vulnerable" configurations against "Hardened/Secure" best practices.
 3.  **Active Simulation:** Provide executable bash scripts that simulate TTPs to verify telemetry and detection.
 4.  **Visual Reporting:** Automatically generate a visual dashboard of security posture and simulation results.
@@ -130,13 +131,19 @@ PROJECT_ID=my-proj ./scripts/deploy_alert_policies.sh  # deploy alert policies
 
 ## 🚨 Detections & alerting
 
-Every technique has one detection, written once as a Cloud Logging filter over the audit
-telemetry in the manifest. `make artifacts` exports it to
+Every technique has a detection written as a Cloud Logging filter over the audit telemetry
+in the manifest. The 24 techniques with no built-in Security Command Center detector also get
+a **custom detection**: a single-event match (for example, a packet mirroring policy created,
+a snapshot deleted, a folder moved) or a per-principal threshold (for example, 20 compute
+inventory calls in 10 minutes, or 5 MFA codes in 10 minutes). Threshold rules become a labelled
+log-based metric plus a PromQL alert policy, a Sigma `event_count` correlation, a YARA-L
+`match … over` rule and a Splunk `stats count` search. `make artifacts` exports every detection to
 [`static/mitre/detections/`](static/mitre/detections/):
 
 | Directory | Format | Use it with |
 |---|---|---|
-| `cloud-monitoring/` | Cloud Monitoring log-based `AlertPolicy` JSON | `scripts/deploy_alert_policies.sh` |
+| `cloud-monitoring/` | Cloud Monitoring `AlertPolicy` JSON (log match or PromQL threshold) | `scripts/deploy_alert_policies.sh` |
+| `log-metrics/` | Labelled `LogMetric` JSON for threshold rules | `scripts/deploy_alert_policies.sh` |
 | `sigma/` | [Sigma](https://sigmahq.io/) rules (`product: gcp`, `service: gcp.audit`) | any Sigma backend |
 | `yara-l/` | YARA-L 2.0 rules over UDM (`GCP_CLOUDAUDIT`) | Google Security Operations |
 | `splunk/savedsearches.conf` | Splunk saved searches | Splunk Add-on for Google Cloud Platform |
@@ -151,8 +158,11 @@ NOTIFICATION_CHANNELS=projects/my-proj/notificationChannels/123 \
 ./scripts/deploy_alert_policies.sh                 # or pass rule names, e.g. mitre_t1098_004
 ```
 
-The test suite parses every filter and checks that each technique's detection actually
-**fires** on the audit logs its simulation emits. It also checks that the Sigma, YARA-L and
+The test suite parses every filter and checks that each technique's detections actually
+**fire** on the logs its simulation emits. Guest-level rules such as `tcpdump` (T1040) or
+`netstat` (T1049) read Ops Agent `auditd` records, which the simulator produces for
+`gcloud compute ssh --command`. The load balancer flood rule (T1499.003) is checked against
+sample request-log entries. It also checks that the Sigma, YARA-L and
 Splunk translations are well-formed. Field mappings for the non-Google back ends live in
 `FIELDS` in `scripts/logging_filter.py`; check them against your parser or pipeline.
 

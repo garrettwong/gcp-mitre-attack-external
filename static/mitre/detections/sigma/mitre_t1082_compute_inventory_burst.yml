@@ -1,0 +1,46 @@
+name: "mitre_t1082_compute_inventory_burst"
+title: "GCP T1082 Burst of Compute Engine inventory calls (events)"
+id: "3cd08d7e-3206-5b5e-9433-240eeb698d59"
+status: "experimental"
+description: "Detects activity for MITRE ATT&CK T1082 System Information Discovery: Burst of Compute Engine inventory calls (discovery)."
+references:
+  - "https://attack.mitre.org/techniques/T1082/"
+author: "gcp-mitre-attack"
+date: 2026-12-10
+tags:
+  - "attack.discovery"
+  - "attack.t1082"
+logsource:
+  product: "gcp"
+  service: "gcp.audit"
+detection:
+  selection_1:
+    protoPayload.methodName|re: "^v1.compute.(instances|zones|regions|machineTypes).(list|aggregatedList)$"
+  condition: "selection_1"
+falsepositives:
+  - "Legitimate administrative activity; tune by principal, project or resource."
+level: "informational"
+---
+title: "GCP T1082 Burst of Compute Engine inventory calls"
+id: "fe3cd0e9-c0b9-5529-b06d-dbae9e21bd9e"
+status: "experimental"
+description: "Detects MITRE ATT&CK T1082 System Information Discovery: Burst of Compute Engine inventory calls (discovery): at least 20 events per protoPayload.authenticationInfo.principalEmail within 10m."
+references:
+  - "https://attack.mitre.org/techniques/T1082/"
+author: "gcp-mitre-attack"
+date: 2026-12-10
+tags:
+  - "attack.discovery"
+  - "attack.t1082"
+correlation:
+  type: "event_count"
+  rules:
+    - "mitre_t1082_compute_inventory_burst"
+  group-by:
+    - "protoPayload.authenticationInfo.principalEmail"
+  timespan: "10m"
+  condition:
+    gte: 20
+falsepositives:
+  - "Legitimate administrative activity; tune by principal, project or resource."
+level: "medium"

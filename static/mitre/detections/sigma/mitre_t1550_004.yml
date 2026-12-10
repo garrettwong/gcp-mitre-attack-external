@@ -1,7 +1,7 @@
 title: "GCP T1550.004 Web Session Cookie"
 id: "b29d9e3d-16cb-5fd7-aeb2-243cac1ffd85"
 status: "experimental"
-description: "Detects Cloud Audit Log activity for MITRE ATT&CK T1550.004 Web Session Cookie (lateral-movement)."
+description: "Detects activity for MITRE ATT&CK T1550.004 Web Session Cookie (lateral-movement)."
 references:
   - "https://attack.mitre.org/techniques/T1550/004/"
 author: "gcp-mitre-attack"

@@ -1,0 +1,46 @@
+name: "mitre_t1074_002_bulk_object_staging"
+title: "GCP T1074.002 Burst of object writes by one principal (events)"
+id: "330b7cdd-c371-5251-a9a0-8a199b82bc26"
+status: "experimental"
+description: "Detects activity for MITRE ATT&CK T1074.002 Remote Data Staging: Burst of object writes by one principal (collection)."
+references:
+  - "https://attack.mitre.org/techniques/T1074/002/"
+author: "gcp-mitre-attack"
+date: 2026-12-10
+tags:
+  - "attack.collection"
+  - "attack.t1074.002"
+logsource:
+  product: "gcp"
+  service: "gcp.audit"
+detection:
+  selection_1:
+    protoPayload.methodName: "storage.objects.create"
+  condition: "selection_1"
+falsepositives:
+  - "Legitimate administrative activity; tune by principal, project or resource."
+level: "informational"
+---
+title: "GCP T1074.002 Burst of object writes by one principal"
+id: "037c51d5-0e53-5b68-9db5-7806ce930ec9"
+status: "experimental"
+description: "Detects MITRE ATT&CK T1074.002 Remote Data Staging: Burst of object writes by one principal (collection): at least 50 events per protoPayload.authenticationInfo.principalEmail within 10m."
+references:
+  - "https://attack.mitre.org/techniques/T1074/002/"
+author: "gcp-mitre-attack"
+date: 2026-12-10
+tags:
+  - "attack.collection"
+  - "attack.t1074.002"
+correlation:
+  type: "event_count"
+  rules:
+    - "mitre_t1074_002_bulk_object_staging"
+  group-by:
+    - "protoPayload.authenticationInfo.principalEmail"
+  timespan: "10m"
+  condition:
+    gte: 50
+falsepositives:
+  - "Legitimate administrative activity; tune by principal, project or resource."
+level: "medium"

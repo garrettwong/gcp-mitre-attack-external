@@ -1,7 +1,7 @@
 title: "GCP T1074.002 Remote Data Staging"
 id: "d6547dbf-3bb8-5ac0-8d31-d7ac9a49fc0b"
 status: "experimental"
-description: "Detects Cloud Audit Log activity for MITRE ATT&CK T1074.002 Remote Data Staging (collection)."
+description: "Detects activity for MITRE ATT&CK T1074.002 Remote Data Staging (collection)."
 references:
   - "https://attack.mitre.org/techniques/T1074/002/"
 author: "gcp-mitre-attack"

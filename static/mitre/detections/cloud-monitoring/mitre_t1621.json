@@ -10,7 +10,7 @@
   },
   "conditions": [
     {
-      "displayName": "T1621 audit log match",
+      "displayName": "T1621 log match",
       "conditionMatchedLog": {
         "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.cloud.identitytoolkit.v1.AuthenticationService.SendVerificationCode\")",
         "labelExtractors": {

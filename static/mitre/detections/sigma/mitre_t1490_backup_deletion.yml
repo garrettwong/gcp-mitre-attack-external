@@ -1,0 +1,23 @@
+title: "GCP T1490 Snapshot, snapshot schedule or backup deleted"
+id: "7ee4040d-fc15-5390-9155-5a13d3f8ea55"
+status: "experimental"
+description: "Detects activity for MITRE ATT&CK T1490 Inhibit System Recovery: Snapshot, snapshot schedule or backup deleted (impact)."
+references:
+  - "https://attack.mitre.org/techniques/T1490/"
+author: "gcp-mitre-attack"
+date: 2026-12-10
+tags:
+  - "attack.impact"
+  - "attack.t1490"
+logsource:
+  product: "gcp"
+  service: "gcp.audit"
+detection:
+  selection_1:
+    protoPayload.methodName|re: "^(v1.compute.snapshots.delete|v1.compute.resourcePolicies.delete|v1.compute.disks.removeResourcePolicies|cloudsql.backupRuns.delete)$"
+  selection_2:
+    protoPayload.authenticationInfo.principalEmail|contains: "compute-system.iam.gserviceaccount.com"
+  condition: "selection_1 and not selection_2"
+falsepositives:
+  - "Legitimate administrative activity; tune by principal, project or resource."
+level: "critical"

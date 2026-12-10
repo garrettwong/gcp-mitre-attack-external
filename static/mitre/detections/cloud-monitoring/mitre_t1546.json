@@ -10,7 +10,7 @@
   },
   "conditions": [
     {
-      "displayName": "T1546 audit log match",
+      "displayName": "T1546 log match",
       "conditionMatchedLog": {
         "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"storage.notifications.insert\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.pubsub.v1.Publisher.CreateTopic\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.pubsub.v1.Subscriber.CreateSubscription\")",
         "labelExtractors": {

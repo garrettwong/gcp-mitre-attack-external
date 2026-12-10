@@ -1,7 +1,7 @@
 title: "GCP T1190 Exploit Public-Facing Application"
 id: "e6b45749-5fd2-54b0-ac20-c61d2b45a240"
 status: "experimental"
-description: "Detects Cloud Audit Log activity for MITRE ATT&CK T1190 Exploit Public-Facing Application (initial-access)."
+description: "Detects activity for MITRE ATT&CK T1190 Exploit Public-Facing Application (initial-access)."
 references:
   - "https://attack.mitre.org/techniques/T1190/"
 author: "gcp-mitre-attack"

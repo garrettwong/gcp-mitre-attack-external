@@ -25,7 +25,7 @@
       "tactic": "exfiltration",
       "score": 100,
       "color": "#34a853",
-      "comment": "Prevent: iam; Audit: v1.compute.packetMirrorings.insert",
+      "comment": "Prevent: iam; Detect: Packet mirroring policy created or changed (custom); Audit: v1.compute.packetMirrorings.insert",
       "enabled": true,
       "metadata": [
         {
@@ -120,7 +120,7 @@
       "tactic": "credential-access",
       "score": 100,
       "color": "#34a853",
-      "comment": "Prevent: constraints/compute.requireOsLogin, network; Audit: v1.compute.instances.get",
+      "comment": "Prevent: constraints/compute.requireOsLogin, network; Detect: Packet capture tool run on a VM (custom); Audit: v1.compute.instances.get",
       "enabled": true,
       "metadata": [
         {
@@ -139,7 +139,7 @@
       "tactic": "discovery",
       "score": 100,
       "color": "#34a853",
-      "comment": "Prevent: constraints/compute.requireOsLogin, network; Audit: v1.compute.instances.get",
+      "comment": "Prevent: constraints/compute.requireOsLogin, network; Detect: Packet capture tool run on a VM (custom); Audit: v1.compute.instances.get",
       "enabled": true,
       "metadata": [
         {
@@ -196,7 +196,7 @@
       "tactic": "discovery",
       "score": 100,
       "color": "#34a853",
-      "comment": "Prevent: iam; Audit: v1.compute.firewalls.list, v1.compute.networks.list",
+      "comment": "Prevent: iam; Detect: Network connection enumeration on a VM (custom); Audit: v1.compute.firewalls.list, v1.compute.networks.list",
       "enabled": true,
       "metadata": [
         {
@@ -291,7 +291,7 @@
       "tactic": "collection",
       "score": 100,
       "color": "#34a853",
-      "comment": "Prevent: vpc_service_controls, constraints/storage.publicAccessPrevention; Audit: storage.buckets.create, storage.objects.create",
+      "comment": "Prevent: vpc_service_controls, constraints/storage.publicAccessPrevention; Detect: Storage bucket created by a user account (custom); Audit: storage.buckets.create, storage.objects.create",
       "enabled": true,
       "metadata": [
         {
@@ -310,7 +310,7 @@
       "tactic": "collection",
       "score": 100,
       "color": "#34a853",
-      "comment": "Prevent: vpc_service_controls, constraints/storage.publicAccessPrevention; Audit: storage.buckets.create, storage.objects.create",
+      "comment": "Prevent: vpc_service_controls, constraints/storage.publicAccessPrevention; Detect: Burst of object writes by one principal (custom); Audit: storage.buckets.create, storage.objects.create",
       "enabled": true,
       "metadata": [
         {
@@ -557,7 +557,7 @@
       "tactic": "discovery",
       "score": 100,
       "color": "#34a853",
-      "comment": "Prevent: constraints/compute.disableGuestAttributesAccess, iam; Audit: v1.compute.instances.list, v1.compute.zones.list",
+      "comment": "Prevent: constraints/compute.disableGuestAttributesAccess, iam; Detect: Burst of Compute Engine inventory calls (custom); Audit: v1.compute.instances.list, v1.compute.zones.list",
       "enabled": true,
       "metadata": [
         {
@@ -842,7 +842,7 @@
       "tactic": "collection",
       "score": 100,
       "color": "#34a853",
-      "comment": "Prevent: vpc_service_controls, constraints/storage.uniformBucketLevelAccess; Audit: storage.objects.list, storage.objects.create",
+      "comment": "Prevent: vpc_service_controls, constraints/storage.uniformBucketLevelAccess; Detect: Burst of object reads and listings by one principal (custom); Audit: storage.objects.list, storage.objects.create",
       "enabled": true,
       "metadata": [
         {
@@ -937,7 +937,7 @@
       "tactic": "discovery",
       "score": 100,
       "color": "#34a853",
-      "comment": "Prevent: iam; Audit: google.cloud.orgpolicy.v2.OrgPolicy.ListPolicies",
+      "comment": "Prevent: iam; Detect: Organization Policy enumeration (custom); Audit: google.cloud.orgpolicy.v2.OrgPolicy.ListPolicies",
       "enabled": true,
       "metadata": [
         {
@@ -1013,7 +1013,7 @@
       "tactic": "collection",
       "score": 100,
       "color": "#34a853",
-      "comment": "Prevent: iam, vpc_service_controls; Audit: google.devtools.artifactregistry.v1.ArtifactRegistry.ListPackages, google.devtools.artifactregistry.v1.ArtifactRegistry.ListRepositories",
+      "comment": "Prevent: iam, vpc_service_controls; Detect: Artifact Registry enumeration (custom); Audit: google.devtools.artifactregistry.v1.ArtifactRegistry.ListPackages, google.devtools.artifactregistry.v1.ArtifactRegistry.ListRepositories",
       "enabled": true,
       "metadata": [
         {
@@ -1108,7 +1108,7 @@
       "tactic": "impact",
       "score": 100,
       "color": "#34a853",
-      "comment": "Prevent: configuration; Audit: v1.compute.instances.stop",
+      "comment": "Prevent: configuration; Detect: Several workloads stopped or disabled by one principal (custom); Audit: v1.compute.instances.stop",
       "enabled": true,
       "metadata": [
         {
@@ -1127,7 +1127,7 @@
       "tactic": "impact",
       "score": 100,
       "color": "#34a853",
-      "comment": "Prevent: constraints/storage.softDeletePolicySeconds, configuration; Audit: v1.compute.snapshots.delete, v1.compute.disks.createSnapshot",
+      "comment": "Prevent: constraints/storage.softDeletePolicySeconds, configuration; Detect: Snapshot, snapshot schedule or backup deleted (custom); Audit: v1.compute.snapshots.delete, v1.compute.disks.createSnapshot",
       "enabled": true,
       "metadata": [
         {
@@ -1336,7 +1336,7 @@
       "tactic": "impact",
       "score": 100,
       "color": "#34a853",
-      "comment": "Prevent: cloud_armor; Audit: v1.compute.firewalls.insert",
+      "comment": "Prevent: cloud_armor; Detect: Flood of throttled or failed load balancer requests from one client (custom); Audit: v1.compute.firewalls.insert",
       "enabled": true,
       "metadata": [
         {
@@ -1374,7 +1374,7 @@
       "tactic": "discovery",
       "score": 100,
       "color": "#34a853",
-      "comment": "Prevent: constraints/gcp.restrictServiceUsage; Audit: google.api.serviceusage.v1.ServiceUsage.ListServices, google.devtools.artifactregistry.v1.ArtifactRegistry.ListRepositories",
+      "comment": "Prevent: constraints/gcp.restrictServiceUsage; Detect: Enabled-service and artifact enumeration (custom); Audit: google.api.serviceusage.v1.ServiceUsage.ListServices, google.devtools.artifactregistry.v1.ArtifactRegistry.ListRepositories",
       "enabled": true,
       "metadata": [
         {
@@ -1393,7 +1393,7 @@
       "tactic": "discovery",
       "score": 100,
       "color": "#34a853",
-      "comment": "Prevent: iam; Audit: v1.compute.firewalls.list, v1.compute.securityPolicies.delete",
+      "comment": "Prevent: iam; Detect: Security control enumeration (SCC, Cloud Armor, firewalls, log sinks, perimeters) (custom); Audit: v1.compute.firewalls.list, v1.compute.securityPolicies.delete",
       "enabled": true,
       "metadata": [
         {
@@ -1431,7 +1431,7 @@
       "tactic": "discovery",
       "score": 100,
       "color": "#34a853",
-      "comment": "Prevent: constraints/gcp.restrictServiceUsage, vpc_service_controls; Audit: google.api.serviceusage.v1.ServiceUsage.ListServices, storage.buckets.list",
+      "comment": "Prevent: constraints/gcp.restrictServiceUsage, vpc_service_controls; Detect: Cloud service enumeration (custom); Audit: google.api.serviceusage.v1.ServiceUsage.ListServices, storage.buckets.list",
       "enabled": true,
       "metadata": [
         {
@@ -1488,7 +1488,7 @@
       "tactic": "impact",
       "score": 100,
       "color": "#34a853",
-      "comment": "Prevent: iam; Audit: google.iam.admin.v1.DeleteServiceAccount",
+      "comment": "Prevent: iam; Detect: Service account deleted or disabled by a user account (custom); Audit: google.iam.admin.v1.DeleteServiceAccount",
       "enabled": true,
       "metadata": [
         {
@@ -1754,7 +1754,7 @@
       "tactic": "credential-access",
       "score": 100,
       "color": "#34a853",
-      "comment": "Prevent: iam, constraints/gcp.restrictNonCmekServices; Audit: google.cloud.secretmanager.v1.SecretManagerService.AccessSecretVersion",
+      "comment": "Prevent: iam, constraints/gcp.restrictNonCmekServices; Detect: Secret Manager secret read by a user account (custom); Audit: google.cloud.secretmanager.v1.SecretManagerService.AccessSecretVersion",
       "enabled": true,
       "metadata": [
         {
@@ -1773,7 +1773,7 @@
       "tactic": "credential-access",
       "score": 100,
       "color": "#34a853",
-      "comment": "Prevent: iam, vpc_service_controls; Audit: google.cloud.secretmanager.v1.SecretManagerService.AccessSecretVersion, google.cloud.secretmanager.v1.SecretManagerService.ListSecrets",
+      "comment": "Prevent: iam, vpc_service_controls; Detect: Burst of Secret Manager reads by one principal (custom); Audit: google.cloud.secretmanager.v1.SecretManagerService.AccessSecretVersion, google.cloud.secretmanager.v1.SecretManagerService.ListSecrets",
       "enabled": true,
       "metadata": [
         {
@@ -2077,7 +2077,7 @@
       "tactic": "defense-impairment",
       "score": 100,
       "color": "#34a853",
-      "comment": "Prevent: configuration, iam; Audit: v1.compute.instances.delete",
+      "comment": "Prevent: configuration, iam; Detect: Several VM instances deleted by one principal (custom); Audit: v1.compute.instances.delete",
       "enabled": true,
       "metadata": [
         {
@@ -2134,7 +2134,7 @@
       "tactic": "discovery",
       "score": 100,
       "color": "#34a853",
-      "comment": "Prevent: iam; Audit: v1.compute.instances.list, v1.compute.networks.list, v1.compute.firewalls.list",
+      "comment": "Prevent: iam; Detect: Burst of compute and network inventory calls (custom); Audit: v1.compute.instances.list, v1.compute.networks.list, v1.compute.firewalls.list",
       "enabled": true,
       "metadata": [
         {
@@ -2210,7 +2210,7 @@
       "tactic": "discovery",
       "score": 100,
       "color": "#34a853",
-      "comment": "Prevent: constraints/gcp.resourceLocations; Audit: v1.compute.zones.list, v1.compute.regions.list",
+      "comment": "Prevent: constraints/gcp.resourceLocations; Detect: Zone and region enumeration (custom); Audit: v1.compute.zones.list, v1.compute.regions.list",
       "enabled": true,
       "metadata": [
         {
@@ -2248,7 +2248,7 @@
       "tactic": "credential-access",
       "score": 100,
       "color": "#34a853",
-      "comment": "Prevent: iam, identity_platform; Audit: google.cloud.identitytoolkit.v1.AuthenticationService.SendVerificationCode",
+      "comment": "Prevent: iam, identity_platform; Detect: Flood of MFA verification codes (custom); Audit: google.cloud.identitytoolkit.v1.AuthenticationService.SendVerificationCode",
       "enabled": true,
       "metadata": [
         {
@@ -2324,7 +2324,7 @@
       "tactic": "defense-impairment",
       "score": 100,
       "color": "#34a853",
-      "comment": "Prevent: iam, tags; Audit: MoveFolder, CreateFolder",
+      "comment": "Prevent: iam, tags; Detect: Folder or project moved in the resource hierarchy (custom); Audit: MoveFolder, CreateFolder",
       "enabled": true,
       "metadata": [
         {
@@ -2343,7 +2343,7 @@
       "tactic": "discovery",
       "score": 100,
       "color": "#34a853",
-      "comment": "Prevent: iam; Audit: v1.compute.disks.list",
+      "comment": "Prevent: iam; Detect: Disk, snapshot and image enumeration (custom); Audit: v1.compute.disks.list",
       "enabled": true,
       "metadata": [
         {

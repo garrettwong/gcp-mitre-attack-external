@@ -10,7 +10,7 @@
   },
   "conditions": [
     {
-      "displayName": "T1485.001 audit log match",
+      "displayName": "T1485.001 log match",
       "conditionMatchedLog": {
         "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"storage.buckets.update\")",
         "labelExtractors": {

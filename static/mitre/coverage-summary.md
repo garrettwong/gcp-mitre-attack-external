@@ -30,9 +30,13 @@ The objective is to reach full coverage (Prevention and Detection) by:
 ## Current State: 100% of the IaaS matrix
 All 104 active ATT&CK v19.1 IaaS techniques now have:
 - an **active simulation** in `scripts/mappings/` that runs against real GCP or offline;
-- a **preventive control** and a **detection** (an SCC finding and/or an alertable Cloud Audit Log method) in
-  [`gcp-coverage-manifest.json`](gcp-coverage-manifest.json);
-- a **test** proving the simulation emits the telemetry its detection depends on.
+- a **preventive control** and a **detection** in [`gcp-coverage-manifest.json`](gcp-coverage-manifest.json):
+  a built-in Security Command Center detector (80 techniques) or, where Google Cloud has none, a
+  **custom log-based detection** (24 techniques: single-event matches and per-principal thresholds);
+- an alertable Cloud Audit Log method, exported as alert policies, Sigma, YARA-L and Splunk rules in
+  [`detections/`](detections/);
+- a **test** proving the simulation emits the telemetry its detections depend on, and that each
+  detection's filter fires on it.
 
 The scenario scripts (`*b.attack.sh`) assert that the hardened project blocks each attack step with
 `expect_blocked`. The [coverage matrix](coverage-matrix.md) and the ATT&CK Navigator layer

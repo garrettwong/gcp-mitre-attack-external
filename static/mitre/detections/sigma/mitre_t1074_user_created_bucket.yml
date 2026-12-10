@@ -1,0 +1,23 @@
+title: "GCP T1074 Storage bucket created by a user account"
+id: "e0342da7-3f00-5c5c-9eb0-d0756ab6ac7f"
+status: "experimental"
+description: "Detects activity for MITRE ATT&CK T1074 Data Staged: Storage bucket created by a user account (collection)."
+references:
+  - "https://attack.mitre.org/techniques/T1074/"
+author: "gcp-mitre-attack"
+date: 2026-12-10
+tags:
+  - "attack.collection"
+  - "attack.t1074"
+logsource:
+  product: "gcp"
+  service: "gcp.audit"
+detection:
+  selection_1:
+    protoPayload.methodName: "storage.buckets.create"
+  selection_2:
+    protoPayload.authenticationInfo.principalEmail|contains: "gserviceaccount.com"
+  condition: "selection_1 and not selection_2"
+falsepositives:
+  - "Legitimate administrative activity; tune by principal, project or resource."
+level: "medium"

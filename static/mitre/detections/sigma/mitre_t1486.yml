@@ -1,7 +1,7 @@
 title: "GCP T1486 Data Encrypted for Impact"
 id: "1488f2cb-9c68-52b2-ac25-9b7bbad3ecd0"
 status: "experimental"
-description: "Detects Cloud Audit Log activity for MITRE ATT&CK T1486 Data Encrypted for Impact (impact)."
+description: "Detects activity for MITRE ATT&CK T1486 Data Encrypted for Impact (impact)."
 references:
   - "https://attack.mitre.org/techniques/T1486/"
 author: "gcp-mitre-attack"

@@ -10,7 +10,7 @@
   },
   "conditions": [
     {
-      "displayName": "T1098 audit log match",
+      "displayName": "T1098 log match",
       "conditionMatchedLog": {
         "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.admin.v1.SetIAMPolicy\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.admin.v1.CreateServiceAccount\")",
         "labelExtractors": {

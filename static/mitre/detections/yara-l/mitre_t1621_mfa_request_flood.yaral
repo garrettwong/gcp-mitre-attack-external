@@ -1,0 +1,23 @@
+rule mitre_t1621_mfa_request_flood {
+  meta:
+    author = "gcp-mitre-attack"
+    description = "MITRE ATT&CK T1621 Multi-Factor Authentication Request Generation: Flood of MFA verification codes (credential-access)"
+    reference = "https://attack.mitre.org/techniques/T1621/"
+    mitre_attack_tactic = "credential-access"
+    mitre_attack_technique = "T1621"
+    severity = "High"
+    source = "static/mitre/gcp-coverage-manifest.json"
+
+  events:
+    $e.metadata.product_event_type = "google.cloud.identitytoolkit.v1.AuthenticationService.SendVerificationCode"
+    $group = $e.target.resource.name
+
+  match:
+    $group over 10m
+
+  outcome:
+    $event_count = count_distinct($e.metadata.id)
+
+  condition:
+    #e >= 5
+}

@@ -10,7 +10,7 @@
   },
   "conditions": [
     {
-      "displayName": "T1531 audit log match",
+      "displayName": "T1531 log match",
       "conditionMatchedLog": {
         "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.admin.v1.DeleteServiceAccount\")",
         "labelExtractors": {

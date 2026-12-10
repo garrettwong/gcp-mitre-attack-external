@@ -10,7 +10,7 @@
   },
   "conditions": [
     {
-      "displayName": "T1666 audit log match",
+      "displayName": "T1666 log match",
       "conditionMatchedLog": {
         "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"MoveFolder\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"CreateFolder\")",
         "labelExtractors": {

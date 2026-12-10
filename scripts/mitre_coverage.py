@@ -5,7 +5,9 @@ The coverage manifest (static/mitre/gcp-coverage-manifest.json) maps every
 active ATT&CK IaaS technique to:
 
 * prevention  - Organization Policy constraints and other preventive controls
-* detection   - Security Command Center finding categories
+* detection   - Security Command Center finding categories, plus custom
+                log-based detections (single-event or threshold) where Google
+                Cloud has no built-in detector
 * telemetry   - Cloud Audit Log methods (and other log sources) that record it
 
 and to the simulation script under scripts/mappings/ that exercises it.
@@ -157,6 +159,19 @@ KNOWN_SCC = {
     }),
 }
 
+CUSTOM_ENGINES = frozenset({"log_match", "log_threshold"})
+SEVERITIES = ("CRITICAL", "ERROR", "WARNING")
+CUSTOM_ID_RE = re.compile(r"^[a-z][a-z0-9_]{2,40}$")
+# Metric label each threshold group-by field is extracted into.
+GROUP_LABELS = {
+    "protoPayload.authenticationInfo.principalEmail": "principal",
+    "protoPayload.resourceName": "resource",
+    "httpRequest.remoteIp": "remote_ip",
+}
+# Log sources the offline simulator emits. Detections over other sources
+# (load balancer request logs) are tested against sample entries instead.
+SIMULATED_LOG_NEEDLES = ("cloudaudit.googleapis.com", "/logs/auditd")
+
 PREVENTION_TYPES = frozenset({
     "org_policy", "iam", "vpc_service_controls", "cloud_armor", "network",
     "configuration", "binary_authorization", "dlp", "tags", "hierarchical_firewall",
@@ -244,6 +259,14 @@ def coverage_level(entry: Dict[str, Any]) -> str:
     return "none"
 
 
+def scc_detections(entry: Dict[str, Any]) -> List[Dict[str, Any]]:
+    return [d for d in entry.get("detection", []) if d.get("type") == "scc"]
+
+
+def custom_detections(entry: Dict[str, Any]) -> List[Dict[str, Any]]:
+    return [d for d in entry.get("detection", []) if d.get("type") == "custom"]
+
+
 def summarize(manifest: Dict[str, Any]) -> Dict[str, Any]:
     techniques = manifest["techniques"]
     levels: Dict[str, int] = {}
@@ -263,7 +286,8 @@ def summarize(manifest: Dict[str, Any]) -> Dict[str, Any]:
         "covered": covered,
         "coverage_percent": round(100.0 * covered / total, 1) if total else 0.0,
         "prevent_and_detect": levels.get("prevent+detect", 0),
-        "scc_detected": sum(1 for e in techniques.values() if e.get("detection")),
+        "scc_detected": sum(1 for e in techniques.values() if scc_detections(e)),
+        "custom_detected": sum(1 for e in techniques.values() if custom_detections(e)),
         "with_org_policy": sum(1 for e in techniques.values()
                                if any(p["type"] == "org_policy" for p in e.get("prevention", []))),
         "levels": levels,
@@ -274,6 +298,42 @@ def summarize(manifest: Dict[str, Any]) -> Dict[str, Any]:
 # ---------------------------------------------------------------------------
 # Validation
 # ---------------------------------------------------------------------------
+
+def validate_custom_detection(d: Dict[str, Any]) -> List[str]:
+    """Problems with one ``{"type": "custom", ...}`` detection."""
+    errors: List[str] = []
+    ident = d.get("id", "")
+    if not isinstance(ident, str) or not CUSTOM_ID_RE.match(ident):
+        errors.append(f"custom detection id {ident!r} must match {CUSTOM_ID_RE.pattern}")
+    label = f"custom detection {ident!r}"
+    if d.get("engine") not in CUSTOM_ENGINES:
+        errors.append(f"{label}: engine must be one of {sorted(CUSTOM_ENGINES)}, got {d.get('engine')!r}")
+    if not d.get("title"):
+        errors.append(f"{label}: needs a title")
+    if d.get("severity") not in SEVERITIES:
+        errors.append(f"{label}: severity must be one of {list(SEVERITIES)}, got {d.get('severity')!r}")
+    try:
+        ast = logging_filter.parse(d.get("filter", ""))
+        logging_filter.to_yaral(ast)
+    except logging_filter.FilterError as exc:
+        errors.append(f"{label}: filter: {exc}")
+    thr = d.get("threshold")
+    if d.get("engine") == "log_threshold":
+        if not isinstance(thr, dict):
+            errors.append(f"{label}: log_threshold needs a threshold")
+        else:
+            count, window, group = thr.get("count"), thr.get("window_seconds"), thr.get("group_by")
+            if not isinstance(count, int) or isinstance(count, bool) or count < 2:
+                errors.append(f"{label}: threshold count must be an integer >= 2")
+            if not isinstance(window, int) or isinstance(window, bool) or not 60 <= window <= 86400 \
+                    or window % 60:
+                errors.append(f"{label}: threshold window_seconds must be a whole number of minutes, 60..86400")
+            if group not in GROUP_LABELS:
+                errors.append(f"{label}: threshold group_by must be one of {sorted(GROUP_LABELS)}")
+    elif thr is not None:
+        errors.append(f"{label}: only log_threshold detections take a threshold")
+    return errors
+
 
 def validate(manifest: Dict[str, Any], attack: Dict[str, Dict[str, Any]],
              root: Path = ROOT) -> List[str]:
@@ -322,10 +382,18 @@ def validate(manifest: Dict[str, Any], attack: Dict[str, Dict[str, Any]],
             elif not p.get("description"):
                 errors.append(f"{where}: {ptype} prevention needs a description")
 
+        if not entry.get("detection"):
+            errors.append(f"{where}: no SCC or custom detection (telemetry alone is not a detection)")
+        custom_ids = set()
         for d in entry.get("detection", []):
             service, category = d.get("service"), d.get("category")
-            if d.get("type") != "scc":
-                errors.append(f"{where}: detection type must be 'scc', got {d.get('type')!r}")
+            if d.get("type") == "custom":
+                errors += [f"{where}: {e}" for e in validate_custom_detection(d)]
+                if d.get("id") in custom_ids:
+                    errors.append(f"{where}: duplicate custom detection id {d.get('id')!r}")
+                custom_ids.add(d.get("id"))
+            elif d.get("type") != "scc":
+                errors.append(f"{where}: detection type must be 'scc' or 'custom', got {d.get('type')!r}")
             elif service not in KNOWN_SCC:
                 errors.append(f"{where}: unknown SCC service {service!r}")
             elif category not in KNOWN_SCC[service]:
@@ -380,7 +448,7 @@ def validate(manifest: Dict[str, Any], attack: Dict[str, Dict[str, Any]],
 # ---------------------------------------------------------------------------
 
 def scc_filter(entry: Dict[str, Any]) -> str:
-    cats = [d["category"] for d in entry.get("detection", [])]
+    cats = [d["category"] for d in scc_detections(entry)]
     return " OR ".join('category="{}"'.format(c.replace('"', '\\"')) for c in cats)
 
 
@@ -397,6 +465,7 @@ def render_report(manifest: Dict[str, Any]) -> str:
         f"* Detected (SCC finding or alertable audit log): **{s['covered']} / {s['total']} ({s['coverage_percent']}%)**",
         f"* Prevent **and** detect: **{s['prevent_and_detect']}**",
         f"* With a built-in Security Command Center detector: **{s['scc_detected']}**",
+        f"* With a custom log-based detection (no built-in detector exists): **{s['custom_detected']}**",
         f"* With an Organization Policy preventive control: **{s['with_org_policy']}**",
         "",
         "| Tactic | Techniques | Detected |",
@@ -410,13 +479,16 @@ def render_report(manifest: Dict[str, Any]) -> str:
         rows = [(tid, e) for tid, e in manifest["techniques"].items() if tac in e["tactics"]]
         if not rows:
             continue
-        lines += [f"## {tac}", "", "| ID | Technique | Prevention | Detection (SCC) | Audit telemetry | Simulation |",
+        lines += [f"## {tac}", "", "| ID | Technique | Prevention | Detection (SCC / custom) | Audit telemetry | Simulation |",
                   "|---|---|---|---|---|---|"]
         for tid, e in sorted(rows, key=lambda r: tid_sort_key(r[0])):
             prev = "<br>".join(
                 f"`{p['constraint']}`" if p["type"] == "org_policy" else f"{p['type']}: {p['description']}"
                 for p in e["prevention"])
-            det = "<br>".join(f"{d['category']} ({_abbr(d['service'])})" for d in e["detection"]) or "log-based alert"
+            det = "<br>".join(
+                f"{d['category']} ({_abbr(d['service'])})" if d["type"] == "scc"
+                else f"{d['title']} (custom, {_engine_label(d)})"
+                for d in e["detection"])
             tel = "<br>".join(f"`{m}`" for m in audit_methods(e))
             script = e["script"]
             lines.append(f"| {tid} | {e['name']} | {prev} | {det} | {tel} | [{Path(script).name}](../../{script}) |")
@@ -427,6 +499,13 @@ def render_report(manifest: Dict[str, Any]) -> str:
             lines.append(f"| {tid} | {info['replaced_by'] or '(deprecated, no replacement)'} | `{info['script']}` |")
         lines.append("")
     return "\n".join(lines)
+
+
+def _engine_label(d: Dict[str, Any]) -> str:
+    if d["engine"] == "log_threshold":
+        t = d["threshold"]
+        return f"≥{t['count']} per {GROUP_LABELS[t['group_by']]} in {t['window_seconds'] // 60} min"
+    return "log match"
 
 
 def _abbr(service: str) -> str:
@@ -445,7 +524,7 @@ def render_navigator(manifest: Dict[str, Any]) -> Dict[str, Any]:
         lvl = coverage_level(e)
         comment = "; ".join(filter(None, [
             "Prevent: " + ", ".join(p.get("constraint") or p["type"] for p in e["prevention"]),
-            "Detect: " + ", ".join(d["category"] for d in e["detection"]) if e["detection"] else "",
+            "Detect: " + ", ".join(d.get("category") or f"{d['title']} (custom)" for d in e["detection"]),
             "Audit: " + ", ".join(audit_methods(e)),
         ]))
         for tac in e["tactics"]:
@@ -499,36 +578,81 @@ def attack_url(tid: str) -> str:
 
 
 def detection_rules(manifest: Dict[str, Any]) -> List[Dict[str, Any]]:
-    """One log-based alert per technique, matching its audit telemetry."""
+    """Every log-based detection, ordered by technique.
+
+    Each technique gets one ``telemetry`` rule matching its audit methods,
+    plus one rule per ``custom`` detection in the manifest. ``kind`` is
+    ``log_match`` (alert on every matching entry) or ``log_threshold``
+    (alert when ``threshold.count`` entries share a ``group_by`` value
+    within ``threshold.window_seconds``)."""
     rules = []
     for tid, e in sorted(manifest["techniques"].items(), key=lambda kv: tid_sort_key(kv[0])):
         clauses = []
         for t in e["telemetry"]:
             if t.get("method"):
                 clauses.append(f'(logName:"{TELEMETRY_LOGS[t["log"]]}" AND protoPayload.methodName="{t["method"]}")')
+        base = f"mitre_{tid.replace('.', '_').lower()}"
         rules.append({
             "technique": tid,
-            "name": f"mitre_{tid.replace('.', '_').lower()}",
+            "name": base,
             "title": f"{tid} {e['name']}",
             "description": f"MITRE ATT&CK {tid} {e['name']} ({', '.join(e['tactics'])})",
             "tactics": list(e["tactics"]),
             "severity": severity(e),
+            "source": "telemetry",
+            "kind": "log_match",
             "filter": " OR ".join(clauses),
         })
+        for d in custom_detections(e):
+            rule = {
+                "technique": tid,
+                "name": f"{base}_{d['id']}",
+                "title": f"{tid} {d['title']}",
+                "description": f"MITRE ATT&CK {tid} {e['name']}: {d['title']} ({', '.join(e['tactics'])})",
+                "tactics": list(e["tactics"]),
+                "severity": d["severity"],
+                "source": "custom",
+                "kind": d["engine"],
+                "filter": d["filter"],
+            }
+            if d["engine"] == "log_threshold":
+                rule["threshold"] = dict(d["threshold"])
+            rules.append(rule)
     return rules
+
+
+def is_simulated(rule: Dict[str, Any]) -> bool:
+    """Whether the offline simulator emits the logs this rule reads (every
+    logName it constrains is an audit or guest auditd log)."""
+    logs = [leaf[3] for leaf in logging_filter.leaves(logging_filter.parse(rule["filter"]))
+            if leaf[1] == "logName"]
+    return all(any(n in str(v) for n in SIMULATED_LOG_NEEDLES) for v in logs)
+
+
+def group_label(rule: Dict[str, Any]) -> str:
+    return GROUP_LABELS[rule["threshold"]["group_by"]]
+
+
+def _window(seconds: int) -> str:
+    return f"{seconds // 3600}h" if seconds % 3600 == 0 else f"{seconds // 60}m"
 
 
 def render_detections_gcloud(rules: Sequence[Dict[str, Any]]) -> str:
     out = ["#!/usr/bin/env bash",
            "# Generated by scripts/mitre_coverage.py detections --format gcloud",
-           "# Creates one log-based metric per MITRE ATT&CK technique. To page on",
+           "# Creates one log-based metric per MITRE ATT&CK detection. To page on",
            "# them, deploy the matching alert policies with",
-           "# scripts/deploy_alert_policies.sh.",
+           "# scripts/deploy_alert_policies.sh (which also creates the labelled",
+           "# metrics that threshold detections need).",
            "set -euo pipefail",
-           'PROJECT_ID="${PROJECT_ID:?set PROJECT_ID}"', ""]
+           'PROJECT_ID="${PROJECT_ID:?set PROJECT_ID}"',
+           'METRIC_DIR="$(cd "$(dirname "$0")/.." && pwd)/static/mitre/detections/log-metrics"', ""]
     for r in rules:
-        flt = r["filter"].replace("'", "'\\''")
         out.append(f"gcloud logging metrics create {r['name']} --project=\"${{PROJECT_ID}}\" \\")
+        if r["kind"] == "log_threshold":
+            out.append(f"    --config-from-file=\"${{METRIC_DIR}}/{r['name']}.json\"")
+            continue
+        flt = r["filter"].replace("'", "'\\''")
         out.append(f"    --description='{r['description']}' \\")
         out.append(f"    --log-filter='{flt}'")
     return "\n".join(out) + "\n"
@@ -537,35 +661,80 @@ def render_detections_gcloud(rules: Sequence[Dict[str, Any]]) -> str:
 # -- Exports for alerting and other SIEMs ------------------------------------
 
 def _rule_doc(rule: Dict[str, Any]) -> str:
-    return (f"**MITRE ATT&CK [{rule['technique']}]({attack_url(rule['technique'])})**: {rule['title']}\n\n"
-            f"Tactics: {', '.join(rule['tactics'])}.\n\n"
-            f"Generated by gcp-mitre-attack from `static/mitre/gcp-coverage-manifest.json`. "
-            f"Matching log filter:\n\n```\n{rule['filter']}\n```")
+    text = (f"**MITRE ATT&CK [{rule['technique']}]({attack_url(rule['technique'])})**: {rule['title']}\n\n"
+            f"Tactics: {', '.join(rule['tactics'])}.\n\n")
+    if rule["kind"] == "log_threshold":
+        t = rule["threshold"]
+        text += (f"Fires when at least {t['count']} matching entries share one `{t['group_by']}` "
+                 f"within {_window(t['window_seconds'])}.\n\n")
+    return text + (f"Generated by gcp-mitre-attack from `static/mitre/gcp-coverage-manifest.json`. "
+                   f"Matching log filter:\n\n```\n{rule['filter']}\n```")
+
+
+def render_log_metric(rule: Dict[str, Any]) -> Dict[str, Any]:
+    """Labelled counter LogMetric a threshold rule's alert policy reads
+    (``gcloud logging metrics create --config-from-file``)."""
+    field, label = rule["threshold"]["group_by"], group_label(rule)
+    return {
+        "name": rule["name"],
+        "description": rule["description"],
+        "filter": rule["filter"],
+        "metricDescriptor": {
+            "metricKind": "DELTA", "valueType": "INT64", "unit": "1",
+            "labels": [{"key": label, "valueType": "STRING", "description": f"Value of {field}"}],
+        },
+        "labelExtractors": {label: f"EXTRACT({field})"},
+    }
+
+
+def promql_query(rule: Dict[str, Any]) -> str:
+    t = rule["threshold"]
+    metric = "logging_googleapis_com:user_" + rule["name"]
+    return (f"sum by ({group_label(rule)}) (increase({metric}[{_window(t['window_seconds'])}])) "
+            f">= {t['count']}")
 
 
 def render_alert_policy(rule: Dict[str, Any]) -> Dict[str, Any]:
-    """Cloud Monitoring log-based alert policy (AlertPolicy JSON, as
-    accepted by ``gcloud alpha monitoring policies create --policy-from-file``)."""
+    """Cloud Monitoring alert policy (AlertPolicy JSON, as accepted by
+    ``gcloud alpha monitoring policies create --policy-from-file``):
+    log-based for ``log_match`` rules, PromQL over the rule's log-based
+    metric for ``log_threshold`` rules."""
+    if rule["kind"] == "log_threshold":
+        condition = {
+            "displayName": f"{rule['technique']} threshold",
+            "conditionPrometheusQueryLanguage": {
+                "query": promql_query(rule), "duration": "0s", "evaluationInterval": "60s"},
+        }
+        strategy: Dict[str, Any] = {"autoClose": "1800s"}
+    else:
+        condition = {
+            "displayName": f"{rule['technique']} log match",
+            "conditionMatchedLog": {
+                "filter": rule["filter"],
+                "labelExtractors": _label_extractors(rule),
+            },
+        }
+        # Log-based alerts require a notification rate limit.
+        strategy = {"notificationRateLimit": {"period": "300s"}, "autoClose": "1800s"}
     return {
         "displayName": f"MITRE ATT&CK {rule['title']}",
         "documentation": {"content": _rule_doc(rule), "mimeType": "text/markdown"},
         "userLabels": {"managed_by": "gcp-mitre-attack", "mitre_technique": rule["name"]},
-        "conditions": [{
-            "displayName": f"{rule['technique']} audit log match",
-            "conditionMatchedLog": {
-                "filter": rule["filter"],
-                "labelExtractors": {
-                    "principal": "EXTRACT(protoPayload.authenticationInfo.principalEmail)",
-                    "method": "EXTRACT(protoPayload.methodName)",
-                    "resource": "EXTRACT(protoPayload.resourceName)",
-                },
-            },
-        }],
+        "conditions": [condition],
         "combiner": "OR",
-        # Log-based alerts require a notification rate limit.
-        "alertStrategy": {"notificationRateLimit": {"period": "300s"}, "autoClose": "1800s"},
+        "alertStrategy": strategy,
         "severity": rule["severity"],
         "enabled": True,
+    }
+
+
+def _label_extractors(rule: Dict[str, Any]) -> Dict[str, str]:
+    if "textPayload" in logging_filter.fields(logging_filter.parse(rule["filter"])):
+        return {"instance_id": "EXTRACT(resource.labels.instance_id)", "command": "EXTRACT(textPayload)"}
+    return {
+        "principal": "EXTRACT(protoPayload.authenticationInfo.principalEmail)",
+        "method": "EXTRACT(protoPayload.methodName)",
+        "resource": "EXTRACT(protoPayload.resourceName)",
     }
 
 
@@ -606,23 +775,61 @@ def _yaml_scalar(v: Any) -> str:
     return json.dumps(v)
 
 
+def _logsource(rule: Dict[str, Any]) -> Dict[str, str]:
+    flt = rule["filter"]
+    if 'logName:"/logs/auditd"' in flt:
+        return {"product": "linux", "service": "auditd"}
+    if 'logName:"/logs/requests"' in flt:
+        return {"product": "gcp", "service": "gcp.loadbalancing"}
+    return {"product": "gcp", "service": "gcp.audit"}
+
+
 def render_sigma(rule: Dict[str, Any]) -> str:
+    """A Sigma rule; threshold rules add a Sigma ``event_count``
+    correlation over it (a second YAML document)."""
     detection = logging_filter.to_sigma(logging_filter.parse(rule["filter"]))
+    threshold = rule["kind"] == "log_threshold"
     doc = {
         "title": f"GCP {rule['title']}",
         "id": str(uuid.uuid5(RULE_UUID_NAMESPACE, rule["name"])),
         "status": "experimental",
-        "description": f"Detects Cloud Audit Log activity for {rule['description']}.",
+        "description": f"Detects activity for {rule['description']}.",
         "references": [attack_url(rule["technique"])],
         "author": RULE_AUTHOR,
         "date": "@@DATE@@",
         "tags": [f"attack.{t}" for t in rule["tactics"]] + [f"attack.{rule['technique'].lower()}"],
-        "logsource": {"product": "gcp", "service": "gcp.audit"},
+        "logsource": _logsource(rule),
         "detection": detection,
         "falsepositives": ["Legitimate administrative activity; tune by principal, project or resource."],
         "level": SIGMA_LEVEL[rule["severity"]],
     }
-    text = "\n".join(_yaml(doc)) + "\n"
+    docs = [doc]
+    if threshold:
+        doc = {"name": rule["name"], **doc}
+        doc["title"] += " (events)"
+        doc["level"] = "informational"
+        t = rule["threshold"]
+        docs = [doc, {
+            "title": f"GCP {rule['title']}",
+            "id": str(uuid.uuid5(RULE_UUID_NAMESPACE, rule["name"] + "/correlation")),
+            "status": "experimental",
+            "description": f"Detects {rule['description']}: at least {t['count']} events per "
+                           f"{t['group_by']} within {_window(t['window_seconds'])}.",
+            "references": [attack_url(rule["technique"])],
+            "author": RULE_AUTHOR,
+            "date": "@@DATE@@",
+            "tags": doc["tags"],
+            "correlation": {
+                "type": "event_count",
+                "rules": [rule["name"]],
+                "group-by": [t["group_by"]],
+                "timespan": _window(t["window_seconds"]),
+                "condition": {"gte": t["count"]},
+            },
+            "falsepositives": doc["falsepositives"],
+            "level": SIGMA_LEVEL[rule["severity"]],
+        }]
+    text = "---\n".join("\n".join(_yaml(d)) + "\n" for d in docs)
     return text.replace('"@@DATE@@"', SIGMA_DATE)
 
 
@@ -639,7 +846,16 @@ def render_yaral(rule: Dict[str, Any]) -> str:
     ]
     lines = [f"rule {rule['name']} {{", "  meta:"]
     lines += [f"    {k} = {json.dumps(v)}" for k, v in meta]
-    lines += ["", "  events:", f"    {events}", "", "  condition:", "    $e", "}"]
+    lines += ["", "  events:", f"    {events}"]
+    if rule["kind"] == "log_threshold":
+        t = rule["threshold"]
+        udm = logging_filter.FIELDS[t["group_by"]]["yaral"]
+        lines += [f"    $group = $e.{udm}", "", "  match:",
+                  f"    $group over {_window(t['window_seconds'])}", "",
+                  "  outcome:", "    $event_count = count_distinct($e.metadata.id)", "",
+                  "  condition:", f"    #e >= {t['count']}", "}"]
+    else:
+        lines += ["", "  condition:", "    $e", "}"]
     return "\n".join(lines) + "\n"
 
 
@@ -651,15 +867,25 @@ def render_splunk(rules: Sequence[Dict[str, Any]]) -> str:
            ""]
     for r in rules:
         where = logging_filter.to_splunk(logging_filter.parse(r["filter"]))
+        search = f'search = sourcetype="google:gcp:pubsub:message" | where {where} '
+        if r["kind"] == "log_threshold":
+            t = r["threshold"]
+            field = logging_filter.FIELDS[t["group_by"]]["splunk"]
+            minutes = t["window_seconds"] // 60
+            search += (f'| stats count by {field} | where count>={t["count"]} '
+                       f'| eval mitre_technique="{r["technique"]}"')
+            schedule = [f"cron_schedule = */{minutes} * * * *" if minutes < 60 else "cron_schedule = 0 * * * *",
+                        f"dispatch.earliest_time = -{minutes}m"]
+        else:
+            search += (f'| eval mitre_technique="{r["technique"]}" '
+                       "| table _time mitre_technique data.protoPayload.authenticationInfo.principalEmail "
+                       "data.protoPayload.methodName data.protoPayload.resourceName data.textPayload")
+            schedule = ["cron_schedule = */15 * * * *", "dispatch.earliest_time = -15m"]
         out += [
             f"[MITRE ATT&CK {r['title']}]",
             f"description = {r['description']}. {attack_url(r['technique'])}",
-            f'search = sourcetype="google:gcp:pubsub:message" | where {where} '
-            f'| eval mitre_technique="{r["technique"]}" '
-            "| table _time mitre_technique data.protoPayload.authenticationInfo.principalEmail "
-            "data.protoPayload.methodName data.protoPayload.resourceName",
-            "cron_schedule = */15 * * * *",
-            "dispatch.earliest_time = -15m",
+            search,
+            *schedule,
             "dispatch.latest_time = now",
             "enableSched = 1",
             "counttype = number of events",
@@ -677,13 +903,15 @@ def render_detection_exports(rules: Sequence[Dict[str, Any]]) -> Dict[str, str]:
     files: Dict[str, str] = {}
     for r in rules:
         files[f"cloud-monitoring/{r['name']}.json"] = json.dumps(render_alert_policy(r), indent=2) + "\n"
+        if r["kind"] == "log_threshold":
+            files[f"log-metrics/{r['name']}.json"] = json.dumps(render_log_metric(r), indent=2) + "\n"
         files[f"sigma/{r['name']}.yml"] = render_sigma(r)
         files[f"yara-l/{r['name']}.yaral"] = render_yaral(r)
     files["splunk/savedsearches.conf"] = render_splunk(rules)
     return files
 
 
-EXPORT_SUBDIRS = ("cloud-monitoring", "sigma", "yara-l", "splunk")
+EXPORT_SUBDIRS = ("cloud-monitoring", "log-metrics", "sigma", "yara-l", "splunk")
 
 
 def write_detection_exports(rules: Sequence[Dict[str, Any]], outdir: Path) -> List[Path]:
@@ -715,16 +943,18 @@ def method_log_ids(manifest: Dict[str, Any]) -> Dict[str, str]:
 
 
 def simulation_log_entries(events: Sequence[Dict[str, Any]], manifest: Dict[str, Any]) -> List[Dict[str, Any]]:
-    """Simulator audit events as Cloud Logging LogEntries, each written to
-    the audit log (Admin Activity / Data Access) the manifest says its
-    method lands in."""
+    """Simulator events as Cloud Logging LogEntries: audit events in the
+    audit log (Admin Activity / Data Access) the manifest says their method
+    lands in, guest executions as Ops Agent auditd entries."""
     logs = method_log_ids(manifest)
     return [gcp_simulator.to_log_entry(ev, logs.get(ev.get("method", ""), gcp_simulator.AUDIT_LOG_ACTIVITY))
             for ev in events]
 
 
 def firing_rules(rules: Sequence[Dict[str, Any]], entries: Sequence[Dict[str, Any]]) -> List[str]:
-    """Names of the rules whose filter matches at least one entry."""
+    """Names of the rules whose filter matches at least one entry. (For a
+    threshold rule this is "the filter counts these events"; the count
+    itself is enforced by the alerting back end.)"""
     out = []
     for r in rules:
         ast = logging_filter.parse(r["filter"])
@@ -764,7 +994,9 @@ def verify_telemetry(manifest: Dict[str, Any], only: Optional[Iterable[str]] = N
                      root: Path = ROOT) -> List[str]:
     errors: List[str] = []
     wanted = set(only) if only else None
-    rules = {r["technique"]: r for r in detection_rules(manifest)}
+    rules: Dict[str, List[Dict[str, Any]]] = {}
+    for r in detection_rules(manifest):
+        rules.setdefault(r["technique"], []).append(r)
     for tid, e in manifest["techniques"].items():
         if wanted is not None and tid not in wanted:
             continue
@@ -778,9 +1010,10 @@ def verify_telemetry(manifest: Dict[str, Any], only: Optional[Iterable[str]] = N
         missing = [m for m in audit_methods(e) if m not in emitted]
         if missing:
             errors.append(f"{tid}: simulation did not emit {missing}")
-        rule = rules[tid]
-        if not firing_rules([rule], simulation_log_entries(own, manifest)):
-            errors.append(f"{tid}: detection {rule['name']} did not fire on the simulation's audit logs")
+        entries = simulation_log_entries(own, manifest)
+        for rule in rules[tid]:
+            if is_simulated(rule) and not firing_rules([rule], entries):
+                errors.append(f"{tid}: detection {rule['name']} did not fire on the simulation's logs")
     return errors
 
 

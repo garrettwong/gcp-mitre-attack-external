@@ -1,0 +1,16 @@
+rule mitre_t1666_resource_hierarchy_move {
+  meta:
+    author = "gcp-mitre-attack"
+    description = "MITRE ATT&CK T1666 Modify Cloud Resource Hierarchy: Folder or project moved in the resource hierarchy (defense-impairment)"
+    reference = "https://attack.mitre.org/techniques/T1666/"
+    mitre_attack_tactic = "defense-impairment"
+    mitre_attack_technique = "T1666"
+    severity = "Critical"
+    source = "static/mitre/gcp-coverage-manifest.json"
+
+  events:
+    re.regex($e.metadata.product_event_type, `(^|[.])(MoveFolder|MoveProject)$`)
+
+  condition:
+    $e
+}

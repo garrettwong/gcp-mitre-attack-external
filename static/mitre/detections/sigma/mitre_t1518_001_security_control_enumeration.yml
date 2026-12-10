@@ -1,0 +1,46 @@
+name: "mitre_t1518_001_security_control_enumeration"
+title: "GCP T1518.001 Security control enumeration (SCC, Cloud Armor, firewalls, log sinks, perimeters) (events)"
+id: "2f2ee4dc-8e36-557e-abcf-66d00acafc21"
+status: "experimental"
+description: "Detects activity for MITRE ATT&CK T1518.001 Security Software Discovery: Security control enumeration (SCC, Cloud Armor, firewalls, log sinks, perimeters) (discovery)."
+references:
+  - "https://attack.mitre.org/techniques/T1518/001/"
+author: "gcp-mitre-attack"
+date: 2026-12-10
+tags:
+  - "attack.discovery"
+  - "attack.t1518.001"
+logsource:
+  product: "gcp"
+  service: "gcp.audit"
+detection:
+  selection_1:
+    protoPayload.methodName|re: "(SecurityCenter.List[A-Za-z]+|v1.compute.securityPolicies.(list|get)|v1.compute.firewalls.list|ConfigServiceV2.ListSinks|AccessContextManager.ListServicePerimeters)$"
+  condition: "selection_1"
+falsepositives:
+  - "Legitimate administrative activity; tune by principal, project or resource."
+level: "informational"
+---
+title: "GCP T1518.001 Security control enumeration (SCC, Cloud Armor, firewalls, log sinks, perimeters)"
+id: "8140c9e7-d25f-544b-93d7-7957ba0f04a6"
+status: "experimental"
+description: "Detects MITRE ATT&CK T1518.001 Security Software Discovery: Security control enumeration (SCC, Cloud Armor, firewalls, log sinks, perimeters) (discovery): at least 5 events per protoPayload.authenticationInfo.principalEmail within 10m."
+references:
+  - "https://attack.mitre.org/techniques/T1518/001/"
+author: "gcp-mitre-attack"
+date: 2026-12-10
+tags:
+  - "attack.discovery"
+  - "attack.t1518.001"
+correlation:
+  type: "event_count"
+  rules:
+    - "mitre_t1518_001_security_control_enumeration"
+  group-by:
+    - "protoPayload.authenticationInfo.principalEmail"
+  timespan: "10m"
+  condition:
+    gte: 5
+falsepositives:
+  - "Legitimate administrative activity; tune by principal, project or resource."
+level: "medium"

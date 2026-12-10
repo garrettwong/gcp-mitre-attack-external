@@ -1,0 +1,16 @@
+rule mitre_t1020_001_packet_mirroring {
+  meta:
+    author = "gcp-mitre-attack"
+    description = "MITRE ATT&CK T1020.001 Traffic Duplication: Packet mirroring policy created or changed (exfiltration)"
+    reference = "https://attack.mitre.org/techniques/T1020/001/"
+    mitre_attack_tactic = "exfiltration"
+    mitre_attack_technique = "T1020.001"
+    severity = "Critical"
+    source = "static/mitre/gcp-coverage-manifest.json"
+
+  events:
+    re.regex($e.metadata.product_event_type, `compute.packetMirrorings.(insert|patch)$`)
+
+  condition:
+    $e
+}

@@ -8,6 +8,10 @@
 # mitre_technique=<rule name>, so re-running this script updates the
 # existing policy instead of creating a duplicate.
 #
+# Threshold detections alert on a labelled log-based metric (PromQL
+# condition); their metric definitions live in
+# static/mitre/detections/log-metrics/ and are created or updated first.
+#
 # Usage:
 #   PROJECT_ID=my-project \
 #   NOTIFICATION_CHANNELS=projects/my-project/notificationChannels/123,... \
@@ -18,6 +22,7 @@
 #   NOTIFICATION_CHANNELS  optional comma-separated notification channel
 #                          resource names attached to every policy
 #   POLICY_DIR             optional directory of AlertPolicy JSON files
+#   METRIC_DIR             optional directory of LogMetric JSON files
 #
 # Pass rule names (for example mitre_t1098_004) to deploy a subset.
 
@@ -26,6 +31,7 @@ source "$(dirname "$0")/common.sh"
 PROJECT_ID="${PROJECT_ID:-${PROJECT_SECURE:?set PROJECT_ID or PROJECT_SECURE}}"
 NOTIFICATION_CHANNELS="${NOTIFICATION_CHANNELS:-}"
 POLICY_DIR="${POLICY_DIR:-${PROJECT_ROOT}/static/mitre/detections/cloud-monitoring}"
+METRIC_DIR="${METRIC_DIR:-${PROJECT_ROOT}/static/mitre/detections/log-metrics}"
 
 if [ ! -d "$POLICY_DIR" ]; then
     echo "ERROR: ${POLICY_DIR} does not exist; run 'make artifacts' first." >&2
@@ -69,10 +75,29 @@ existing_policies="$(run_gcloud alpha monitoring policies list --project="$PROJE
     --filter='userLabels.managed_by="gcp-mitre-attack"' \
     --format="value(userLabels.mitre_technique,name)")"
 
+# Threshold rules' log-based metrics that already exist, also fetched once.
+existing_metrics=""
+if compgen -G "${METRIC_DIR}/*.json" >/dev/null; then
+    existing_metrics="$(run_gcloud logging metrics list --project="$PROJECT_ID" \
+        --filter='name:"mitre_"' --format="value(name)")"
+fi
+
 created=0
 updated=0
+metrics=0
 for file in "${files[@]}"; do
     name="$(basename "$file" .json)"
+    metric="${METRIC_DIR}/${name}.json"
+    if [ -f "$metric" ]; then
+        if grep -qxF "$name" <<<"$existing_metrics"; then
+            echo "[*] Updating log-based metric ${name}"
+            run_gcloud logging metrics update "$name" --project="$PROJECT_ID" --config-from-file="$metric"
+        else
+            echo "[*] Creating log-based metric ${name}"
+            run_gcloud logging metrics create "$name" --project="$PROJECT_ID" --config-from-file="$metric"
+        fi
+        metrics=$((metrics + 1))
+    fi
     policy="${WORK_DIR}/${name}.json"
     existing="$(awk -v n="$name" '$1 == n { print $2; exit }' <<<"$existing_policies")"
     if [ -n "$existing" ]; then
@@ -88,4 +113,4 @@ for file in "${files[@]}"; do
     fi
 done
 
-echo "[+] Alert policies: ${created} created, ${updated} updated in ${PROJECT_ID}."
+echo "[+] Alert policies: ${created} created, ${updated} updated in ${PROJECT_ID} (${metrics} threshold metric(s))."

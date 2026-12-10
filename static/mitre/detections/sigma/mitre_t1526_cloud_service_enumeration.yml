@@ -1,0 +1,46 @@
+name: "mitre_t1526_cloud_service_enumeration"
+title: "GCP T1526 Cloud service enumeration (events)"
+id: "e3889543-1e0e-552d-85c1-29c346db792a"
+status: "experimental"
+description: "Detects activity for MITRE ATT&CK T1526 Cloud Service Discovery: Cloud service enumeration (discovery)."
+references:
+  - "https://attack.mitre.org/techniques/T1526/"
+author: "gcp-mitre-attack"
+date: 2026-12-10
+tags:
+  - "attack.discovery"
+  - "attack.t1526"
+logsource:
+  product: "gcp"
+  service: "gcp.audit"
+detection:
+  selection_1:
+    protoPayload.methodName|re: "(ServiceUsage.ListServices|storage.buckets.list|FunctionService.ListFunctions|v1.compute.instances.aggregatedList|Services.ListServices)$"
+  condition: "selection_1"
+falsepositives:
+  - "Legitimate administrative activity; tune by principal, project or resource."
+level: "informational"
+---
+title: "GCP T1526 Cloud service enumeration"
+id: "1e049694-dc1b-58bd-8902-6423e0304387"
+status: "experimental"
+description: "Detects MITRE ATT&CK T1526 Cloud Service Discovery: Cloud service enumeration (discovery): at least 15 events per protoPayload.authenticationInfo.principalEmail within 10m."
+references:
+  - "https://attack.mitre.org/techniques/T1526/"
+author: "gcp-mitre-attack"
+date: 2026-12-10
+tags:
+  - "attack.discovery"
+  - "attack.t1526"
+correlation:
+  type: "event_count"
+  rules:
+    - "mitre_t1526_cloud_service_enumeration"
+  group-by:
+    - "protoPayload.authenticationInfo.principalEmail"
+  timespan: "10m"
+  condition:
+    gte: 15
+falsepositives:
+  - "Legitimate administrative activity; tune by principal, project or resource."
+level: "medium"

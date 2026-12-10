@@ -1,0 +1,20 @@
+{
+  "name": "mitre_t1213_artifact_registry_enumeration",
+  "description": "MITRE ATT&CK T1213 Data from Information Repositories: Artifact Registry enumeration (collection)",
+  "filter": "protoPayload.methodName=~\"ArtifactRegistry.(ListRepositories|ListPackages|ListVersions|ListDockerImages|ListFiles)$\"",
+  "metricDescriptor": {
+    "metricKind": "DELTA",
+    "valueType": "INT64",
+    "unit": "1",
+    "labels": [
+      {
+        "key": "principal",
+        "valueType": "STRING",
+        "description": "Value of protoPayload.authenticationInfo.principalEmail"
+      }
+    ]
+  },
+  "labelExtractors": {
+    "principal": "EXTRACT(protoPayload.authenticationInfo.principalEmail)"
+  }
+}

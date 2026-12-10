@@ -1,0 +1,20 @@
+{
+  "name": "mitre_t1621_mfa_request_flood",
+  "description": "MITRE ATT&CK T1621 Multi-Factor Authentication Request Generation: Flood of MFA verification codes (credential-access)",
+  "filter": "protoPayload.methodName=\"google.cloud.identitytoolkit.v1.AuthenticationService.SendVerificationCode\"",
+  "metricDescriptor": {
+    "metricKind": "DELTA",
+    "valueType": "INT64",
+    "unit": "1",
+    "labels": [
+      {
+        "key": "resource",
+        "valueType": "STRING",
+        "description": "Value of protoPayload.resourceName"
+      }
+    ]
+  },
+  "labelExtractors": {
+    "resource": "EXTRACT(protoPayload.resourceName)"
+  }
+}

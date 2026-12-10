@@ -1,7 +1,7 @@
 title: "GCP T1098.004 SSH Authorized Keys"
 id: "0ef476a9-35d2-5d95-bb17-e112b5a9df4e"
 status: "experimental"
-description: "Detects Cloud Audit Log activity for MITRE ATT&CK T1098.004 SSH Authorized Keys (persistence, privilege-escalation)."
+description: "Detects activity for MITRE ATT&CK T1098.004 SSH Authorized Keys (persistence, privilege-escalation)."
 references:
   - "https://attack.mitre.org/techniques/T1098/004/"
 author: "gcp-mitre-attack"

@@ -20,6 +20,7 @@ from conftest import ROOT, SCRIPTS, bash_snippet, read_jsonl, run_bash, sim_env
 MANIFEST = mc.load_manifest()
 RULES = mc.detection_rules(MANIFEST)
 BY_NAME = {r["name"]: r for r in RULES}
+THRESHOLDS = [r for r in RULES if r["kind"] == "log_threshold"]
 EXPORTS = mc.render_detection_exports(RULES)
 DEPLOY = SCRIPTS / "deploy_alert_policies.sh"
 
@@ -35,7 +36,10 @@ def test_committed_exports_are_up_to_date():
 
 
 def test_export_inventory():
-    assert len(EXPORTS) == 3 * len(RULES) + 1
+    assert len(EXPORTS) == 3 * len(RULES) + len(THRESHOLDS) + 1
+    assert len(THRESHOLDS) == 16
+    for r in THRESHOLDS:
+        assert f"log-metrics/{r['name']}.json" in EXPORTS
     for r in RULES:
         for rel in (f"cloud-monitoring/{r['name']}.json", f"sigma/{r['name']}.yml", f"yara-l/{r['name']}.yaral"):
             assert rel in EXPORTS
@@ -71,7 +75,8 @@ def test_rule_fields():
 def test_every_rule_filter_parses_and_translates():
     for r in RULES:
         ast = lf.parse(r["filter"])
-        assert set(lf.fields(ast)) <= {"logName", "protoPayload.methodName"}
+        if r["source"] == "telemetry":
+            assert set(lf.fields(ast)) <= {"logName", "protoPayload.methodName"}
         lf.to_sigma(ast)
         lf.to_yaral(ast)
         lf.to_splunk(ast)
@@ -95,18 +100,52 @@ def test_alert_policies():
         assert policy["severity"] == r["severity"] in ("CRITICAL", "ERROR", "WARNING")
         assert policy["combiner"] == "OR"
         assert policy["enabled"] is True
-        # Log-based alert policies must set a notification rate limit.
-        assert policy["alertStrategy"]["notificationRateLimit"]["period"] == "300s"
         (cond,) = policy["conditions"]
-        assert cond["conditionMatchedLog"]["filter"] == r["filter"]
-        for extractor in cond["conditionMatchedLog"]["labelExtractors"].values():
-            assert re.fullmatch(r"EXTRACT\(protoPayload\.[A-Za-z.]+\)", extractor)
+        if r["kind"] == "log_match":
+            # Log-based alert policies must set a notification rate limit.
+            assert policy["alertStrategy"]["notificationRateLimit"]["period"] == "300s"
+            assert cond["conditionMatchedLog"]["filter"] == r["filter"]
+            for extractor in cond["conditionMatchedLog"]["labelExtractors"].values():
+                assert re.fullmatch(r"EXTRACT\((protoPayload\.[A-Za-z.]+|textPayload|resource\.labels\.instance_id)\)",
+                                    extractor)
+        else:
+            assert "notificationRateLimit" not in policy["alertStrategy"]
+            q = cond["conditionPrometheusQueryLanguage"]
+            assert q["query"] == mc.promql_query(r)
+            assert re.fullmatch(r"sum by \([a-z_]+\) \(increase\(logging_googleapis_com:user_[a-z0-9_]+"
+                                r"\[\d+[mh]\]\)\) >= \d+", q["query"])
         labels = policy["userLabels"]
         assert labels == {"managed_by": "gcp-mitre-attack", "mitre_technique": r["name"]}
         assert all(re.fullmatch(r"[a-z0-9_-]{1,63}", v) for v in labels.values())
         assert r["filter"] in policy["documentation"]["content"]
         assert policy["documentation"]["mimeType"] == "text/markdown"
         assert "notificationChannels" not in policy
+
+
+def test_guest_alerts_extract_instance_and_command():
+    policy = mc.render_alert_policy(BY_NAME["mitre_t1040_guest_packet_capture"])
+    assert policy["conditions"][0]["conditionMatchedLog"]["labelExtractors"] == {
+        "instance_id": "EXTRACT(resource.labels.instance_id)", "command": "EXTRACT(textPayload)"}
+
+
+def test_threshold_log_metrics():
+    for r in THRESHOLDS:
+        metric = json.loads(EXPORTS[f"log-metrics/{r['name']}.json"])
+        label = mc.GROUP_LABELS[r["threshold"]["group_by"]]
+        assert metric["name"] == r["name"]
+        assert metric["filter"] == r["filter"]
+        assert metric["metricDescriptor"]["metricKind"] == "DELTA"
+        assert metric["metricDescriptor"]["valueType"] == "INT64"
+        assert [lab["key"] for lab in metric["metricDescriptor"]["labels"]] == [label]
+        assert metric["labelExtractors"] == {label: f"EXTRACT({r['threshold']['group_by']})"}
+        assert f"sum by ({label})" in mc.promql_query(r)
+
+
+def test_promql_windows():
+    rule = dict(BY_NAME["mitre_t1082_compute_inventory_burst"])
+    assert "[10m]" in mc.promql_query(rule)
+    rule["threshold"] = dict(rule["threshold"], window_seconds=7200)
+    assert "[2h]" in mc.promql_query(rule)
 
 
 # ---------------------------------------------------------------------------
@@ -116,20 +155,42 @@ def test_alert_policies():
 def test_sigma_rules():
     ids = set()
     for r in RULES:
-        doc = yaml.safe_load(EXPORTS[f"sigma/{r['name']}.yml"])
-        assert set(doc) == {"title", "id", "status", "description", "references", "author", "date",
-                            "tags", "logsource", "detection", "falsepositives", "level"}
-        assert uuid.UUID(doc["id"]).version == 5
-        ids.add(doc["id"])
-        assert str(doc["date"]) == mc.SIGMA_DATE
-        assert doc["logsource"] == {"product": "gcp", "service": "gcp.audit"}
-        assert doc["level"] == mc.SIGMA_LEVEL[r["severity"]]
-        assert f"attack.{r['technique'].lower()}" in doc["tags"]
-        assert all(f"attack.{t}" in doc["tags"] for t in r["tactics"])
+        docs = list(yaml.safe_load_all(EXPORTS[f"sigma/{r['name']}.yml"]))
+        doc = docs[0]
+        assert {"title", "id", "status", "description", "references", "author", "date",
+                "tags", "logsource", "detection", "falsepositives", "level"} <= set(doc)
+        for d in docs:
+            assert uuid.UUID(d["id"]).version == 5
+            ids.add(d["id"])
+            assert str(d["date"]) == mc.SIGMA_DATE
+            assert f"attack.{r['technique'].lower()}" in d["tags"]
+            assert all(f"attack.{t}" in d["tags"] for t in r["tactics"])
+        assert doc["logsource"] in ({"product": "gcp", "service": "gcp.audit"},
+                                    {"product": "linux", "service": "auditd"},
+                                    {"product": "gcp", "service": "gcp.loadbalancing"})
         det = doc["detection"]
         names = set(re.findall(r"selection_\d+", det["condition"]))
         assert names == set(det) - {"condition"}
-    assert len(ids) == len(RULES)
+        if r["kind"] == "log_match":
+            assert len(docs) == 1
+            assert doc["level"] == mc.SIGMA_LEVEL[r["severity"]]
+        else:
+            assert len(docs) == 2
+            assert doc["name"] == r["name"] and doc["level"] == "informational"
+            corr = docs[1]
+            assert corr["level"] == mc.SIGMA_LEVEL[r["severity"]]
+            t = r["threshold"]
+            assert corr["correlation"] == {"type": "event_count", "rules": [r["name"]],
+                                           "group-by": [t["group_by"]], "timespan": f"{t['window_seconds'] // 60}m",
+                                           "condition": {"gte": t["count"]}}
+    assert len(ids) == len(RULES) + len(THRESHOLDS)
+
+
+def test_sigma_logsources():
+    assert yaml.safe_load(EXPORTS["sigma/mitre_t1040_guest_packet_capture.yml"])["logsource"] == \
+        {"product": "linux", "service": "auditd"}
+    lb = next(yaml.safe_load_all(EXPORTS["sigma/mitre_t1499_003_lb_error_flood.yml"]))
+    assert lb["logsource"] == {"product": "gcp", "service": "gcp.loadbalancing"}
 
 
 def test_sigma_detection_is_equivalent_to_the_filter():
@@ -173,13 +234,22 @@ def test_sigma_detection_is_equivalent_to_the_filter():
 YARAL_RULE = re.compile(
     r"^rule (?P<name>[a-z0-9_]+) \{\n  meta:\n(?P<meta>(?:    [a-z_]+ = \"[^\"\n]*\"\n)+)\n"
     r"  events:\n    (?P<events>.+)\n\n  condition:\n    \$e\n\}\n$")
+YARAL_THRESHOLD_RULE = re.compile(
+    r"^rule (?P<name>[a-z0-9_]+) \{\n  meta:\n(?P<meta>(?:    [a-z_]+ = \"[^\"\n]*\"\n)+)\n"
+    r"  events:\n    (?P<events>.+)\n    \$group = \$e\.(?P<group>[a-z_.]+)\n\n"
+    r"  match:\n    \$group over (?P<window>\d+[mh])\n\n"
+    r"  outcome:\n    \$event_count = count_distinct\(\$e\.metadata\.id\)\n\n"
+    r"  condition:\n    #e >= (?P<count>\d+)\n\}\n$")
 
 
 def test_yaral_rules():
     for r in RULES:
         text = EXPORTS[f"yara-l/{r['name']}.yaral"]
-        m = YARAL_RULE.match(text)
+        m = (YARAL_RULE if r["kind"] == "log_match" else YARAL_THRESHOLD_RULE).match(text)
         assert m, text
+        if r["kind"] == "log_threshold":
+            assert m.group("group") == lf.FIELDS[r["threshold"]["group_by"]]["yaral"]
+            assert int(m.group("count")) == r["threshold"]["count"]
         assert m.group("name") == r["name"]
         meta = dict(re.findall(r'    ([a-z_]+) = "([^"]*)"', m.group("meta")))
         assert meta["mitre_attack_technique"] == r["technique"]
@@ -200,6 +270,18 @@ def test_splunk_saved_searches():
         assert f'mitre_technique="{r["technique"]}"' in settings["search"]
         assert settings["alert.severity"] == str(mc.SPLUNK_SEVERITY[r["severity"]])
         assert settings["enableSched"] == "1"
+        if r["kind"] == "log_threshold":
+            t = r["threshold"]
+            field = lf.FIELDS[t["group_by"]]["splunk"]
+            assert f"| stats count by {field} | where count>={t['count']}" in settings["search"]
+            assert settings["dispatch.earliest_time"] == f"-{t['window_seconds'] // 60}m"
+
+
+def test_splunk_hourly_windows_run_hourly():
+    rule = dict(BY_NAME["mitre_t1082_compute_inventory_burst"])
+    rule["threshold"] = dict(rule["threshold"], window_seconds=3600)
+    text = mc.render_splunk([rule])
+    assert "cron_schedule = 0 * * * *" in text and "dispatch.earliest_time = -60m" in text
 
 
 # ---------------------------------------------------------------------------
@@ -212,7 +294,7 @@ def test_write_detection_exports_replaces_stale_files(tmp_path):
     (tmp_path / "sigma" / "keep-dir").mkdir()
     (tmp_path / "unrelated.txt").write_text("not ours")
     written = mc.write_detection_exports(RULES[:2], tmp_path)
-    assert len(written) == 3 * 2 + 1
+    assert len(written) == 3 * 2 + sum(r["kind"] == "log_threshold" for r in RULES[:2]) + 1
     assert not (tmp_path / "sigma" / "mitre_t0000.yml").exists()
     assert (tmp_path / "sigma" / "keep-dir").is_dir()
     assert (tmp_path / "unrelated.txt").exists()
@@ -261,7 +343,7 @@ def test_verify_telemetry_reports_a_detection_that_does_not_fire(monkeypatch):
 
     monkeypatch.setattr(mc, "detection_rules", broken)
     assert mc.verify_telemetry(MANIFEST, ["T1098.004"]) == [
-        "T1098.004: detection mitre_t1098_004 did not fire on the simulation's audit logs"]
+        "T1098.004: detection mitre_t1098_004 did not fire on the simulation's logs"]
 
 
 # ---------------------------------------------------------------------------
@@ -293,7 +375,7 @@ def test_deploy_creates_then_updates(tmp_path):
     assert methods.count("gcloud.monitoring.policies.update") == 1
 
 
-SAMPLE_RULES = ["mitre_t1098_004", "mitre_t1490", "mitre_t1530"]
+SAMPLE_RULES = ["mitre_t1098_004", "mitre_t1490", "mitre_t1530", "mitre_t1082_compute_inventory_burst"]
 
 
 def _policy_dir(tmp_path, names=SAMPLE_RULES):
@@ -310,9 +392,11 @@ def test_deploy_all_without_channels(tmp_path):
     env = sim_env(tmp_path, POLICY_DIR=str(_policy_dir(tmp_path)))
     proc = run_bash(DEPLOY, tmp_path, env)
     assert proc.returncode == 0, proc.stderr
-    assert f"{len(SAMPLE_RULES)} created, 0 updated" in proc.stdout
+    assert f"{len(SAMPLE_RULES)} created, 0 updated in mitre-secure (1 threshold metric(s))" in proc.stdout
     policies = _policies(tmp_path)
     assert len(policies) == len(SAMPLE_RULES)
+    state = json.loads((tmp_path / "state" / "state.json").read_text())
+    assert set(state["resources"]["logging metrics"]) == {"mitre_t1082_compute_inventory_burst"}
     assert all(p["notificationChannels"] == [] for p in policies.values())
     assert {p["userLabels"]["mitre_technique"] for p in policies.values()} == set(SAMPLE_RULES)
 
@@ -364,3 +448,80 @@ def test_yaml_emitter_round_trips():
            "weird key": "v: with colon", "n": 3}
     text = "\n".join(mc._yaml(doc)) + "\n"
     assert yaml.safe_load(text) == doc
+
+
+def test_deploy_creates_then_updates_threshold_metrics(tmp_path):
+    env = sim_env(tmp_path)
+    name = "mitre_t1082_compute_inventory_burst"
+    proc = run_bash(DEPLOY, tmp_path, env, args=[name])
+    assert proc.returncode == 0, proc.stderr
+    assert f"Creating log-based metric {name}" in proc.stdout
+    proc = run_bash(DEPLOY, tmp_path, env, args=[name])
+    assert f"Updating log-based metric {name}" in proc.stdout
+    assert "(1 threshold metric(s))" in proc.stdout
+    cmds = [e["command"] for e in read_jsonl(tmp_path / "audit_logs.json") if e["method"].startswith("gcloud.logging.metrics")]
+    assert any(c.startswith(f"logging metrics create {name}") and "--config-from-file=" in c for c in cmds)
+    assert any(c.startswith(f"logging metrics update {name}") for c in cmds)
+
+
+# ---------------------------------------------------------------------------
+# Custom detections: positive and negative cases
+# ---------------------------------------------------------------------------
+
+def _audit(method, principal="alice@example.com", log="cloudaudit.googleapis.com%2Factivity"):
+    return gcp_simulator.to_log_entry({"method": method, "principal": principal, "project": "p",
+                                       "status": "SUCCESS"}, log_id=log)
+
+
+def _guest(cmd):
+    return gcp_simulator.to_log_entry({"tool": "guest", "command": cmd, "project": "p",
+                                       "resource": "projects/p/zones/z/instances/vm-1"})
+
+
+def _lb(status, ip="198.51.100.7"):
+    return {"logName": "projects/p/logs/requests", "resource": {"type": "http_load_balancer"},
+            "httpRequest": {"status": status, "remoteIp": ip}}
+
+
+@pytest.mark.parametrize("name,entry,fires", [
+    ("mitre_t1020_001_packet_mirroring", _audit("v1.compute.packetMirrorings.insert"), True),
+    ("mitre_t1020_001_packet_mirroring", _audit("beta.compute.packetMirrorings.patch"), True),
+    ("mitre_t1020_001_packet_mirroring", _audit("v1.compute.packetMirrorings.delete"), False),
+    ("mitre_t1040_guest_packet_capture", _guest("sudo tcpdump -i any -c 10"), True),
+    ("mitre_t1040_guest_packet_capture", _guest("whoami"), False),
+    ("mitre_t1040_guest_packet_capture", _audit("v1.compute.instances.get"), False),
+    ("mitre_t1049_guest_connection_enumeration", _guest("ss -tulpn"), True),
+    ("mitre_t1049_guest_connection_enumeration", _guest("sudo lsof -i"), True),
+    ("mitre_t1049_guest_connection_enumeration", _guest("ls -la"), False),
+    ("mitre_t1074_user_created_bucket", _audit("storage.buckets.create"), True),
+    ("mitre_t1074_user_created_bucket",
+     _audit("storage.buckets.create", "deployer@p.iam.gserviceaccount.com"), False),
+    ("mitre_t1490_backup_deletion", _audit("v1.compute.snapshots.delete"), True),
+    ("mitre_t1490_backup_deletion",
+     _audit("v1.compute.snapshots.delete", "service-1@compute-system.iam.gserviceaccount.com"), False),  # sensitive-scan: allow (Google service agent domain)
+    ("mitre_t1490_backup_deletion", _audit("v1.compute.snapshots.insert"), False),
+    ("mitre_t1499_003_lb_error_flood", _lb(429), True),
+    ("mitre_t1499_003_lb_error_flood", _lb(503), True),
+    ("mitre_t1499_003_lb_error_flood", _lb(200), False),
+    ("mitre_t1499_003_lb_error_flood", _lb(404), False),
+    ("mitre_t1531_user_removed_service_account", _audit("google.iam.admin.v1.DisableServiceAccount"), True),
+    ("mitre_t1531_user_removed_service_account",
+     _audit("google.iam.admin.v1.DeleteServiceAccount", "tf@p.iam.gserviceaccount.com"), False),
+    ("mitre_t1555_user_read_secret",
+     _audit("google.cloud.secretmanager.v1.SecretManagerService.AccessSecretVersion"), True),
+    ("mitre_t1555_user_read_secret",
+     _audit("google.cloud.secretmanager.v1.SecretManagerService.AccessSecretVersion", "app@p.iam.gserviceaccount.com"),
+     False),
+    ("mitre_t1578_003_mass_instance_deletion",
+     _audit("v1.compute.instances.delete", "123@cloudservices.gserviceaccount.com"), False),
+    ("mitre_t1666_resource_hierarchy_move", _audit("MoveFolder"), True),
+    ("mitre_t1666_resource_hierarchy_move", _audit("google.cloud.resourcemanager.v3.Projects.MoveProject"), True),
+    ("mitre_t1666_resource_hierarchy_move", _audit("CreateFolder"), False),
+    ("mitre_t1666_resource_hierarchy_move", _audit("RemoveFolder"), False),
+])
+def test_custom_detection_cases(name, entry, fires):
+    assert lf.matches(BY_NAME[name]["filter"], entry) is fires
+
+
+def test_only_the_load_balancer_rule_is_not_simulated():
+    assert [r["name"] for r in RULES if not mc.is_simulated(r)] == ["mitre_t1499_003_lb_error_flood"]

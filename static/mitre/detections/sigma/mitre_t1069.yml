@@ -1,7 +1,7 @@
 title: "GCP T1069 Permission Groups Discovery"
 id: "30dc4295-2d26-52f8-8f75-78eaf015464c"
 status: "experimental"
-description: "Detects Cloud Audit Log activity for MITRE ATT&CK T1069 Permission Groups Discovery (discovery)."
+description: "Detects activity for MITRE ATT&CK T1069 Permission Groups Discovery (discovery)."
 references:
   - "https://attack.mitre.org/techniques/T1069/"
 author: "gcp-mitre-attack"

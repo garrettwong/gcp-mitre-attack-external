@@ -1,7 +1,7 @@
 title: "GCP T1550 Use Alternate Authentication Material"
 id: "c88af3b7-c734-5a0e-a054-9cd8660d58b3"
 status: "experimental"
-description: "Detects Cloud Audit Log activity for MITRE ATT&CK T1550 Use Alternate Authentication Material (lateral-movement)."
+description: "Detects activity for MITRE ATT&CK T1550 Use Alternate Authentication Material (lateral-movement)."
 references:
   - "https://attack.mitre.org/techniques/T1550/"
 author: "gcp-mitre-attack"

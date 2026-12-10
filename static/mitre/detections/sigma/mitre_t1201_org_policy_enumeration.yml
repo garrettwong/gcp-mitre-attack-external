@@ -1,0 +1,46 @@
+name: "mitre_t1201_org_policy_enumeration"
+title: "GCP T1201 Organization Policy enumeration (events)"
+id: "dc5e2ffe-235f-5b12-a091-08c7a0b99ac2"
+status: "experimental"
+description: "Detects activity for MITRE ATT&CK T1201 Password Policy Discovery: Organization Policy enumeration (discovery)."
+references:
+  - "https://attack.mitre.org/techniques/T1201/"
+author: "gcp-mitre-attack"
+date: 2026-12-10
+tags:
+  - "attack.discovery"
+  - "attack.t1201"
+logsource:
+  product: "gcp"
+  service: "gcp.audit"
+detection:
+  selection_1:
+    protoPayload.methodName|re: "OrgPolicy.(ListPolicies|ListConstraints|GetEffectivePolicy)$"
+  condition: "selection_1"
+falsepositives:
+  - "Legitimate administrative activity; tune by principal, project or resource."
+level: "informational"
+---
+title: "GCP T1201 Organization Policy enumeration"
+id: "8e0ac4e3-3673-5e0c-8738-a6c9236204a5"
+status: "experimental"
+description: "Detects MITRE ATT&CK T1201 Password Policy Discovery: Organization Policy enumeration (discovery): at least 10 events per protoPayload.authenticationInfo.principalEmail within 10m."
+references:
+  - "https://attack.mitre.org/techniques/T1201/"
+author: "gcp-mitre-attack"
+date: 2026-12-10
+tags:
+  - "attack.discovery"
+  - "attack.t1201"
+correlation:
+  type: "event_count"
+  rules:
+    - "mitre_t1201_org_policy_enumeration"
+  group-by:
+    - "protoPayload.authenticationInfo.principalEmail"
+  timespan: "10m"
+  condition:
+    gte: 10
+falsepositives:
+  - "Legitimate administrative activity; tune by principal, project or resource."
+level: "medium"

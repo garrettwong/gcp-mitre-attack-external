@@ -1,0 +1,46 @@
+name: "mitre_t1518_software_inventory_enumeration"
+title: "GCP T1518 Enabled-service and artifact enumeration (events)"
+id: "8a75f15f-d75c-55d1-8221-375fec049b35"
+status: "experimental"
+description: "Detects activity for MITRE ATT&CK T1518 Software Discovery: Enabled-service and artifact enumeration (discovery)."
+references:
+  - "https://attack.mitre.org/techniques/T1518/"
+author: "gcp-mitre-attack"
+date: 2026-12-10
+tags:
+  - "attack.discovery"
+  - "attack.t1518"
+logsource:
+  product: "gcp"
+  service: "gcp.audit"
+detection:
+  selection_1:
+    protoPayload.methodName|re: "(ServiceUsage.ListServices|ArtifactRegistry.ListRepositories|ArtifactRegistry.ListPackages|FunctionService.ListFunctions)$"
+  condition: "selection_1"
+falsepositives:
+  - "Legitimate administrative activity; tune by principal, project or resource."
+level: "informational"
+---
+title: "GCP T1518 Enabled-service and artifact enumeration"
+id: "2661b689-cfad-5d69-9798-72c29067bfa1"
+status: "experimental"
+description: "Detects MITRE ATT&CK T1518 Software Discovery: Enabled-service and artifact enumeration (discovery): at least 10 events per protoPayload.authenticationInfo.principalEmail within 10m."
+references:
+  - "https://attack.mitre.org/techniques/T1518/"
+author: "gcp-mitre-attack"
+date: 2026-12-10
+tags:
+  - "attack.discovery"
+  - "attack.t1518"
+correlation:
+  type: "event_count"
+  rules:
+    - "mitre_t1518_software_inventory_enumeration"
+  group-by:
+    - "protoPayload.authenticationInfo.principalEmail"
+  timespan: "10m"
+  condition:
+    gte: 10
+falsepositives:
+  - "Legitimate administrative activity; tune by principal, project or resource."
+level: "medium"

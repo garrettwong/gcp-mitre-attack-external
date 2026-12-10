@@ -1,7 +1,7 @@
 title: "GCP T1087.004 Cloud Account"
 id: "319385b9-f7ea-55c0-9576-703d82d560aa"
 status: "experimental"
-description: "Detects Cloud Audit Log activity for MITRE ATT&CK T1087.004 Cloud Account (discovery)."
+description: "Detects activity for MITRE ATT&CK T1087.004 Cloud Account (discovery)."
 references:
   - "https://attack.mitre.org/techniques/T1087/004/"
 author: "gcp-mitre-attack"

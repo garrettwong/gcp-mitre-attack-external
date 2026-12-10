@@ -1,0 +1,46 @@
+name: "mitre_t1119_bulk_object_enumeration"
+title: "GCP T1119 Burst of object reads and listings by one principal (events)"
+id: "2168031f-d651-52d2-9349-12172776bbb2"
+status: "experimental"
+description: "Detects activity for MITRE ATT&CK T1119 Automated Collection: Burst of object reads and listings by one principal (collection)."
+references:
+  - "https://attack.mitre.org/techniques/T1119/"
+author: "gcp-mitre-attack"
+date: 2026-12-10
+tags:
+  - "attack.collection"
+  - "attack.t1119"
+logsource:
+  product: "gcp"
+  service: "gcp.audit"
+detection:
+  selection_1:
+    protoPayload.methodName|re: "^storage.objects.(list|get)$"
+  condition: "selection_1"
+falsepositives:
+  - "Legitimate administrative activity; tune by principal, project or resource."
+level: "informational"
+---
+title: "GCP T1119 Burst of object reads and listings by one principal"
+id: "cc2e78f5-c15d-53dd-9a0c-4b6ccaaef8e1"
+status: "experimental"
+description: "Detects MITRE ATT&CK T1119 Automated Collection: Burst of object reads and listings by one principal (collection): at least 100 events per protoPayload.authenticationInfo.principalEmail within 10m."
+references:
+  - "https://attack.mitre.org/techniques/T1119/"
+author: "gcp-mitre-attack"
+date: 2026-12-10
+tags:
+  - "attack.collection"
+  - "attack.t1119"
+correlation:
+  type: "event_count"
+  rules:
+    - "mitre_t1119_bulk_object_enumeration"
+  group-by:
+    - "protoPayload.authenticationInfo.principalEmail"
+  timespan: "10m"
+  condition:
+    gte: 100
+falsepositives:
+  - "Legitimate administrative activity; tune by principal, project or resource."
+level: "medium"

@@ -1,7 +1,7 @@
 title: "GCP T1211 Exploitation for Stealth"
 id: "0e2ed103-695e-5006-a5c6-0497a26ef740"
 status: "experimental"
-description: "Detects Cloud Audit Log activity for MITRE ATT&CK T1211 Exploitation for Stealth (stealth)."
+description: "Detects activity for MITRE ATT&CK T1211 Exploitation for Stealth (stealth)."
 references:
   - "https://attack.mitre.org/techniques/T1211/"
 author: "gcp-mitre-attack"

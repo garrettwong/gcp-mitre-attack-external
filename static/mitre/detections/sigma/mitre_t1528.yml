@@ -1,7 +1,7 @@
 title: "GCP T1528 Steal Application Access Token"
 id: "a022d82e-669a-5785-94c6-6c0768bac1d5"
 status: "experimental"
-description: "Detects Cloud Audit Log activity for MITRE ATT&CK T1528 Steal Application Access Token (credential-access)."
+description: "Detects activity for MITRE ATT&CK T1528 Steal Application Access Token (credential-access)."
 references:
   - "https://attack.mitre.org/techniques/T1528/"
 author: "gcp-mitre-attack"

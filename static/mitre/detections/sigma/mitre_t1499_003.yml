@@ -1,7 +1,7 @@
 title: "GCP T1499.003 Application Exhaustion Flood"
 id: "8c0add49-1bc4-5347-b4bb-d36377f34f64"
 status: "experimental"
-description: "Detects Cloud Audit Log activity for MITRE ATT&CK T1499.003 Application Exhaustion Flood (impact)."
+description: "Detects activity for MITRE ATT&CK T1499.003 Application Exhaustion Flood (impact)."
 references:
   - "https://attack.mitre.org/techniques/T1499/003/"
 author: "gcp-mitre-attack"

@@ -10,7 +10,7 @@
   },
   "conditions": [
     {
-      "displayName": "T1578.004 audit log match",
+      "displayName": "T1578.004 log match",
       "conditionMatchedLog": {
         "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.attachDisk\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.disks.createSnapshot\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.stop\")",
         "labelExtractors": {

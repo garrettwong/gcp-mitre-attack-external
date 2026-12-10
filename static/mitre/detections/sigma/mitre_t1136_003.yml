@@ -1,7 +1,7 @@
 title: "GCP T1136.003 Cloud Account"
 id: "507f29f4-e875-5ea6-b935-fec1107e36e9"
 status: "experimental"
-description: "Detects Cloud Audit Log activity for MITRE ATT&CK T1136.003 Cloud Account (persistence)."
+description: "Detects activity for MITRE ATT&CK T1136.003 Cloud Account (persistence)."
 references:
   - "https://attack.mitre.org/techniques/T1136/003/"
 author: "gcp-mitre-attack"

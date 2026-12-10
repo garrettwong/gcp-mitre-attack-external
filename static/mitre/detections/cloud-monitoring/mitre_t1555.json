@@ -10,7 +10,7 @@
   },
   "conditions": [
     {
-      "displayName": "T1555 audit log match",
+      "displayName": "T1555 log match",
       "conditionMatchedLog": {
         "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"google.cloud.secretmanager.v1.SecretManagerService.AccessSecretVersion\")",
         "labelExtractors": {

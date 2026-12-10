@@ -1,0 +1,20 @@
+{
+  "name": "mitre_t1580_infrastructure_enumeration",
+  "description": "MITRE ATT&CK T1580 Cloud Infrastructure Discovery: Burst of compute and network inventory calls (discovery)",
+  "filter": "protoPayload.methodName=~\"^v1.compute.(instances|networks|subnetworks|firewalls|disks|snapshots|routes).(list|aggregatedList)$\"",
+  "metricDescriptor": {
+    "metricKind": "DELTA",
+    "valueType": "INT64",
+    "unit": "1",
+    "labels": [
+      {
+        "key": "principal",
+        "valueType": "STRING",
+        "description": "Value of protoPayload.authenticationInfo.principalEmail"
+      }
+    ]
+  },
+  "labelExtractors": {
+    "principal": "EXTRACT(protoPayload.authenticationInfo.principalEmail)"
+  }
+}

@@ -1,7 +1,7 @@
 title: "GCP T1525 Implant Internal Image"
 id: "371d7644-e464-52c2-9401-4e795a13d748"
 status: "experimental"
-description: "Detects Cloud Audit Log activity for MITRE ATT&CK T1525 Implant Internal Image (persistence)."
+description: "Detects activity for MITRE ATT&CK T1525 Implant Internal Image (persistence)."
 references:
   - "https://attack.mitre.org/techniques/T1525/"
 author: "gcp-mitre-attack"

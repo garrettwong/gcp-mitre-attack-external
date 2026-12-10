@@ -1,0 +1,50 @@
+name: "mitre_t1499_003_lb_error_flood"
+title: "GCP T1499.003 Flood of throttled or failed load balancer requests from one client (events)"
+id: "abbaca19-eb80-5dbd-be96-8923b7460ba1"
+status: "experimental"
+description: "Detects activity for MITRE ATT&CK T1499.003 Application Exhaustion Flood: Flood of throttled or failed load balancer requests from one client (impact)."
+references:
+  - "https://attack.mitre.org/techniques/T1499/003/"
+author: "gcp-mitre-attack"
+date: 2026-12-10
+tags:
+  - "attack.impact"
+  - "attack.t1499.003"
+logsource:
+  product: "gcp"
+  service: "gcp.loadbalancing"
+detection:
+  selection_1:
+    logName|contains: "/logs/requests"
+  selection_2:
+    httpRequest.status: 429
+  selection_3:
+    httpRequest.status|gte: 500
+  condition: "selection_1 and (selection_2 or selection_3)"
+falsepositives:
+  - "Legitimate administrative activity; tune by principal, project or resource."
+level: "informational"
+---
+title: "GCP T1499.003 Flood of throttled or failed load balancer requests from one client"
+id: "e1fe2560-f13f-5aa2-a97b-5eb3233e64cd"
+status: "experimental"
+description: "Detects MITRE ATT&CK T1499.003 Application Exhaustion Flood: Flood of throttled or failed load balancer requests from one client (impact): at least 500 events per httpRequest.remoteIp within 5m."
+references:
+  - "https://attack.mitre.org/techniques/T1499/003/"
+author: "gcp-mitre-attack"
+date: 2026-12-10
+tags:
+  - "attack.impact"
+  - "attack.t1499.003"
+correlation:
+  type: "event_count"
+  rules:
+    - "mitre_t1499_003_lb_error_flood"
+  group-by:
+    - "httpRequest.remoteIp"
+  timespan: "5m"
+  condition:
+    gte: 500
+falsepositives:
+  - "Legitimate administrative activity; tune by principal, project or resource."
+level: "critical"
