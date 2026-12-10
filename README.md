@@ -164,6 +164,7 @@ terraform init && terraform plan
 ```bash
 python -m pip install -r requirements-dev.txt
 make scan            # secrets and real Google Cloud identifiers (runs first in CI)
+make scan-history    # the same over the full git history, plus gitleaks
 make test            # pytest, with a 95% coverage gate
 make lint            # bash -n and shellcheck on every script
 make terraform-test  # terraform fmt / validate / test with a mocked provider
@@ -176,6 +177,24 @@ Exceptions for demo or test data go in
 [`.github/sensitive-data-allowlist.json`](.github/sensitive-data-allowlist.json), in an inline
 `sensitive-scan: allow` comment, or in [`.gitleaks.toml`](.gitleaks.toml). A skipped or xfailed test
 fails the run.
+
+## Secret scanning
+
+```bash
+make install-hooks          # once per clone: scan on every commit
+scripts/secret-scan.sh      # by hand: staged changes + full git history
+scripts/secret-scan.sh --history --fetch   # also commits only reachable from PRs
+```
+
+`scripts/secret-scan.sh` runs `scan_sensitive_data.py` (secrets and Google Cloud project, org and
+folder IDs) and gitleaks, over the staged changes and over every file version on every ref. It takes
+about 10 seconds. Identifiers that are already public in this repository's history are listed, as
+SHA-256 hashes, in [`.github/sensitive-data-history-baseline.json`](.github/sensitive-data-history-baseline.json);
+the history scan fails only on new ones. CI runs the same history scan on every push and pull
+request, and weekly with pull-request refs included. A commit made with `--no-verify` is still
+caught there.
+
+If a scan finds a real secret, rotate it first. Deleting it from git doesn't revoke it.
 
 ## Guides
 

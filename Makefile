@@ -1,10 +1,12 @@
 PYTHON ?= python3
 SHELL_SCRIPTS := $(shell git ls-files '*.sh' 2>/dev/null || find . -name '*.sh' -not -path './.git/*')
 
-.PHONY: help scan test lint validate verify-telemetry artifacts terraform-test simulate dashboard clean
+.PHONY: help scan scan-history install-hooks test lint validate verify-telemetry artifacts terraform-test simulate dashboard clean
 
 help:
 	@echo "make scan              secrets / real GCP identifier scan (CI prerequisite)"
+	@echo "make scan-history      the same over every file version on every ref, plus gitleaks"
+	@echo "make install-hooks     run scripts/secret-scan.sh on every commit (pre-commit hook)"
 	@echo "make test              run the full test suite with coverage (what CI runs)"
 	@echo "make lint              bash -n + shellcheck (errors) on every shell script"
 	@echo "make validate          validate the ATT&CK coverage manifest"
@@ -19,6 +21,13 @@ help:
 scan:
 	$(PYTHON) scripts/scan_sensitive_data.py
 	$(PYTHON) scripts/sanitize_audit_logs.py --check
+
+scan-history:
+	scripts/secret-scan.sh --history
+
+install-hooks:
+	git config core.hooksPath scripts/git-hooks
+	@echo "pre-commit hook installed: scripts/secret-scan.sh runs on every commit"
 
 test:
 	$(PYTHON) -m pytest

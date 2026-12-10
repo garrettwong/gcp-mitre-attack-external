@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Scan the repository for secrets and real Google Cloud identifiers.
 
-    scan_sensitive_data.py [--allowlist FILE] [PATH ...]
+    scan_sensitive_data.py [--allowlist FILE] [PATH ...]   tracked files (default) or PATHs
+    scan_sensitive_data.py --staged                        what is about to be committed
+    scan_sensitive_data.py --history                       every file version on every ref
+    scan_sensitive_data.py --history --update-baseline     accept what history holds today
 
 Checks every git-tracked text file (or the given paths) for:
 
@@ -16,22 +19,32 @@ and test values, files of test fixtures, and individual lines marked with
 ``sensitive-scan: allow`` are exempt via the allowlist
 (.github/sensitive-data-allowlist.json). Exit status 1 when anything is
 found. Only the Python standard library is used.
+
+History mode reads every blob reachable from any ref (fetch PR refs first
+to include them) through one ``git cat-file --batch`` process. Values that
+were committed in the past and are already public cannot be un-published by
+deleting them, so they are recorded in a baseline
+(.github/sensitive-data-history-baseline.json) as SHA-256 hashes, which
+keeps the values themselves out of the tree. History mode fails only on
+findings that are not in the baseline.
 """
 
 from __future__ import annotations
 
 import argparse
 import fnmatch
+import hashlib
 import json
 import re
 import subprocess
 import sys
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Dict, Iterable, List, Optional, Sequence
+from typing import Dict, Iterable, Iterator, List, Optional, Sequence, Set, Tuple
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_ALLOWLIST = ROOT / ".github" / "sensitive-data-allowlist.json"
+DEFAULT_BASELINE = ROOT / ".github" / "sensitive-data-history-baseline.json"
 INLINE_ALLOW = "sensitive-scan: allow"
 MAX_BYTES = 5 * 1024 * 1024
 
@@ -156,14 +169,160 @@ def scan_paths(paths: Iterable[Path], root: Path, allow: Allowlist) -> List[Find
     return findings
 
 
+# ---------------------------------------------------------------------------
+# Git object scanning (staged changes and full history)
+# ---------------------------------------------------------------------------
+
+def _git(root: Path, *args: str, stdin: Optional[bytes] = None) -> bytes:
+    return subprocess.run(["git", *args], cwd=root, input=stdin, capture_output=True, check=True).stdout
+
+
+def read_blobs(root: Path, objects: Sequence[Tuple[str, str]]) -> Iterator[Tuple[str, str, bytes]]:
+    """(sha, path, content) for each (sha, path), read through a single
+    ``git cat-file --batch`` process."""
+    if not objects:
+        return
+    proc = subprocess.Popen(["git", "cat-file", "--batch"], cwd=root, stdin=subprocess.PIPE,
+                            stdout=subprocess.PIPE)
+    assert proc.stdin is not None and proc.stdout is not None
+    try:
+        for sha, path in objects:
+            proc.stdin.write(sha.encode() + b"\n")
+            proc.stdin.flush()
+            header = proc.stdout.readline().split()
+            if len(header) != 3:
+                continue  # "<sha> missing": nothing else to read
+            # Always consume the object (and its trailing newline), even
+            # when it is not a blob, so the next read stays in sync.
+            data = proc.stdout.read(int(header[2]))
+            proc.stdout.read(1)
+            if header[1] == b"blob":
+                yield sha, path, data
+    finally:
+        proc.stdin.close()
+        proc.stdout.close()
+        proc.wait()
+
+
+def history_objects(root: Path) -> List[Tuple[str, str]]:
+    """Every distinct blob reachable from any ref, with one path it had."""
+    listing = _git(root, "rev-list", "--all", "--objects")
+    candidates = [line.split(" ", 1) for line in listing.decode("utf-8", "replace").splitlines() if " " in line]
+    if not candidates:
+        return []
+    types = _git(root, "cat-file", "--batch-check=%(objecttype) %(objectname)",
+                 stdin="\n".join(sha for sha, _ in candidates).encode() + b"\n").decode().splitlines()
+    blobs = {line.split()[1] for line in types if line.startswith("blob ")}
+    seen: Dict[str, str] = {}
+    for sha, path in candidates:
+        if sha in blobs and sha not in seen:
+            seen[sha] = path
+    return sorted(seen.items(), key=lambda kv: kv[1])
+
+
+def staged_objects(root: Path) -> List[Tuple[str, str]]:
+    """Blobs staged for the next commit (added, copied, modified, renamed)."""
+    names = _git(root, "diff", "--cached", "--name-only", "-z", "--diff-filter=ACMR").decode().split("\0")
+    names = [n for n in names if n]
+    if not names:
+        return []
+    out: List[Tuple[str, str]] = []
+    for line in _git(root, "ls-files", "--stage", "-z", "--", *names).decode().split("\0"):
+        if line:
+            meta, path = line.split("\t", 1)
+            out.append((meta.split()[1], path))
+    return out
+
+
+def scan_objects(root: Path, objects: Sequence[Tuple[str, str]], allow: Allowlist) -> List[Finding]:
+    findings: List[Finding] = []
+    for _sha, path, data in read_blobs(root, objects):
+        if allow.path_allowed(path) or len(data) > MAX_BYTES or b"\0" in data[:8192]:
+            continue
+        findings.extend(scan_text(data.decode("utf-8", errors="replace"), path, allow))
+    return findings
+
+
+def finding_hash(f: Finding) -> str:
+    return hashlib.sha256(f"{f.rule}:{f.value}".encode()).hexdigest()
+
+
+def load_baseline(path: Path) -> Set[str]:
+    if not path.exists():
+        return set()
+    return set(json.loads(path.read_text()).get("sha256", []))
+
+
+def write_baseline(path: Path, findings: Iterable[Finding]) -> int:
+    hashes = sorted({finding_hash(f) for f in findings})
+    path.write_text(json.dumps({
+        "_comment": [
+            "SHA-256 of '<rule>:<value>' for sensitive values that are already in this repository's",
+            "public git history. Deleting them from new commits cannot un-publish them, so the history",
+            "scan (scripts/scan_sensitive_data.py --history) accepts these and fails on anything new.",
+            "Regenerate with: scripts/scan_sensitive_data.py --history --update-baseline",
+        ],
+        "sha256": hashes,
+    }, indent=2) + "\n")
+    return len(hashes)
+
+
+def _report(findings: List[Finding]) -> None:
+    unique: Dict[Tuple[str, str], Finding] = {}
+    for f in findings:
+        unique.setdefault((f.rule, f.value), f)
+    for f in unique.values():
+        print(f.redacted(), file=sys.stderr)
+
+
 def main(argv: Optional[Sequence[str]] = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--allowlist", type=Path, default=DEFAULT_ALLOWLIST)
     ap.add_argument("--root", type=Path, default=ROOT)
+    mode = ap.add_mutually_exclusive_group()
+    mode.add_argument("--staged", action="store_true", help="scan the changes staged for commit")
+    mode.add_argument("--history", action="store_true", help="scan every file version on every ref")
+    ap.add_argument("--baseline", type=Path, default=DEFAULT_BASELINE,
+                    help="history findings already public (hashed); only new ones fail")
+    ap.add_argument("--update-baseline", action="store_true",
+                    help="with --history: record today's history findings in the baseline")
     ap.add_argument("paths", nargs="*", type=Path)
     args = ap.parse_args(list(argv) if argv is not None else None)
+    if args.update_baseline and not args.history:
+        ap.error("--update-baseline requires --history")
 
     allow = Allowlist.load(args.allowlist)
+    hint = (f"Replace real values with placeholders, or (for test data only) add an exception to "
+            f"{DEFAULT_ALLOWLIST.relative_to(ROOT)} or mark the line with '{INLINE_ALLOW}'.")
+    if args.staged:
+        objects = staged_objects(args.root)
+        findings = scan_objects(args.root, objects, allow)
+        _report(findings)
+        secrets = sum(f.category == "secret" for f in findings)
+        print(f"scanned {len(objects)} staged file(s): {secrets} secret(s), "
+              f"{len(findings) - secrets} GCP identifier(s) found")
+        if findings:
+            print(hint, file=sys.stderr)
+        return 1 if findings else 0
+    if args.history:
+        objects = history_objects(args.root)
+        findings = scan_objects(args.root, objects, allow)
+        if args.update_baseline:
+            n = write_baseline(args.baseline, findings)
+            print(f"wrote {n} known finding(s) to {args.baseline}")
+            return 0
+        known = load_baseline(args.baseline)
+        new = [f for f in findings if finding_hash(f) not in known]
+        _report(new)
+        n_known = len({(f.rule, f.value) for f in findings} - {(f.rule, f.value) for f in new})
+        print(f"scanned {len(objects)} file version(s) in history: {len({(f.rule, f.value) for f in new})} new "
+              f"finding(s), {n_known} already public (baselined)")
+        if new:
+            print("New sensitive values in git history. Rotate any secret first; then remove it from history "
+                  "(git filter-repo) or, if it is already public and harmless, run --history --update-baseline.",
+                  file=sys.stderr)
+        return 1 if new else 0
+
     files = [p if p.is_absolute() else args.root / p for p in args.paths] or tracked_files(args.root)
     findings = scan_paths(files, args.root, allow)
     for f in findings:
