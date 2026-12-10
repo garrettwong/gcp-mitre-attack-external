@@ -1,0 +1,25 @@
+title: "GCP T1518 Software Discovery"
+id: "b80fa23d-3952-5cd0-8ca2-822e681dc9e0"
+status: "experimental"
+description: "Detects Cloud Audit Log activity for MITRE ATT&CK T1518 Software Discovery (discovery)."
+references:
+  - "https://attack.mitre.org/techniques/T1518/"
+author: "gcp-mitre-attack"
+date: 2026-12-10
+tags:
+  - "attack.discovery"
+  - "attack.t1518"
+logsource:
+  product: "gcp"
+  service: "gcp.audit"
+detection:
+  selection_1:
+    logName|contains: "cloudaudit.googleapis.com%2Fdata_access"
+  selection_2:
+    protoPayload.methodName: "google.api.serviceusage.v1.ServiceUsage.ListServices"
+  selection_3:
+    protoPayload.methodName: "google.devtools.artifactregistry.v1.ArtifactRegistry.ListRepositories"
+  condition: "(selection_1 and selection_2) or (selection_1 and selection_3)"
+falsepositives:
+  - "Legitimate administrative activity; tune by principal, project or resource."
+level: "medium"

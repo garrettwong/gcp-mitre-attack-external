@@ -1,0 +1,16 @@
+rule mitre_t1119 {
+  meta:
+    author = "gcp-mitre-attack"
+    description = "MITRE ATT&CK T1119 Automated Collection (collection)"
+    reference = "https://attack.mitre.org/techniques/T1119/"
+    mitre_attack_tactic = "collection"
+    mitre_attack_technique = "T1119"
+    severity = "Medium"
+    source = "static/mitre/gcp-coverage-manifest.json"
+
+  events:
+    ($e.metadata.log_type = "GCP_CLOUDAUDIT" and $e.metadata.product_event_type = "storage.objects.list") or ($e.metadata.log_type = "GCP_CLOUDAUDIT" and $e.metadata.product_event_type = "storage.objects.create")
+
+  condition:
+    $e
+}

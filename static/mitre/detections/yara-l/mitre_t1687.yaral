@@ -1,0 +1,16 @@
+rule mitre_t1687 {
+  meta:
+    author = "gcp-mitre-attack"
+    description = "MITRE ATT&CK T1687 Exploitation for Defense Impairment (defense-impairment)"
+    reference = "https://attack.mitre.org/techniques/T1687/"
+    mitre_attack_tactic = "defense-impairment"
+    mitre_attack_technique = "T1687"
+    severity = "Critical"
+    source = "static/mitre/gcp-coverage-manifest.json"
+
+  events:
+    $e.metadata.log_type = "GCP_CLOUDAUDIT" and $e.metadata.product_event_type = "v1.compute.firewalls.patch"
+
+  condition:
+    $e
+}

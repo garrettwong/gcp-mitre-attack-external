@@ -1,0 +1,23 @@
+title: "GCP T1578.002 Create Cloud Instance"
+id: "b586c4bd-54c3-5c5c-ac0b-8b1d811b12c5"
+status: "experimental"
+description: "Detects Cloud Audit Log activity for MITRE ATT&CK T1578.002 Create Cloud Instance (defense-impairment)."
+references:
+  - "https://attack.mitre.org/techniques/T1578/002/"
+author: "gcp-mitre-attack"
+date: 2026-12-10
+tags:
+  - "attack.defense-impairment"
+  - "attack.t1578.002"
+logsource:
+  product: "gcp"
+  service: "gcp.audit"
+detection:
+  selection_1:
+    logName|contains: "cloudaudit.googleapis.com%2Factivity"
+  selection_2:
+    protoPayload.methodName: "v1.compute.instances.insert"
+  condition: "selection_1 and selection_2"
+falsepositives:
+  - "Legitimate administrative activity; tune by principal, project or resource."
+level: "critical"

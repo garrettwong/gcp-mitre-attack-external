@@ -8,8 +8,9 @@ help:
 	@echo "make test              run the full test suite with coverage (what CI runs)"
 	@echo "make lint              bash -n + shellcheck (errors) on every shell script"
 	@echo "make validate          validate the ATT&CK coverage manifest"
-	@echo "make verify-telemetry  run every technique simulation and check its telemetry"
+	@echo "make verify-telemetry  run every simulation; check its telemetry and that its detection fires"
 	@echo "make artifacts         regenerate the coverage matrix, Navigator layer and detections"
+	@echo "                       (alert policies, Sigma, YARA-L, Splunk under static/mitre/detections/)"
 	@echo "make simulate          run orchestrate.sh in simulation mode"
 	@echo "make dashboard         render visual_results.svg / summary.json from logs/"
 
@@ -37,6 +38,7 @@ artifacts:
 	$(PYTHON) scripts/mitre_coverage.py detections -o static/mitre/gcp-detections.json
 	$(PYTHON) scripts/mitre_coverage.py detections --format gcloud -o scripts/create_detections.sh
 	chmod +x scripts/create_detections.sh
+	$(PYTHON) scripts/mitre_coverage.py export-detections -o static/mitre/detections
 
 simulate:
 	FORCE_SIMULATE=true ./orchestrate.sh

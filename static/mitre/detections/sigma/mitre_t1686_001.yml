@@ -1,0 +1,25 @@
+title: "GCP T1686.001 Cloud Firewall"
+id: "605d34ee-b725-53ed-ab29-fd0117f56c5d"
+status: "experimental"
+description: "Detects Cloud Audit Log activity for MITRE ATT&CK T1686.001 Cloud Firewall (defense-impairment)."
+references:
+  - "https://attack.mitre.org/techniques/T1686/001/"
+author: "gcp-mitre-attack"
+date: 2026-12-10
+tags:
+  - "attack.defense-impairment"
+  - "attack.t1686.001"
+logsource:
+  product: "gcp"
+  service: "gcp.audit"
+detection:
+  selection_1:
+    logName|contains: "cloudaudit.googleapis.com%2Factivity"
+  selection_2:
+    protoPayload.methodName: "v1.compute.firewalls.insert"
+  selection_3:
+    protoPayload.methodName: "v1.compute.firewalls.delete"
+  condition: "(selection_1 and selection_2) or (selection_1 and selection_3)"
+falsepositives:
+  - "Legitimate administrative activity; tune by principal, project or resource."
+level: "critical"

@@ -1,0 +1,16 @@
+rule mitre_t1069 {
+  meta:
+    author = "gcp-mitre-attack"
+    description = "MITRE ATT&CK T1069 Permission Groups Discovery (discovery)"
+    reference = "https://attack.mitre.org/techniques/T1069/"
+    mitre_attack_tactic = "discovery"
+    mitre_attack_technique = "T1069"
+    severity = "Medium"
+    source = "static/mitre/gcp-coverage-manifest.json"
+
+  events:
+    ($e.metadata.log_type = "GCP_CLOUDAUDIT" and $e.metadata.product_event_type = "GetIamPolicy") or ($e.metadata.log_type = "GCP_CLOUDAUDIT" and $e.metadata.product_event_type = "google.iam.admin.v1.ListRoles")
+
+  condition:
+    $e
+}

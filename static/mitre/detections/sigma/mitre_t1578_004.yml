@@ -1,0 +1,27 @@
+title: "GCP T1578.004 Revert Cloud Instance"
+id: "3a03e0d0-06fa-52d1-b386-6c4aa419094d"
+status: "experimental"
+description: "Detects Cloud Audit Log activity for MITRE ATT&CK T1578.004 Revert Cloud Instance (defense-impairment)."
+references:
+  - "https://attack.mitre.org/techniques/T1578/004/"
+author: "gcp-mitre-attack"
+date: 2026-12-10
+tags:
+  - "attack.defense-impairment"
+  - "attack.t1578.004"
+logsource:
+  product: "gcp"
+  service: "gcp.audit"
+detection:
+  selection_1:
+    logName|contains: "cloudaudit.googleapis.com%2Factivity"
+  selection_2:
+    protoPayload.methodName: "v1.compute.instances.attachDisk"
+  selection_3:
+    protoPayload.methodName: "v1.compute.disks.createSnapshot"
+  selection_4:
+    protoPayload.methodName: "v1.compute.instances.stop"
+  condition: "(selection_1 and selection_2) or (selection_1 and selection_3) or (selection_1 and selection_4)"
+falsepositives:
+  - "Legitimate administrative activity; tune by principal, project or resource."
+level: "critical"

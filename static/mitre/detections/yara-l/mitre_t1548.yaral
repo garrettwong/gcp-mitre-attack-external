@@ -1,0 +1,16 @@
+rule mitre_t1548 {
+  meta:
+    author = "gcp-mitre-attack"
+    description = "MITRE ATT&CK T1548 Abuse Elevation Control Mechanism (privilege-escalation)"
+    reference = "https://attack.mitre.org/techniques/T1548/"
+    mitre_attack_tactic = "privilege-escalation"
+    mitre_attack_technique = "T1548"
+    severity = "High"
+    source = "static/mitre/gcp-coverage-manifest.json"
+
+  events:
+    ($e.metadata.log_type = "GCP_CLOUDAUDIT" and $e.metadata.product_event_type = "google.iam.admin.v1.SetIAMPolicy") or ($e.metadata.log_type = "GCP_CLOUDAUDIT" and $e.metadata.product_event_type = "SetIamPolicy")
+
+  condition:
+    $e
+}

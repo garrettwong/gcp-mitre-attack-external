@@ -1,0 +1,16 @@
+rule mitre_t1548_005 {
+  meta:
+    author = "gcp-mitre-attack"
+    description = "MITRE ATT&CK T1548.005 Temporary Elevated Cloud Access (privilege-escalation)"
+    reference = "https://attack.mitre.org/techniques/T1548/005/"
+    mitre_attack_tactic = "privilege-escalation"
+    mitre_attack_technique = "T1548.005"
+    severity = "High"
+    source = "static/mitre/gcp-coverage-manifest.json"
+
+  events:
+    ($e.metadata.log_type = "GCP_CLOUDAUDIT" and $e.metadata.product_event_type = "GenerateAccessToken") or ($e.metadata.log_type = "GCP_CLOUDAUDIT" and $e.metadata.product_event_type = "google.iam.admin.v1.SetIAMPolicy")
+
+  condition:
+    $e
+}

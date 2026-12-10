@@ -323,6 +323,26 @@ def _now() -> str:
 # Argument parsing
 # ---------------------------------------------------------------------------
 
+AUDIT_LOG_ACTIVITY = "cloudaudit.googleapis.com%2Factivity"
+
+
+def to_log_entry(ev: Dict[str, Any], log_id: str = AUDIT_LOG_ACTIVITY,
+                 default_project: str = "mitre-secure") -> Dict[str, Any]:
+    """Render one simulator audit event as a Cloud Logging LogEntry, the
+    shape real detections (log filters) are evaluated against."""
+    ok = ev.get("status", "").startswith("SUCCESS")
+    return {
+        "timestamp": ev.get("timestamp"),
+        "logName": f"projects/{ev.get('project') or default_project}/logs/{log_id}",
+        "protoPayload": {
+            "methodName": ev.get("method"),
+            "resourceName": ev.get("resource") or ev.get("command", "").split(" ")[-1],
+            "authenticationInfo": {"principalEmail": ev.get("principal")},
+            "status": {} if ok else {"code": 7, "message": ev.get("status")},
+        },
+    }
+
+
 class ParsedCommand:
     """A gcloud-style invocation split into group path, verb, positionals
     and flags. ``flags`` maps the flag name (without leading dashes) to the
@@ -959,8 +979,43 @@ class Simulator:
             if self._allowed_values("run.allowedIngress") and "all" not in self._allowed_values("run.allowedIngress"):
                 self._deny("run.allowedIngress", "Ingress 'all' is not allowed.")
 
+        if kind == "monitoring policies":
+            return self._monitoring_policy(p)
+
         # Generic resource model -------------------------------------------
         return self._resource(p)
+
+    def _monitoring_policy(self, p: ParsedCommand) -> str:
+        """Cloud Monitoring alert policies: stored from --policy-from-file
+        and listable by ``userLabels.<key>="<value>"`` filters, so deploy
+        scripts can tell create from update."""
+        store = self.state.resources("monitoring policies")
+        fmt = p.flag("format")
+        if p.verb in ("create", "update"):
+            src = p.flag("policy-from-file")
+            if not src:
+                raise SimError("ERROR: (gcloud.alpha.monitoring.policies) --policy-from-file is required", code=2)
+            try:
+                policy = json.loads(Path(src).read_text())
+            except (OSError, ValueError) as exc:
+                raise SimError(f"ERROR: (gcloud.alpha.monitoring.policies) invalid policy file: {exc}", code=1)
+            name = p.name if p.verb == "update" and p.name else \
+                f"projects/{self.project}/alertPolicies/{1000 + len(store) + 1}"
+            policy["name"] = name
+            store[name] = policy
+            return render([policy], fmt, single=True) if fmt else ""
+        if p.verb == "list":
+            items = list(store.values())
+            for key, value in re.findall(r'userLabels\.(\w+)\s*=\s*"?([^"\s)]+)', p.flag("filter") or ""):
+                items = [i for i in items if i.get("userLabels", {}).get(key) == value]
+            return render(items, fmt or "value(name)", single=False)
+        if p.verb == "delete":
+            store.pop(p.name or "", None)
+            return ""
+        res = store.get(p.name or "")
+        if res is None:
+            raise SimError(f"NOT_FOUND: alert policy '{p.name}' was not found")
+        return render([res], fmt, single=True)
 
     def _check_os_login(self, p: ParsedCommand) -> None:
         """compute.requireOsLogin "prevents metadata updates that disable OS
@@ -1062,16 +1117,7 @@ class Simulator:
                     continue
                 if wanted and not any(w in ev.get("method", "") for w in wanted):
                     continue
-                entries.append({
-                    "timestamp": ev.get("timestamp"),
-                    "logName": f"projects/{ev.get('project') or self.project}/logs/cloudaudit.googleapis.com%2Factivity",
-                    "protoPayload": {
-                        "methodName": ev.get("method"),
-                        "resourceName": ev.get("resource") or ev.get("command", "").split(" ")[-1],
-                        "authenticationInfo": {"principalEmail": ev.get("principal")},
-                        "status": {} if ev.get("status", "").startswith("SUCCESS") else {"code": 7, "message": ev.get("status")},
-                    },
-                })
+                entries.append(to_log_entry(ev, default_project=self.project))
         entries = list(reversed(entries))[:limit]
         if not entries:
             return ""

@@ -1,0 +1,16 @@
+rule mitre_t1680 {
+  meta:
+    author = "gcp-mitre-attack"
+    description = "MITRE ATT&CK T1680 Local Storage Discovery (discovery)"
+    reference = "https://attack.mitre.org/techniques/T1680/"
+    mitre_attack_tactic = "discovery"
+    mitre_attack_technique = "T1680"
+    severity = "Medium"
+    source = "static/mitre/gcp-coverage-manifest.json"
+
+  events:
+    $e.metadata.log_type = "GCP_CLOUDAUDIT" and $e.metadata.product_event_type = "v1.compute.disks.list"
+
+  condition:
+    $e
+}

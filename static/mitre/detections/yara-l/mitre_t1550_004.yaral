@@ -1,0 +1,16 @@
+rule mitre_t1550_004 {
+  meta:
+    author = "gcp-mitre-attack"
+    description = "MITRE ATT&CK T1550.004 Web Session Cookie (lateral-movement)"
+    reference = "https://attack.mitre.org/techniques/T1550/004/"
+    mitre_attack_tactic = "lateral-movement"
+    mitre_attack_technique = "T1550.004"
+    severity = "High"
+    source = "static/mitre/gcp-coverage-manifest.json"
+
+  events:
+    $e.metadata.log_type = "GCP_CLOUDAUDIT" and $e.metadata.product_event_type = "GenerateIdToken"
+
+  condition:
+    $e
+}

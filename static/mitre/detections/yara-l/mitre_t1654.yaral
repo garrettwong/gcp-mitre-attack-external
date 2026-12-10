@@ -1,0 +1,16 @@
+rule mitre_t1654 {
+  meta:
+    author = "gcp-mitre-attack"
+    description = "MITRE ATT&CK T1654 Log Enumeration (discovery)"
+    reference = "https://attack.mitre.org/techniques/T1654/"
+    mitre_attack_tactic = "discovery"
+    mitre_attack_technique = "T1654"
+    severity = "Medium"
+    source = "static/mitre/gcp-coverage-manifest.json"
+
+  events:
+    ($e.metadata.log_type = "GCP_CLOUDAUDIT" and $e.metadata.product_event_type = "google.logging.v2.ConfigServiceV2.CreateSink") or ($e.metadata.log_type = "GCP_CLOUDAUDIT" and $e.metadata.product_event_type = "google.logging.v2.ConfigServiceV2.ListSinks")
+
+  condition:
+    $e
+}

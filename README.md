@@ -52,9 +52,12 @@ graph TD
     *   `mappings/`: one active simulation per ATT&CK IaaS technique (104), plus `deprecated/` for revoked techniques.
     *   `1a…4b`: default-vs-secure demo scenarios that assert which attack steps each control blocks.
     *   `create_detections.sh`: generated; creates one log-based metric per technique.
+    *   `deploy_alert_policies.sh`: creates or updates one Cloud Monitoring alert policy per technique.
+    *   `logging_filter.py`: parses, evaluates and translates the Cloud Logging filters the detections are written in.
 *   `static/mitre/`
     *   `gcp-coverage-manifest.json`: **source of truth** mapping each technique to prevention / detection / telemetry and its simulation.
     *   `coverage-matrix.md`, `gcp-aggregate-layer.json` (ATT&CK Navigator), `gcp-detections.json`: generated with `make artifacts`.
+    *   `detections/`: generated detection exports (Cloud Monitoring alert policies, Sigma, YARA-L 2.0, Splunk). See [Detections & alerting](#-detections--alerting).
 *   `gcp-audit-logs/`: Sample audit logs for reference and training.
 *   `tests/`: pytest suite (570+ tests) run by CI on every commit.
 
@@ -118,8 +121,40 @@ Open `visual_results.svg` to view your security scorecard.
 python3 scripts/mitre_coverage.py validate            # manifest checks
 python3 scripts/mitre_coverage.py report              # Markdown matrix
 python3 scripts/mitre_coverage.py navigator -o layer.json   # load in ATT&CK Navigator
-PROJECT_ID=my-proj ./scripts/create_detections.sh      # deploy log-based detections
+python3 scripts/mitre_coverage.py export-detections   # alert policies, Sigma, YARA-L, Splunk
+PROJECT_ID=my-proj ./scripts/create_detections.sh      # deploy log-based metrics
+PROJECT_ID=my-proj ./scripts/deploy_alert_policies.sh  # deploy alert policies
 ```
+
+---
+
+## 🚨 Detections & alerting
+
+Every technique has one detection, written once as a Cloud Logging filter over the audit
+telemetry in the manifest. `make artifacts` exports it to
+[`static/mitre/detections/`](static/mitre/detections/):
+
+| Directory | Format | Use it with |
+|---|---|---|
+| `cloud-monitoring/` | Cloud Monitoring log-based `AlertPolicy` JSON | `scripts/deploy_alert_policies.sh` |
+| `sigma/` | [Sigma](https://sigmahq.io/) rules (`product: gcp`, `service: gcp.audit`) | any Sigma backend |
+| `yara-l/` | YARA-L 2.0 rules over UDM (`GCP_CLOUDAUDIT`) | Google Security Operations |
+| `splunk/savedsearches.conf` | Splunk saved searches | Splunk Add-on for Google Cloud Platform |
+
+Severity comes from the technique's most severe tactic: impact, exfiltration and defense
+impairment are `CRITICAL`; discovery and collection are `WARNING`; everything else is `ERROR`.
+
+```bash
+# Create (or update) the alert policies and route them to your notification channels
+PROJECT_ID=my-proj \
+NOTIFICATION_CHANNELS=projects/my-proj/notificationChannels/123 \
+./scripts/deploy_alert_policies.sh                 # or pass rule names, e.g. mitre_t1098_004
+```
+
+The test suite parses every filter and checks that each technique's detection actually
+**fires** on the audit logs its simulation emits. It also checks that the Sigma, YARA-L and
+Splunk translations are well-formed. Field mappings for the non-Google back ends live in
+`FIELDS` in `scripts/logging_filter.py`; check them against your parser or pipeline.
 
 ---
 

@@ -1,0 +1,16 @@
+rule mitre_t1199 {
+  meta:
+    author = "gcp-mitre-attack"
+    description = "MITRE ATT&CK T1199 Trusted Relationship (initial-access)"
+    reference = "https://attack.mitre.org/techniques/T1199/"
+    mitre_attack_tactic = "initial-access"
+    mitre_attack_technique = "T1199"
+    severity = "High"
+    source = "static/mitre/gcp-coverage-manifest.json"
+
+  events:
+    ($e.metadata.log_type = "GCP_CLOUDAUDIT" and $e.metadata.product_event_type = "SetIamPolicy") or ($e.metadata.log_type = "GCP_CLOUDAUDIT" and $e.metadata.product_event_type = "google.iam.admin.v1.CreateServiceAccount")
+
+  condition:
+    $e
+}

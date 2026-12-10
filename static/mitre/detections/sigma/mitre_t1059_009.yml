@@ -1,0 +1,25 @@
+title: "GCP T1059.009 Cloud API"
+id: "3b860188-2651-52b4-827e-f71b445184a4"
+status: "experimental"
+description: "Detects Cloud Audit Log activity for MITRE ATT&CK T1059.009 Cloud API (execution)."
+references:
+  - "https://attack.mitre.org/techniques/T1059/009/"
+author: "gcp-mitre-attack"
+date: 2026-12-10
+tags:
+  - "attack.execution"
+  - "attack.t1059.009"
+logsource:
+  product: "gcp"
+  service: "gcp.audit"
+detection:
+  selection_1:
+    logName|contains: "cloudaudit.googleapis.com%2Factivity"
+  selection_2:
+    protoPayload.methodName: "google.iam.admin.v1.CreateServiceAccountKey"
+  selection_3:
+    protoPayload.methodName: "google.iam.admin.v1.CreateServiceAccount"
+  condition: "(selection_1 and selection_2) or (selection_1 and selection_3)"
+falsepositives:
+  - "Legitimate administrative activity; tune by principal, project or resource."
+level: "high"

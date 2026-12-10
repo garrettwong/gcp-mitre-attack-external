@@ -1,0 +1,16 @@
+rule mitre_t1614 {
+  meta:
+    author = "gcp-mitre-attack"
+    description = "MITRE ATT&CK T1614 System Location Discovery (discovery)"
+    reference = "https://attack.mitre.org/techniques/T1614/"
+    mitre_attack_tactic = "discovery"
+    mitre_attack_technique = "T1614"
+    severity = "Medium"
+    source = "static/mitre/gcp-coverage-manifest.json"
+
+  events:
+    ($e.metadata.log_type = "GCP_CLOUDAUDIT" and $e.metadata.product_event_type = "v1.compute.zones.list") or ($e.metadata.log_type = "GCP_CLOUDAUDIT" and $e.metadata.product_event_type = "v1.compute.regions.list")
+
+  condition:
+    $e
+}

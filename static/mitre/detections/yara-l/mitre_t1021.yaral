@@ -1,0 +1,16 @@
+rule mitre_t1021 {
+  meta:
+    author = "gcp-mitre-attack"
+    description = "MITRE ATT&CK T1021 Remote Services (lateral-movement)"
+    reference = "https://attack.mitre.org/techniques/T1021/"
+    mitre_attack_tactic = "lateral-movement"
+    mitre_attack_technique = "T1021"
+    severity = "High"
+    source = "static/mitre/gcp-coverage-manifest.json"
+
+  events:
+    $e.metadata.log_type = "GCP_CLOUDAUDIT" and $e.metadata.product_event_type = "v1.compute.instances.insert"
+
+  condition:
+    $e
+}

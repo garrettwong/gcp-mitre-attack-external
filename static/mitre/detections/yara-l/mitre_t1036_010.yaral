@@ -1,0 +1,16 @@
+rule mitre_t1036_010 {
+  meta:
+    author = "gcp-mitre-attack"
+    description = "MITRE ATT&CK T1036.010 Masquerade Account Name (stealth)"
+    reference = "https://attack.mitre.org/techniques/T1036/010/"
+    mitre_attack_tactic = "stealth"
+    mitre_attack_technique = "T1036.010"
+    severity = "High"
+    source = "static/mitre/gcp-coverage-manifest.json"
+
+  events:
+    $e.metadata.log_type = "GCP_CLOUDAUDIT" and $e.metadata.product_event_type = "google.iam.admin.v1.CreateServiceAccount"
+
+  condition:
+    $e
+}

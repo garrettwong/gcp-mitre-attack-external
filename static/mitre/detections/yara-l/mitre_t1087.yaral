@@ -1,0 +1,16 @@
+rule mitre_t1087 {
+  meta:
+    author = "gcp-mitre-attack"
+    description = "MITRE ATT&CK T1087 Account Discovery (discovery)"
+    reference = "https://attack.mitre.org/techniques/T1087/"
+    mitre_attack_tactic = "discovery"
+    mitre_attack_technique = "T1087"
+    severity = "Medium"
+    source = "static/mitre/gcp-coverage-manifest.json"
+
+  events:
+    ($e.metadata.log_type = "GCP_CLOUDAUDIT" and $e.metadata.product_event_type = "google.iam.admin.v1.ListServiceAccounts") or ($e.metadata.log_type = "GCP_CLOUDAUDIT" and $e.metadata.product_event_type = "GetIamPolicy")
+
+  condition:
+    $e
+}

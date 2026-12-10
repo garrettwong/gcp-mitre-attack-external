@@ -1,0 +1,25 @@
+title: "GCP T1059 Command and Scripting Interpreter"
+id: "a978c4c3-a5e8-500b-aa34-5dd75b4e2d2e"
+status: "experimental"
+description: "Detects Cloud Audit Log activity for MITRE ATT&CK T1059 Command and Scripting Interpreter (execution)."
+references:
+  - "https://attack.mitre.org/techniques/T1059/"
+author: "gcp-mitre-attack"
+date: 2026-12-10
+tags:
+  - "attack.execution"
+  - "attack.t1059"
+logsource:
+  product: "gcp"
+  service: "gcp.audit"
+detection:
+  selection_1:
+    logName|contains: "cloudaudit.googleapis.com%2Fdata_access"
+  selection_2:
+    protoPayload.methodName: "v1.compute.instances.list"
+  selection_3:
+    protoPayload.methodName: "v1.compute.networks.list"
+  condition: "(selection_1 and selection_2) or (selection_1 and selection_3)"
+falsepositives:
+  - "Legitimate administrative activity; tune by principal, project or resource."
+level: "high"

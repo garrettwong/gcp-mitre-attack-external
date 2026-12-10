@@ -1,0 +1,23 @@
+title: "GCP T1136 Create Account"
+id: "1e2d5294-aca8-5c6d-b654-6def4d55301d"
+status: "experimental"
+description: "Detects Cloud Audit Log activity for MITRE ATT&CK T1136 Create Account (persistence)."
+references:
+  - "https://attack.mitre.org/techniques/T1136/"
+author: "gcp-mitre-attack"
+date: 2026-12-10
+tags:
+  - "attack.persistence"
+  - "attack.t1136"
+logsource:
+  product: "gcp"
+  service: "gcp.audit"
+detection:
+  selection_1:
+    logName|contains: "cloudaudit.googleapis.com%2Factivity"
+  selection_2:
+    protoPayload.methodName: "v1.compute.instances.setMetadata"
+  condition: "selection_1 and selection_2"
+falsepositives:
+  - "Legitimate administrative activity; tune by principal, project or resource."
+level: "high"

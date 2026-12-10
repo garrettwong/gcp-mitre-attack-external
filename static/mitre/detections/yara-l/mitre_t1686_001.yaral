@@ -1,0 +1,16 @@
+rule mitre_t1686_001 {
+  meta:
+    author = "gcp-mitre-attack"
+    description = "MITRE ATT&CK T1686.001 Cloud Firewall (defense-impairment)"
+    reference = "https://attack.mitre.org/techniques/T1686/001/"
+    mitre_attack_tactic = "defense-impairment"
+    mitre_attack_technique = "T1686.001"
+    severity = "Critical"
+    source = "static/mitre/gcp-coverage-manifest.json"
+
+  events:
+    ($e.metadata.log_type = "GCP_CLOUDAUDIT" and $e.metadata.product_event_type = "v1.compute.firewalls.insert") or ($e.metadata.log_type = "GCP_CLOUDAUDIT" and $e.metadata.product_event_type = "v1.compute.firewalls.delete")
+
+  condition:
+    $e
+}

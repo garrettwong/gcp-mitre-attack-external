@@ -5,7 +5,7 @@ description = "MITRE ATT&CK (IaaS) simulation, detection and coverage framework 
 requires-python = ">=3.9"
 
 [project.optional-dependencies]
-test = ["pytest>=8", "pytest-cov>=5", "pytest-xdist>=3"]
+test = ["pytest>=8", "pytest-cov>=5", "pytest-xdist>=3", "pyyaml>=6"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -23,7 +23,7 @@ filterwarnings = ["error"]
 
 [tool.coverage.run]
 branch = true
-include = ["scripts/gcp_simulator.py", "scripts/mitre_coverage.py", "scripts/sanitize_audit_logs.py", "scripts/scan_sensitive_data.py", "visualize.py"]
+include = ["scripts/gcp_simulator.py", "scripts/logging_filter.py", "scripts/mitre_coverage.py", "scripts/sanitize_audit_logs.py", "scripts/scan_sensitive_data.py", "visualize.py"]
 
 [tool.coverage.report]
 fail_under = 95

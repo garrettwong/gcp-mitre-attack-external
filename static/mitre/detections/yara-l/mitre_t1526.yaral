@@ -1,0 +1,16 @@
+rule mitre_t1526 {
+  meta:
+    author = "gcp-mitre-attack"
+    description = "MITRE ATT&CK T1526 Cloud Service Discovery (discovery)"
+    reference = "https://attack.mitre.org/techniques/T1526/"
+    mitre_attack_tactic = "discovery"
+    mitre_attack_technique = "T1526"
+    severity = "Medium"
+    source = "static/mitre/gcp-coverage-manifest.json"
+
+  events:
+    ($e.metadata.log_type = "GCP_CLOUDAUDIT" and $e.metadata.product_event_type = "google.api.serviceusage.v1.ServiceUsage.ListServices") or ($e.metadata.log_type = "GCP_CLOUDAUDIT" and $e.metadata.product_event_type = "storage.buckets.list")
+
+  condition:
+    $e
+}

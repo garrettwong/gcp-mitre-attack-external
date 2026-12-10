@@ -19,6 +19,7 @@ from conftest import MAPPINGS, ROOT, SCRIPTS, read_jsonl, run_bash, sim_env
 
 MANIFEST = mc.load_manifest()
 TECHNIQUES = sorted(MANIFEST["techniques"].items(), key=lambda kv: mc.tid_sort_key(kv[0]))
+RULES = {r["technique"]: r for r in mc.detection_rules(MANIFEST)}
 DEPRECATED = sorted(MANIFEST["deprecated"].items(), key=lambda kv: mc.tid_sort_key(kv[0]))
 ALL_SHELL = sorted(set(ROOT.glob("*.sh")) | set(SCRIPTS.rglob("*.sh")))
 HEREDOC = re.compile(r"<<-?\s*['\"]?(\w+)['\"]?")
@@ -57,6 +58,13 @@ def test_technique_simulation(tid, entry, tmp_path):
     emitted = {e["method"] for e in own}
     missing = [m for m in mc.audit_methods(entry) if m not in emitted]
     assert not missing, f"{tid} never called {missing}; emitted {sorted(emitted)}"
+
+    # The technique's exported detection must fire on what the simulation
+    # logged (evaluated as a real Cloud Logging filter over LogEntries).
+    rule = RULES[tid]
+    entries = mc.simulation_log_entries(own, MANIFEST)
+    assert mc.firing_rules([rule], entries) == [rule["name"]], \
+        f"{rule['name']} ({rule['filter']}) matched none of {sorted(emitted)}"
 
 
 @pytest.mark.parametrize("tid,info", DEPRECATED, ids=[t for t, _ in DEPRECATED])

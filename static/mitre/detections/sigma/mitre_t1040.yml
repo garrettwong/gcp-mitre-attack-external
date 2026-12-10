@@ -1,0 +1,24 @@
+title: "GCP T1040 Network Sniffing"
+id: "6b350ed3-65f8-5a1a-808a-b71abdf2b910"
+status: "experimental"
+description: "Detects Cloud Audit Log activity for MITRE ATT&CK T1040 Network Sniffing (credential-access, discovery)."
+references:
+  - "https://attack.mitre.org/techniques/T1040/"
+author: "gcp-mitre-attack"
+date: 2026-12-10
+tags:
+  - "attack.credential-access"
+  - "attack.discovery"
+  - "attack.t1040"
+logsource:
+  product: "gcp"
+  service: "gcp.audit"
+detection:
+  selection_1:
+    logName|contains: "cloudaudit.googleapis.com%2Fdata_access"
+  selection_2:
+    protoPayload.methodName: "v1.compute.instances.get"
+  condition: "selection_1 and selection_2"
+falsepositives:
+  - "Legitimate administrative activity; tune by principal, project or resource."
+level: "high"

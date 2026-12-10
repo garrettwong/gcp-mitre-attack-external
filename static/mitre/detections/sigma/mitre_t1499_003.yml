@@ -1,0 +1,23 @@
+title: "GCP T1499.003 Application Exhaustion Flood"
+id: "8c0add49-1bc4-5347-b4bb-d36377f34f64"
+status: "experimental"
+description: "Detects Cloud Audit Log activity for MITRE ATT&CK T1499.003 Application Exhaustion Flood (impact)."
+references:
+  - "https://attack.mitre.org/techniques/T1499/003/"
+author: "gcp-mitre-attack"
+date: 2026-12-10
+tags:
+  - "attack.impact"
+  - "attack.t1499.003"
+logsource:
+  product: "gcp"
+  service: "gcp.audit"
+detection:
+  selection_1:
+    logName|contains: "cloudaudit.googleapis.com%2Factivity"
+  selection_2:
+    protoPayload.methodName: "v1.compute.firewalls.insert"
+  condition: "selection_1 and selection_2"
+falsepositives:
+  - "Legitimate administrative activity; tune by principal, project or resource."
+level: "critical"

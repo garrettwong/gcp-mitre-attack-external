@@ -1,0 +1,16 @@
+rule mitre_t1078 {
+  meta:
+    author = "gcp-mitre-attack"
+    description = "MITRE ATT&CK T1078 Valid Accounts (stealth, persistence, privilege-escalation, initial-access)"
+    reference = "https://attack.mitre.org/techniques/T1078/"
+    mitre_attack_tactic = "stealth, persistence, privilege-escalation, initial-access"
+    mitre_attack_technique = "T1078"
+    severity = "High"
+    source = "static/mitre/gcp-coverage-manifest.json"
+
+  events:
+    ($e.metadata.log_type = "GCP_CLOUDAUDIT" and $e.metadata.product_event_type = "google.iam.admin.v1.CreateServiceAccount") or ($e.metadata.log_type = "GCP_CLOUDAUDIT" and $e.metadata.product_event_type = "SetIamPolicy") or ($e.metadata.log_type = "GCP_CLOUDAUDIT" and $e.metadata.product_event_type = "storage.buckets.list")
+
+  condition:
+    $e
+}

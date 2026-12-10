@@ -1,0 +1,16 @@
+rule mitre_t1498 {
+  meta:
+    author = "gcp-mitre-attack"
+    description = "MITRE ATT&CK T1498 Network Denial of Service (impact)"
+    reference = "https://attack.mitre.org/techniques/T1498/"
+    mitre_attack_tactic = "impact"
+    mitre_attack_technique = "T1498"
+    severity = "Critical"
+    source = "static/mitre/gcp-coverage-manifest.json"
+
+  events:
+    $e.metadata.log_type = "GCP_CLOUDAUDIT" and $e.metadata.product_event_type = "v1.compute.instances.insert"
+
+  condition:
+    $e
+}

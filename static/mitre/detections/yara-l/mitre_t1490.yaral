@@ -1,0 +1,16 @@
+rule mitre_t1490 {
+  meta:
+    author = "gcp-mitre-attack"
+    description = "MITRE ATT&CK T1490 Inhibit System Recovery (impact)"
+    reference = "https://attack.mitre.org/techniques/T1490/"
+    mitre_attack_tactic = "impact"
+    mitre_attack_technique = "T1490"
+    severity = "Critical"
+    source = "static/mitre/gcp-coverage-manifest.json"
+
+  events:
+    ($e.metadata.log_type = "GCP_CLOUDAUDIT" and $e.metadata.product_event_type = "v1.compute.snapshots.delete") or ($e.metadata.log_type = "GCP_CLOUDAUDIT" and $e.metadata.product_event_type = "v1.compute.disks.createSnapshot")
+
+  condition:
+    $e
+}

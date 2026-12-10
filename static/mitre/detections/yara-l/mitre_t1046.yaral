@@ -1,0 +1,16 @@
+rule mitre_t1046 {
+  meta:
+    author = "gcp-mitre-attack"
+    description = "MITRE ATT&CK T1046 Network Service Discovery (discovery)"
+    reference = "https://attack.mitre.org/techniques/T1046/"
+    mitre_attack_tactic = "discovery"
+    mitre_attack_technique = "T1046"
+    severity = "Medium"
+    source = "static/mitre/gcp-coverage-manifest.json"
+
+  events:
+    $e.metadata.log_type = "GCP_CLOUDAUDIT" and $e.metadata.product_event_type = "v1.compute.instances.get"
+
+  condition:
+    $e
+}

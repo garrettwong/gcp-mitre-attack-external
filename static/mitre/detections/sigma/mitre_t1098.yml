@@ -1,0 +1,26 @@
+title: "GCP T1098 Account Manipulation"
+id: "6ece50c8-42a9-59a3-861d-c3b2c63a0b2d"
+status: "experimental"
+description: "Detects Cloud Audit Log activity for MITRE ATT&CK T1098 Account Manipulation (persistence, privilege-escalation)."
+references:
+  - "https://attack.mitre.org/techniques/T1098/"
+author: "gcp-mitre-attack"
+date: 2026-12-10
+tags:
+  - "attack.persistence"
+  - "attack.privilege-escalation"
+  - "attack.t1098"
+logsource:
+  product: "gcp"
+  service: "gcp.audit"
+detection:
+  selection_1:
+    logName|contains: "cloudaudit.googleapis.com%2Factivity"
+  selection_2:
+    protoPayload.methodName: "google.iam.admin.v1.SetIAMPolicy"
+  selection_3:
+    protoPayload.methodName: "google.iam.admin.v1.CreateServiceAccount"
+  condition: "(selection_1 and selection_2) or (selection_1 and selection_3)"
+falsepositives:
+  - "Legitimate administrative activity; tune by principal, project or resource."
+level: "high"
