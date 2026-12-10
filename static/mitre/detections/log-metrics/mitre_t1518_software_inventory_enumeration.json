@@ -1,0 +1,20 @@
+{
+  "name": "mitre_t1518_software_inventory_enumeration",
+  "description": "MITRE ATT&CK T1518 Software Discovery: Enabled-service and artifact enumeration (discovery)",
+  "filter": "protoPayload.methodName=~\"(ServiceUsage.ListServices|ArtifactRegistry.ListRepositories|ArtifactRegistry.ListPackages|FunctionService.ListFunctions)$\"",
+  "metricDescriptor": {
+    "metricKind": "DELTA",
+    "valueType": "INT64",
+    "unit": "1",
+    "labels": [
+      {
+        "key": "principal",
+        "valueType": "STRING",
+        "description": "Value of protoPayload.authenticationInfo.principalEmail"
+      }
+    ]
+  },
+  "labelExtractors": {
+    "principal": "EXTRACT(protoPayload.authenticationInfo.principalEmail)"
+  }
+}

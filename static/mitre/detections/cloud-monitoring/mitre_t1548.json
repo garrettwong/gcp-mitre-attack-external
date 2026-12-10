@@ -10,7 +10,7 @@
   },
   "conditions": [
     {
-      "displayName": "T1548 audit log match",
+      "displayName": "T1548 log match",
       "conditionMatchedLog": {
         "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.admin.v1.SetIAMPolicy\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"SetIamPolicy\")",
         "labelExtractors": {

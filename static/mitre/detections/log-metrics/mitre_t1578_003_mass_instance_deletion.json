@@ -1,0 +1,20 @@
+{
+  "name": "mitre_t1578_003_mass_instance_deletion",
+  "description": "MITRE ATT&CK T1578.003 Delete Cloud Instance: Several VM instances deleted by one principal (defense-impairment)",
+  "filter": "protoPayload.methodName=~\"^(v1|beta).compute.instances.delete$\" AND NOT protoPayload.authenticationInfo.principalEmail:\"cloudservices.gserviceaccount.com\"",
+  "metricDescriptor": {
+    "metricKind": "DELTA",
+    "valueType": "INT64",
+    "unit": "1",
+    "labels": [
+      {
+        "key": "principal",
+        "valueType": "STRING",
+        "description": "Value of protoPayload.authenticationInfo.principalEmail"
+      }
+    ]
+  },
+  "labelExtractors": {
+    "principal": "EXTRACT(protoPayload.authenticationInfo.principalEmail)"
+  }
+}

@@ -10,7 +10,7 @@
   },
   "conditions": [
     {
-      "displayName": "T1578.002 audit log match",
+      "displayName": "T1578.002 log match",
       "conditionMatchedLog": {
         "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.insert\")",
         "labelExtractors": {

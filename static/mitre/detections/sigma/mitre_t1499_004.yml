@@ -1,7 +1,7 @@
 title: "GCP T1499.004 Application or System Exploitation"
 id: "14fec9df-0105-5cb0-b4c9-c41f7d8bd3e0"
 status: "experimental"
-description: "Detects Cloud Audit Log activity for MITRE ATT&CK T1499.004 Application or System Exploitation (impact)."
+description: "Detects activity for MITRE ATT&CK T1499.004 Application or System Exploitation (impact)."
 references:
   - "https://attack.mitre.org/techniques/T1499/004/"
 author: "gcp-mitre-attack"

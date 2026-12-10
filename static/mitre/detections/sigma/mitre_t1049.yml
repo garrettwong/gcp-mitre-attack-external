@@ -1,7 +1,7 @@
 title: "GCP T1049 System Network Connections Discovery"
 id: "88db62f2-110c-5144-b2bf-40bd14496b5b"
 status: "experimental"
-description: "Detects Cloud Audit Log activity for MITRE ATT&CK T1049 System Network Connections Discovery (discovery)."
+description: "Detects activity for MITRE ATT&CK T1049 System Network Connections Discovery (discovery)."
 references:
   - "https://attack.mitre.org/techniques/T1049/"
 author: "gcp-mitre-attack"

@@ -10,7 +10,7 @@
   },
   "conditions": [
     {
-      "displayName": "T1530 audit log match",
+      "displayName": "T1530 log match",
       "conditionMatchedLog": {
         "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"storage.objects.list\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"storage.objects.create\")",
         "labelExtractors": {

@@ -1,7 +1,7 @@
 title: "GCP T1110.004 Credential Stuffing"
 id: "e28df62b-e2e6-5f4d-b74e-c8f94d62bfcc"
 status: "experimental"
-description: "Detects Cloud Audit Log activity for MITRE ATT&CK T1110.004 Credential Stuffing (credential-access)."
+description: "Detects activity for MITRE ATT&CK T1110.004 Credential Stuffing (credential-access)."
 references:
   - "https://attack.mitre.org/techniques/T1110/004/"
 author: "gcp-mitre-attack"

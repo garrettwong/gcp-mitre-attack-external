@@ -10,7 +10,7 @@
   },
   "conditions": [
     {
-      "displayName": "T1190 audit log match",
+      "displayName": "T1190 log match",
       "conditionMatchedLog": {
         "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.cloud.run.v2.Services.CreateService\")",
         "labelExtractors": {

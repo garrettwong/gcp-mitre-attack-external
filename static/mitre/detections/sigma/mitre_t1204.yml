@@ -1,7 +1,7 @@
 title: "GCP T1204 User Execution"
 id: "1297beca-d6be-5da1-a8fd-889fe5a51a58"
 status: "experimental"
-description: "Detects Cloud Audit Log activity for MITRE ATT&CK T1204 User Execution (execution)."
+description: "Detects activity for MITRE ATT&CK T1204 User Execution (execution)."
 references:
   - "https://attack.mitre.org/techniques/T1204/"
 author: "gcp-mitre-attack"

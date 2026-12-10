@@ -10,7 +10,7 @@
   },
   "conditions": [
     {
-      "displayName": "T1538 audit log match",
+      "displayName": "T1538 log match",
       "conditionMatchedLog": {
         "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"GetIamPolicy\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"google.api.serviceusage.v1.ServiceUsage.ListServices\")",
         "labelExtractors": {

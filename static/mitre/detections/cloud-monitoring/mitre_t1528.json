@@ -10,7 +10,7 @@
   },
   "conditions": [
     {
-      "displayName": "T1528 audit log match",
+      "displayName": "T1528 log match",
       "conditionMatchedLog": {
         "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"GenerateAccessToken\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.admin.v1.SetIAMPolicy\")",
         "labelExtractors": {

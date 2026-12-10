@@ -1,0 +1,20 @@
+{
+  "name": "mitre_t1499_003_lb_error_flood",
+  "description": "MITRE ATT&CK T1499.003 Application Exhaustion Flood: Flood of throttled or failed load balancer requests from one client (impact)",
+  "filter": "logName:\"/logs/requests\" AND (httpRequest.status=429 OR httpRequest.status>=500)",
+  "metricDescriptor": {
+    "metricKind": "DELTA",
+    "valueType": "INT64",
+    "unit": "1",
+    "labels": [
+      {
+        "key": "remote_ip",
+        "valueType": "STRING",
+        "description": "Value of httpRequest.remoteIp"
+      }
+    ]
+  },
+  "labelExtractors": {
+    "remote_ip": "EXTRACT(httpRequest.remoteIp)"
+  }
+}

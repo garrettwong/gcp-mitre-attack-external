@@ -1,0 +1,46 @@
+name: "mitre_t1614_location_enumeration"
+title: "GCP T1614 Zone and region enumeration (events)"
+id: "47b43288-6407-59fd-b41f-56d3d4c6cb69"
+status: "experimental"
+description: "Detects activity for MITRE ATT&CK T1614 System Location Discovery: Zone and region enumeration (discovery)."
+references:
+  - "https://attack.mitre.org/techniques/T1614/"
+author: "gcp-mitre-attack"
+date: 2026-12-10
+tags:
+  - "attack.discovery"
+  - "attack.t1614"
+logsource:
+  product: "gcp"
+  service: "gcp.audit"
+detection:
+  selection_1:
+    protoPayload.methodName|re: "^v1.compute.(zones|regions).(list|get)$"
+  condition: "selection_1"
+falsepositives:
+  - "Legitimate administrative activity; tune by principal, project or resource."
+level: "informational"
+---
+title: "GCP T1614 Zone and region enumeration"
+id: "daf4a3c1-e13f-5acf-8926-950e7bf1c820"
+status: "experimental"
+description: "Detects MITRE ATT&CK T1614 System Location Discovery: Zone and region enumeration (discovery): at least 20 events per protoPayload.authenticationInfo.principalEmail within 10m."
+references:
+  - "https://attack.mitre.org/techniques/T1614/"
+author: "gcp-mitre-attack"
+date: 2026-12-10
+tags:
+  - "attack.discovery"
+  - "attack.t1614"
+correlation:
+  type: "event_count"
+  rules:
+    - "mitre_t1614_location_enumeration"
+  group-by:
+    - "protoPayload.authenticationInfo.principalEmail"
+  timespan: "10m"
+  condition:
+    gte: 20
+falsepositives:
+  - "Legitimate administrative activity; tune by principal, project or resource."
+level: "medium"

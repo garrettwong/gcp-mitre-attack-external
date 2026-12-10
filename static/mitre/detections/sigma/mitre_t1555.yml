@@ -1,7 +1,7 @@
 title: "GCP T1555 Credentials from Password Stores"
 id: "e0503f32-0f3b-5167-b477-838d8b568f89"
 status: "experimental"
-description: "Detects Cloud Audit Log activity for MITRE ATT&CK T1555 Credentials from Password Stores (credential-access)."
+description: "Detects activity for MITRE ATT&CK T1555 Credentials from Password Stores (credential-access)."
 references:
   - "https://attack.mitre.org/techniques/T1555/"
 author: "gcp-mitre-attack"

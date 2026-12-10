@@ -1,0 +1,23 @@
+rule mitre_t1201_org_policy_enumeration {
+  meta:
+    author = "gcp-mitre-attack"
+    description = "MITRE ATT&CK T1201 Password Policy Discovery: Organization Policy enumeration (discovery)"
+    reference = "https://attack.mitre.org/techniques/T1201/"
+    mitre_attack_tactic = "discovery"
+    mitre_attack_technique = "T1201"
+    severity = "Medium"
+    source = "static/mitre/gcp-coverage-manifest.json"
+
+  events:
+    re.regex($e.metadata.product_event_type, `OrgPolicy.(ListPolicies|ListConstraints|GetEffectivePolicy)$`)
+    $group = $e.principal.user.email_addresses
+
+  match:
+    $group over 10m
+
+  outcome:
+    $event_count = count_distinct($e.metadata.id)
+
+  condition:
+    #e >= 10
+}

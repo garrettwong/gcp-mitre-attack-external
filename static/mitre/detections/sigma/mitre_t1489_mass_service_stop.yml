@@ -1,0 +1,46 @@
+name: "mitre_t1489_mass_service_stop"
+title: "GCP T1489 Several workloads stopped or disabled by one principal (events)"
+id: "b37e0279-278b-5b83-8584-2535fa7f30bd"
+status: "experimental"
+description: "Detects activity for MITRE ATT&CK T1489 Service Stop: Several workloads stopped or disabled by one principal (impact)."
+references:
+  - "https://attack.mitre.org/techniques/T1489/"
+author: "gcp-mitre-attack"
+date: 2026-12-10
+tags:
+  - "attack.impact"
+  - "attack.t1489"
+logsource:
+  product: "gcp"
+  service: "gcp.audit"
+detection:
+  selection_1:
+    protoPayload.methodName|re: "(v1.compute.instances.(stop|suspend)|ServiceUsage.DisableService|Services.DeleteService|FunctionService.DeleteFunction)$"
+  condition: "selection_1"
+falsepositives:
+  - "Legitimate administrative activity; tune by principal, project or resource."
+level: "informational"
+---
+title: "GCP T1489 Several workloads stopped or disabled by one principal"
+id: "91ca61f6-76cd-5abd-b431-3b4159e98294"
+status: "experimental"
+description: "Detects MITRE ATT&CK T1489 Service Stop: Several workloads stopped or disabled by one principal (impact): at least 5 events per protoPayload.authenticationInfo.principalEmail within 10m."
+references:
+  - "https://attack.mitre.org/techniques/T1489/"
+author: "gcp-mitre-attack"
+date: 2026-12-10
+tags:
+  - "attack.impact"
+  - "attack.t1489"
+correlation:
+  type: "event_count"
+  rules:
+    - "mitre_t1489_mass_service_stop"
+  group-by:
+    - "protoPayload.authenticationInfo.principalEmail"
+  timespan: "10m"
+  condition:
+    gte: 5
+falsepositives:
+  - "Legitimate administrative activity; tune by principal, project or resource."
+level: "critical"

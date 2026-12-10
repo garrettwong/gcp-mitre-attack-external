@@ -49,6 +49,11 @@ FIELDS: Dict[str, Dict[str, str]] = {
     "protoPayload.authenticationInfo.principalEmail": {
         "yaral": "principal.user.email_addresses",
         "splunk": "data.protoPayload.authenticationInfo.principalEmail"},
+    # Guest telemetry (Ops Agent auditd records): the executed command line.
+    "textPayload": {"yaral": "target.process.command_line", "splunk": "data.textPayload"},
+    # External Application Load Balancer request logs.
+    "httpRequest.status": {"yaral": "network.http.response_code", "splunk": "data.httpRequest.status"},
+    "httpRequest.remoteIp": {"yaral": "principal.ip", "splunk": "data.httpRequest.remoteIp"},
 }
 
 # logName substrings and the Google Security Operations log type that
@@ -56,6 +61,8 @@ FIELDS: Dict[str, Dict[str, str]] = {
 # Admin Activity from Data Access entries; both are GCP_CLOUDAUDIT.
 YARAL_LOG_TYPES: Dict[str, str] = {
     "cloudaudit.googleapis.com": "GCP_CLOUDAUDIT",
+    "/logs/auditd": "AUDITD",
+    "/logs/requests": "GCP_LOADBALANCING",
 }
 
 OPERATORS = ("=~", ">=", "<=", "=", ":", ">", "<")

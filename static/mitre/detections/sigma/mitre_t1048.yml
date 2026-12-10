@@ -1,7 +1,7 @@
 title: "GCP T1048 Exfiltration Over Alternative Protocol"
 id: "fe4caa6f-286e-51b9-879d-ffe2c661f309"
 status: "experimental"
-description: "Detects Cloud Audit Log activity for MITRE ATT&CK T1048 Exfiltration Over Alternative Protocol (exfiltration)."
+description: "Detects activity for MITRE ATT&CK T1048 Exfiltration Over Alternative Protocol (exfiltration)."
 references:
   - "https://attack.mitre.org/techniques/T1048/"
 author: "gcp-mitre-attack"

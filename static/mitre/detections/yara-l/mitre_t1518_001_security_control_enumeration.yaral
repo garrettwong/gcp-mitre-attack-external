@@ -1,0 +1,23 @@
+rule mitre_t1518_001_security_control_enumeration {
+  meta:
+    author = "gcp-mitre-attack"
+    description = "MITRE ATT&CK T1518.001 Security Software Discovery: Security control enumeration (SCC, Cloud Armor, firewalls, log sinks, perimeters) (discovery)"
+    reference = "https://attack.mitre.org/techniques/T1518/001/"
+    mitre_attack_tactic = "discovery"
+    mitre_attack_technique = "T1518.001"
+    severity = "Medium"
+    source = "static/mitre/gcp-coverage-manifest.json"
+
+  events:
+    re.regex($e.metadata.product_event_type, `(SecurityCenter.List[A-Za-z]+|v1.compute.securityPolicies.(list|get)|v1.compute.firewalls.list|ConfigServiceV2.ListSinks|AccessContextManager.ListServicePerimeters)$`)
+    $group = $e.principal.user.email_addresses
+
+  match:
+    $group over 10m
+
+  outcome:
+    $event_count = count_distinct($e.metadata.id)
+
+  condition:
+    #e >= 5
+}

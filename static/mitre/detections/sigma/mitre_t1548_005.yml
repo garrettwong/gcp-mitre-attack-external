@@ -1,7 +1,7 @@
 title: "GCP T1548.005 Temporary Elevated Cloud Access"
 id: "51e7a480-ba96-5679-8914-cababc4d1649"
 status: "experimental"
-description: "Detects Cloud Audit Log activity for MITRE ATT&CK T1548.005 Temporary Elevated Cloud Access (privilege-escalation)."
+description: "Detects activity for MITRE ATT&CK T1548.005 Temporary Elevated Cloud Access (privilege-escalation)."
 references:
   - "https://attack.mitre.org/techniques/T1548/005/"
 author: "gcp-mitre-attack"

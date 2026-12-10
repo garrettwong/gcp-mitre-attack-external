@@ -203,8 +203,12 @@ def test_navigator_layer(manifest):
 
 def test_detection_rules(manifest):
     rules = mc.detection_rules(manifest)
-    assert len(rules) == 104
-    by_tid = {r["technique"]: r for r in rules}
+    telemetry = [r for r in rules if r["source"] == "telemetry"]
+    custom = [r for r in rules if r["source"] == "custom"]
+    assert len(telemetry) == 104
+    assert len(custom) == sum(len(mc.custom_detections(e)) for e in manifest["techniques"].values()) == 24
+    assert len({r["name"] for r in rules}) == len(rules)
+    by_tid = {r["technique"]: r for r in telemetry}
     rule = by_tid["T1098.004"]
     assert rule["name"] == "mitre_t1098_004"
     assert 'protoPayload.methodName="v1.compute.instances.setMetadata"' in rule["filter"]
@@ -212,7 +216,9 @@ def test_detection_rules(manifest):
     assert all(r["filter"] for r in rules)
     script = mc.render_detections_gcloud(rules)
     assert script.startswith("#!/usr/bin/env bash")
-    assert script.count("gcloud logging metrics create") == 104
+    assert script.count("gcloud logging metrics create") == len(rules)
+    thresholds = [r for r in rules if r["kind"] == "log_threshold"]
+    assert script.count("--config-from-file=") == len(thresholds) > 0
 
 
 def test_detections_shell_is_valid_bash(manifest, tmp_path):
@@ -295,3 +301,64 @@ def test_verify_telemetry_reports_missing_and_failing(manifest, tmp_path):
     m["techniques"]["T1098.004"]["script"] = "scripts/mappings/T1098_004_x.sh"
     errors = mc.verify_telemetry(m, ["T1098.004"], root=tmp_path)
     assert errors and "exited 3" in errors[0] and "boom" in errors[0]
+
+
+# ---------------------------------------------------------------------------
+# Custom detections (techniques with no built-in SCC detector)
+# ---------------------------------------------------------------------------
+
+def test_every_technique_has_an_scc_or_custom_detection(manifest):
+    for tid, e in manifest["techniques"].items():
+        assert e["detection"], tid
+        if not mc.scc_detections(e):
+            assert mc.custom_detections(e), f"{tid} has neither an SCC detector nor a custom detection"
+    s = mc.summarize(manifest)
+    assert s["scc_detected"] == 80
+    assert s["custom_detected"] == 24
+    assert s["scc_detected"] + s["custom_detected"] >= s["total"]
+
+
+def test_report_lists_custom_detections(manifest):
+    report = mc.render_report(manifest)
+    assert "* With a custom log-based detection (no built-in detector exists): **24**" in report
+    assert "Packet mirroring policy created or changed (custom, log match)" in report
+    assert "Burst of Compute Engine inventory calls (custom, ≥20 per principal in 10 min)" in report
+    assert "log-based alert" not in report
+
+
+def test_navigator_comments_name_custom_detections(manifest):
+    layer = mc.render_navigator(manifest)
+    comment = next(t["comment"] for t in layer["techniques"] if t["techniqueID"] == "T1020.001")
+    assert "Detect: Packet mirroring policy created or changed (custom)" in comment
+
+
+def _custom(m, tid="T1020.001"):
+    return m["techniques"][tid]["detection"][0]
+
+
+def _threshold(m):
+    return _custom(m, "T1082")["threshold"]
+
+
+@pytest.mark.parametrize("mutate,expected", [
+    (lambda m: m["techniques"]["T1020.001"].__setitem__("detection", []), "T1020.001: no SCC or custom detection"),
+    (lambda m: _custom(m).__setitem__("id", "Bad-Id"), "custom detection id 'Bad-Id' must match"),
+    (lambda m: _custom(m).__setitem__("engine", "magic"), "engine must be one of"),
+    (lambda m: _custom(m).__setitem__("title", ""), "needs a title"),
+    (lambda m: _custom(m).__setitem__("severity", "LOW"), "severity must be one of"),
+    (lambda m: _custom(m).__setitem__("filter", 'jsonPayload.x="y"'), "filter: unsupported field"),
+    (lambda m: _custom(m).__setitem__("filter", 'logName:"/logs/syslog"'), "filter: no Google Security Operations log type"),
+    (lambda m: _custom(m).__setitem__("threshold", {"count": 5}), "only log_threshold detections take a threshold"),
+    (lambda m: _custom(m, "T1082").pop("threshold"), "log_threshold needs a threshold"),
+    (lambda m: _threshold(m).__setitem__("count", 1), "threshold count must be an integer >= 2"),
+    (lambda m: _threshold(m).__setitem__("count", True), "threshold count must be an integer >= 2"),
+    (lambda m: _threshold(m).__setitem__("window_seconds", 90), "whole number of minutes"),
+    (lambda m: _threshold(m).__setitem__("window_seconds", 30), "whole number of minutes"),
+    (lambda m: _threshold(m).__setitem__("window_seconds", "600"), "whole number of minutes"),
+    (lambda m: _threshold(m).__setitem__("group_by", "logName"), "threshold group_by must be one of"),
+    (lambda m: m["techniques"]["T1020.001"]["detection"].append(copy.deepcopy(_custom(m))),
+     "duplicate custom detection id 'packet_mirroring'"),
+])
+def test_validate_rejects_bad_custom_detections(manifest, mutate, expected):
+    errors = _broken(manifest, mutate)
+    assert any(expected in e for e in errors), errors

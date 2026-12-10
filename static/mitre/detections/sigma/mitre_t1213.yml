@@ -1,7 +1,7 @@
 title: "GCP T1213 Data from Information Repositories"
 id: "e155e69c-7aaf-5a4e-a76f-869d996e6977"
 status: "experimental"
-description: "Detects Cloud Audit Log activity for MITRE ATT&CK T1213 Data from Information Repositories (collection)."
+description: "Detects activity for MITRE ATT&CK T1213 Data from Information Repositories (collection)."
 references:
   - "https://attack.mitre.org/techniques/T1213/"
 author: "gcp-mitre-attack"

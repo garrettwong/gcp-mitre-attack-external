@@ -10,7 +10,7 @@
   },
   "conditions": [
     {
-      "displayName": "T1518.001 audit log match",
+      "displayName": "T1518.001 log match",
       "conditionMatchedLog": {
         "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"v1.compute.firewalls.list\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.securityPolicies.delete\")",
         "labelExtractors": {

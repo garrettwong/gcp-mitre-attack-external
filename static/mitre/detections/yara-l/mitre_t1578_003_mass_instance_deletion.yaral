@@ -1,0 +1,23 @@
+rule mitre_t1578_003_mass_instance_deletion {
+  meta:
+    author = "gcp-mitre-attack"
+    description = "MITRE ATT&CK T1578.003 Delete Cloud Instance: Several VM instances deleted by one principal (defense-impairment)"
+    reference = "https://attack.mitre.org/techniques/T1578/003/"
+    mitre_attack_tactic = "defense-impairment"
+    mitre_attack_technique = "T1578.003"
+    severity = "Critical"
+    source = "static/mitre/gcp-coverage-manifest.json"
+
+  events:
+    re.regex($e.metadata.product_event_type, `^(v1|beta).compute.instances.delete$`) and not (re.regex($e.principal.user.email_addresses, `(?i)cloudservices[.]gserviceaccount[.]com`))
+    $group = $e.principal.user.email_addresses
+
+  match:
+    $group over 10m
+
+  outcome:
+    $event_count = count_distinct($e.metadata.id)
+
+  condition:
+    #e >= 3
+}

@@ -1,0 +1,20 @@
+{
+  "name": "mitre_t1680_storage_enumeration",
+  "description": "MITRE ATT&CK T1680 Local Storage Discovery: Disk, snapshot and image enumeration (discovery)",
+  "filter": "protoPayload.methodName=~\"^v1.compute.(disks|snapshots|images).(list|aggregatedList)$\"",
+  "metricDescriptor": {
+    "metricKind": "DELTA",
+    "valueType": "INT64",
+    "unit": "1",
+    "labels": [
+      {
+        "key": "principal",
+        "valueType": "STRING",
+        "description": "Value of protoPayload.authenticationInfo.principalEmail"
+      }
+    ]
+  },
+  "labelExtractors": {
+    "principal": "EXTRACT(protoPayload.authenticationInfo.principalEmail)"
+  }
+}

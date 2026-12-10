@@ -1,7 +1,7 @@
 title: "GCP T1680 Local Storage Discovery"
 id: "d9fa0f17-6eae-565c-8ee8-762fd01058a4"
 status: "experimental"
-description: "Detects Cloud Audit Log activity for MITRE ATT&CK T1680 Local Storage Discovery (discovery)."
+description: "Detects activity for MITRE ATT&CK T1680 Local Storage Discovery (discovery)."
 references:
   - "https://attack.mitre.org/techniques/T1680/"
 author: "gcp-mitre-attack"

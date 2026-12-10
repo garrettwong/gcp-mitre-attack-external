@@ -1,7 +1,7 @@
 title: "GCP T1614 System Location Discovery"
 id: "e4461e9b-bfe2-5347-b06d-4f7d15070611"
 status: "experimental"
-description: "Detects Cloud Audit Log activity for MITRE ATT&CK T1614 System Location Discovery (discovery)."
+description: "Detects activity for MITRE ATT&CK T1614 System Location Discovery (discovery)."
 references:
   - "https://attack.mitre.org/techniques/T1614/"
 author: "gcp-mitre-attack"

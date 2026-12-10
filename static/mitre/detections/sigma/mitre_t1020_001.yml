@@ -1,7 +1,7 @@
 title: "GCP T1020.001 Traffic Duplication"
 id: "ca07f397-fee3-5261-b03e-13bfc14cad6c"
 status: "experimental"
-description: "Detects Cloud Audit Log activity for MITRE ATT&CK T1020.001 Traffic Duplication (exfiltration)."
+description: "Detects activity for MITRE ATT&CK T1020.001 Traffic Duplication (exfiltration)."
 references:
   - "https://attack.mitre.org/techniques/T1020/001/"
 author: "gcp-mitre-attack"

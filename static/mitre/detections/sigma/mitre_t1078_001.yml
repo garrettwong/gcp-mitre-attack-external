@@ -1,7 +1,7 @@
 title: "GCP T1078.001 Default Accounts"
 id: "80fcb6da-b0e7-57ad-ad62-098f6fa5a639"
 status: "experimental"
-description: "Detects Cloud Audit Log activity for MITRE ATT&CK T1078.001 Default Accounts (stealth, persistence, privilege-escalation, initial-access)."
+description: "Detects activity for MITRE ATT&CK T1078.001 Default Accounts (stealth, persistence, privilege-escalation, initial-access)."
 references:
   - "https://attack.mitre.org/techniques/T1078/001/"
 author: "gcp-mitre-attack"

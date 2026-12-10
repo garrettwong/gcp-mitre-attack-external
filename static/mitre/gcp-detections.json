@@ -8,7 +8,22 @@
       "exfiltration"
     ],
     "severity": "CRITICAL",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.packetMirrorings.insert\")"
+  },
+  {
+    "technique": "T1020.001",
+    "name": "mitre_t1020_001_packet_mirroring",
+    "title": "T1020.001 Packet mirroring policy created or changed",
+    "description": "MITRE ATT&CK T1020.001 Traffic Duplication: Packet mirroring policy created or changed (exfiltration)",
+    "tactics": [
+      "exfiltration"
+    ],
+    "severity": "CRITICAL",
+    "source": "custom",
+    "kind": "log_match",
+    "filter": "protoPayload.methodName=~\"compute.packetMirrorings.(insert|patch)$\""
   },
   {
     "technique": "T1021",
@@ -19,6 +34,8 @@
       "lateral-movement"
     ],
     "severity": "ERROR",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.insert\")"
   },
   {
@@ -30,6 +47,8 @@
       "lateral-movement"
     ],
     "severity": "ERROR",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.projects.setCommonInstanceMetadata\")"
   },
   {
@@ -41,6 +60,8 @@
       "lateral-movement"
     ],
     "severity": "ERROR",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.firewalls.insert\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"v1.compute.instances.get\")"
   },
   {
@@ -52,6 +73,8 @@
       "stealth"
     ],
     "severity": "ERROR",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.admin.v1.CreateServiceAccount\")"
   },
   {
@@ -64,7 +87,23 @@
       "discovery"
     ],
     "severity": "ERROR",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"v1.compute.instances.get\")"
+  },
+  {
+    "technique": "T1040",
+    "name": "mitre_t1040_guest_packet_capture",
+    "title": "T1040 Packet capture tool run on a VM",
+    "description": "MITRE ATT&CK T1040 Network Sniffing: Packet capture tool run on a VM (credential-access, discovery)",
+    "tactics": [
+      "credential-access",
+      "discovery"
+    ],
+    "severity": "ERROR",
+    "source": "custom",
+    "kind": "log_match",
+    "filter": "logName:\"/logs/auditd\" AND textPayload=~\"(tcpdump|tshark|dumpcap|ngrep|tcpflow)\""
   },
   {
     "technique": "T1046",
@@ -75,6 +114,8 @@
       "discovery"
     ],
     "severity": "WARNING",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"v1.compute.instances.get\")"
   },
   {
@@ -86,6 +127,8 @@
       "exfiltration"
     ],
     "severity": "CRITICAL",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.firewalls.insert\")"
   },
   {
@@ -97,7 +140,22 @@
       "discovery"
     ],
     "severity": "WARNING",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"v1.compute.firewalls.list\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"v1.compute.networks.list\")"
+  },
+  {
+    "technique": "T1049",
+    "name": "mitre_t1049_guest_connection_enumeration",
+    "title": "T1049 Network connection enumeration on a VM",
+    "description": "MITRE ATT&CK T1049 System Network Connections Discovery: Network connection enumeration on a VM (discovery)",
+    "tactics": [
+      "discovery"
+    ],
+    "severity": "WARNING",
+    "source": "custom",
+    "kind": "log_match",
+    "filter": "logName:\"/logs/auditd\" AND textPayload=~\"(netstat|lsof -i|ss -[a-z]*[tu])\""
   },
   {
     "technique": "T1059",
@@ -108,6 +166,8 @@
       "execution"
     ],
     "severity": "ERROR",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"v1.compute.instances.list\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"v1.compute.networks.list\")"
   },
   {
@@ -119,6 +179,8 @@
       "execution"
     ],
     "severity": "ERROR",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.admin.v1.CreateServiceAccountKey\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.admin.v1.CreateServiceAccount\")"
   },
   {
@@ -130,6 +192,8 @@
       "discovery"
     ],
     "severity": "WARNING",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"GetIamPolicy\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"google.iam.admin.v1.ListRoles\")"
   },
   {
@@ -141,6 +205,8 @@
       "discovery"
     ],
     "severity": "WARNING",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"GetIamPolicy\")"
   },
   {
@@ -152,7 +218,22 @@
       "collection"
     ],
     "severity": "WARNING",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"storage.buckets.create\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"storage.objects.create\")"
+  },
+  {
+    "technique": "T1074",
+    "name": "mitre_t1074_user_created_bucket",
+    "title": "T1074 Storage bucket created by a user account",
+    "description": "MITRE ATT&CK T1074 Data Staged: Storage bucket created by a user account (collection)",
+    "tactics": [
+      "collection"
+    ],
+    "severity": "WARNING",
+    "source": "custom",
+    "kind": "log_match",
+    "filter": "protoPayload.methodName=\"storage.buckets.create\" AND NOT protoPayload.authenticationInfo.principalEmail:\"gserviceaccount.com\""
   },
   {
     "technique": "T1074.002",
@@ -163,7 +244,27 @@
       "collection"
     ],
     "severity": "WARNING",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"storage.buckets.create\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"storage.objects.create\")"
+  },
+  {
+    "technique": "T1074.002",
+    "name": "mitre_t1074_002_bulk_object_staging",
+    "title": "T1074.002 Burst of object writes by one principal",
+    "description": "MITRE ATT&CK T1074.002 Remote Data Staging: Burst of object writes by one principal (collection)",
+    "tactics": [
+      "collection"
+    ],
+    "severity": "WARNING",
+    "source": "custom",
+    "kind": "log_threshold",
+    "filter": "protoPayload.methodName=\"storage.objects.create\"",
+    "threshold": {
+      "count": 50,
+      "window_seconds": 600,
+      "group_by": "protoPayload.authenticationInfo.principalEmail"
+    }
   },
   {
     "technique": "T1078",
@@ -177,6 +278,8 @@
       "initial-access"
     ],
     "severity": "ERROR",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.admin.v1.CreateServiceAccount\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"SetIamPolicy\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"storage.buckets.list\")"
   },
   {
@@ -191,6 +294,8 @@
       "initial-access"
     ],
     "severity": "ERROR",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"google.iam.admin.v1.ListServiceAccountKeys\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"GetIamPolicy\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"storage.buckets.create\")"
   },
   {
@@ -205,6 +310,8 @@
       "initial-access"
     ],
     "severity": "ERROR",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.admin.v1.CreateServiceAccount\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"SetIamPolicy\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.admin.v1.SetIAMPolicy\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"storage.buckets.list\")"
   },
   {
@@ -216,7 +323,27 @@
       "discovery"
     ],
     "severity": "WARNING",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"v1.compute.instances.list\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"v1.compute.zones.list\")"
+  },
+  {
+    "technique": "T1082",
+    "name": "mitre_t1082_compute_inventory_burst",
+    "title": "T1082 Burst of Compute Engine inventory calls",
+    "description": "MITRE ATT&CK T1082 System Information Discovery: Burst of Compute Engine inventory calls (discovery)",
+    "tactics": [
+      "discovery"
+    ],
+    "severity": "WARNING",
+    "source": "custom",
+    "kind": "log_threshold",
+    "filter": "protoPayload.methodName=~\"^v1.compute.(instances|zones|regions|machineTypes).(list|aggregatedList)$\"",
+    "threshold": {
+      "count": 20,
+      "window_seconds": 600,
+      "group_by": "protoPayload.authenticationInfo.principalEmail"
+    }
   },
   {
     "technique": "T1087",
@@ -227,6 +354,8 @@
       "discovery"
     ],
     "severity": "WARNING",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"google.iam.admin.v1.ListServiceAccounts\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"GetIamPolicy\")"
   },
   {
@@ -238,6 +367,8 @@
       "discovery"
     ],
     "severity": "WARNING",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"google.iam.admin.v1.ListServiceAccounts\")"
   },
   {
@@ -250,6 +381,8 @@
       "privilege-escalation"
     ],
     "severity": "ERROR",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.admin.v1.SetIAMPolicy\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.admin.v1.CreateServiceAccount\")"
   },
   {
@@ -262,6 +395,8 @@
       "privilege-escalation"
     ],
     "severity": "ERROR",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.admin.v1.CreateServiceAccountKey\")"
   },
   {
@@ -274,6 +409,8 @@
       "privilege-escalation"
     ],
     "severity": "ERROR",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"SetIamPolicy\")"
   },
   {
@@ -286,6 +423,8 @@
       "privilege-escalation"
     ],
     "severity": "ERROR",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.setMetadata\")"
   },
   {
@@ -297,6 +436,8 @@
       "credential-access"
     ],
     "severity": "ERROR",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"google.login.LoginService.loginFailure\")"
   },
   {
@@ -308,6 +449,8 @@
       "credential-access"
     ],
     "severity": "ERROR",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"google.login.LoginService.loginFailure\")"
   },
   {
@@ -319,6 +462,8 @@
       "credential-access"
     ],
     "severity": "ERROR",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"google.login.LoginService.loginFailure\")"
   },
   {
@@ -330,6 +475,8 @@
       "credential-access"
     ],
     "severity": "ERROR",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"google.login.LoginService.loginFailure\")"
   },
   {
@@ -341,7 +488,27 @@
       "collection"
     ],
     "severity": "WARNING",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"storage.objects.list\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"storage.objects.create\")"
+  },
+  {
+    "technique": "T1119",
+    "name": "mitre_t1119_bulk_object_enumeration",
+    "title": "T1119 Burst of object reads and listings by one principal",
+    "description": "MITRE ATT&CK T1119 Automated Collection: Burst of object reads and listings by one principal (collection)",
+    "tactics": [
+      "collection"
+    ],
+    "severity": "WARNING",
+    "source": "custom",
+    "kind": "log_threshold",
+    "filter": "protoPayload.methodName=~\"^storage.objects.(list|get)$\"",
+    "threshold": {
+      "count": 100,
+      "window_seconds": 600,
+      "group_by": "protoPayload.authenticationInfo.principalEmail"
+    }
   },
   {
     "technique": "T1136",
@@ -352,6 +519,8 @@
       "persistence"
     ],
     "severity": "ERROR",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.setMetadata\")"
   },
   {
@@ -363,6 +532,8 @@
       "persistence"
     ],
     "severity": "ERROR",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.admin.v1.CreateServiceAccount\")"
   },
   {
@@ -374,6 +545,8 @@
       "initial-access"
     ],
     "severity": "ERROR",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.cloud.run.v2.Services.CreateService\")"
   },
   {
@@ -385,6 +558,8 @@
       "initial-access"
     ],
     "severity": "ERROR",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"SetIamPolicy\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.admin.v1.CreateServiceAccount\")"
   },
   {
@@ -396,7 +571,27 @@
       "discovery"
     ],
     "severity": "WARNING",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"google.cloud.orgpolicy.v2.OrgPolicy.ListPolicies\")"
+  },
+  {
+    "technique": "T1201",
+    "name": "mitre_t1201_org_policy_enumeration",
+    "title": "T1201 Organization Policy enumeration",
+    "description": "MITRE ATT&CK T1201 Password Policy Discovery: Organization Policy enumeration (discovery)",
+    "tactics": [
+      "discovery"
+    ],
+    "severity": "WARNING",
+    "source": "custom",
+    "kind": "log_threshold",
+    "filter": "protoPayload.methodName=~\"OrgPolicy.(ListPolicies|ListConstraints|GetEffectivePolicy)$\"",
+    "threshold": {
+      "count": 10,
+      "window_seconds": 600,
+      "group_by": "protoPayload.authenticationInfo.principalEmail"
+    }
   },
   {
     "technique": "T1204",
@@ -407,6 +602,8 @@
       "execution"
     ],
     "severity": "ERROR",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.insert\")"
   },
   {
@@ -418,6 +615,8 @@
       "execution"
     ],
     "severity": "ERROR",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.insert\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"v1.compute.instances.list\")"
   },
   {
@@ -429,6 +628,8 @@
       "stealth"
     ],
     "severity": "ERROR",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.setMetadata\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.insert\")"
   },
   {
@@ -440,7 +641,27 @@
       "collection"
     ],
     "severity": "WARNING",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"google.devtools.artifactregistry.v1.ArtifactRegistry.ListPackages\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"google.devtools.artifactregistry.v1.ArtifactRegistry.ListRepositories\")"
+  },
+  {
+    "technique": "T1213",
+    "name": "mitre_t1213_artifact_registry_enumeration",
+    "title": "T1213 Artifact Registry enumeration",
+    "description": "MITRE ATT&CK T1213 Data from Information Repositories: Artifact Registry enumeration (collection)",
+    "tactics": [
+      "collection"
+    ],
+    "severity": "WARNING",
+    "source": "custom",
+    "kind": "log_threshold",
+    "filter": "protoPayload.methodName=~\"ArtifactRegistry.(ListRepositories|ListPackages|ListVersions|ListDockerImages|ListFiles)$\"",
+    "threshold": {
+      "count": 20,
+      "window_seconds": 600,
+      "group_by": "protoPayload.authenticationInfo.principalEmail"
+    }
   },
   {
     "technique": "T1213.006",
@@ -451,6 +672,8 @@
       "collection"
     ],
     "severity": "WARNING",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"google.cloud.bigquery.v2.JobService.InsertJob\")"
   },
   {
@@ -462,6 +685,8 @@
       "impact"
     ],
     "severity": "CRITICAL",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"storage.buckets.delete\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"storage.objects.delete\")"
   },
   {
@@ -473,6 +698,8 @@
       "impact"
     ],
     "severity": "CRITICAL",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"storage.buckets.update\")"
   },
   {
@@ -484,6 +711,8 @@
       "impact"
     ],
     "severity": "CRITICAL",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"storage.objects.create\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"storage.objects.delete\")"
   },
   {
@@ -495,7 +724,27 @@
       "impact"
     ],
     "severity": "CRITICAL",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.stop\")"
+  },
+  {
+    "technique": "T1489",
+    "name": "mitre_t1489_mass_service_stop",
+    "title": "T1489 Several workloads stopped or disabled by one principal",
+    "description": "MITRE ATT&CK T1489 Service Stop: Several workloads stopped or disabled by one principal (impact)",
+    "tactics": [
+      "impact"
+    ],
+    "severity": "CRITICAL",
+    "source": "custom",
+    "kind": "log_threshold",
+    "filter": "protoPayload.methodName=~\"(v1.compute.instances.(stop|suspend)|ServiceUsage.DisableService|Services.DeleteService|FunctionService.DeleteFunction)$\"",
+    "threshold": {
+      "count": 5,
+      "window_seconds": 600,
+      "group_by": "protoPayload.authenticationInfo.principalEmail"
+    }
   },
   {
     "technique": "T1490",
@@ -506,7 +755,22 @@
       "impact"
     ],
     "severity": "CRITICAL",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.snapshots.delete\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.disks.createSnapshot\")"
+  },
+  {
+    "technique": "T1490",
+    "name": "mitre_t1490_backup_deletion",
+    "title": "T1490 Snapshot, snapshot schedule or backup deleted",
+    "description": "MITRE ATT&CK T1490 Inhibit System Recovery: Snapshot, snapshot schedule or backup deleted (impact)",
+    "tactics": [
+      "impact"
+    ],
+    "severity": "CRITICAL",
+    "source": "custom",
+    "kind": "log_match",
+    "filter": "protoPayload.methodName=~\"^(v1.compute.snapshots.delete|v1.compute.resourcePolicies.delete|v1.compute.disks.removeResourcePolicies|cloudsql.backupRuns.delete)$\" AND NOT protoPayload.authenticationInfo.principalEmail:\"compute-system.iam.gserviceaccount.com\""
   },
   {
     "technique": "T1491",
@@ -517,6 +781,8 @@
       "impact"
     ],
     "severity": "CRITICAL",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"storage.objects.create\")"
   },
   {
@@ -528,6 +794,8 @@
       "impact"
     ],
     "severity": "CRITICAL",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"storage.objects.create\")"
   },
   {
@@ -539,6 +807,8 @@
       "impact"
     ],
     "severity": "CRITICAL",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.insert\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.setMetadata\")"
   },
   {
@@ -550,6 +820,8 @@
       "impact"
     ],
     "severity": "CRITICAL",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.insert\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.setMetadata\")"
   },
   {
@@ -561,6 +833,8 @@
       "impact"
     ],
     "severity": "CRITICAL",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.insert\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"storage.setIamPermissions\")"
   },
   {
@@ -572,6 +846,8 @@
       "impact"
     ],
     "severity": "CRITICAL",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.insert\")"
   },
   {
@@ -583,6 +859,8 @@
       "impact"
     ],
     "severity": "CRITICAL",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.insert\")"
   },
   {
@@ -594,6 +872,8 @@
       "impact"
     ],
     "severity": "CRITICAL",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.insert\")"
   },
   {
@@ -605,6 +885,8 @@
       "impact"
     ],
     "severity": "CRITICAL",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.insert\")"
   },
   {
@@ -616,6 +898,8 @@
       "impact"
     ],
     "severity": "CRITICAL",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.insert\")"
   },
   {
@@ -627,7 +911,27 @@
       "impact"
     ],
     "severity": "CRITICAL",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.firewalls.insert\")"
+  },
+  {
+    "technique": "T1499.003",
+    "name": "mitre_t1499_003_lb_error_flood",
+    "title": "T1499.003 Flood of throttled or failed load balancer requests from one client",
+    "description": "MITRE ATT&CK T1499.003 Application Exhaustion Flood: Flood of throttled or failed load balancer requests from one client (impact)",
+    "tactics": [
+      "impact"
+    ],
+    "severity": "CRITICAL",
+    "source": "custom",
+    "kind": "log_threshold",
+    "filter": "logName:\"/logs/requests\" AND (httpRequest.status=429 OR httpRequest.status>=500)",
+    "threshold": {
+      "count": 500,
+      "window_seconds": 300,
+      "group_by": "httpRequest.remoteIp"
+    }
   },
   {
     "technique": "T1499.004",
@@ -638,6 +942,8 @@
       "impact"
     ],
     "severity": "CRITICAL",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.insert\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.firewalls.insert\")"
   },
   {
@@ -649,7 +955,27 @@
       "discovery"
     ],
     "severity": "WARNING",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"google.api.serviceusage.v1.ServiceUsage.ListServices\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"google.devtools.artifactregistry.v1.ArtifactRegistry.ListRepositories\")"
+  },
+  {
+    "technique": "T1518",
+    "name": "mitre_t1518_software_inventory_enumeration",
+    "title": "T1518 Enabled-service and artifact enumeration",
+    "description": "MITRE ATT&CK T1518 Software Discovery: Enabled-service and artifact enumeration (discovery)",
+    "tactics": [
+      "discovery"
+    ],
+    "severity": "WARNING",
+    "source": "custom",
+    "kind": "log_threshold",
+    "filter": "protoPayload.methodName=~\"(ServiceUsage.ListServices|ArtifactRegistry.ListRepositories|ArtifactRegistry.ListPackages|FunctionService.ListFunctions)$\"",
+    "threshold": {
+      "count": 10,
+      "window_seconds": 600,
+      "group_by": "protoPayload.authenticationInfo.principalEmail"
+    }
   },
   {
     "technique": "T1518.001",
@@ -660,7 +986,27 @@
       "discovery"
     ],
     "severity": "WARNING",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"v1.compute.firewalls.list\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.securityPolicies.delete\")"
+  },
+  {
+    "technique": "T1518.001",
+    "name": "mitre_t1518_001_security_control_enumeration",
+    "title": "T1518.001 Security control enumeration (SCC, Cloud Armor, firewalls, log sinks, perimeters)",
+    "description": "MITRE ATT&CK T1518.001 Security Software Discovery: Security control enumeration (SCC, Cloud Armor, firewalls, log sinks, perimeters) (discovery)",
+    "tactics": [
+      "discovery"
+    ],
+    "severity": "WARNING",
+    "source": "custom",
+    "kind": "log_threshold",
+    "filter": "protoPayload.methodName=~\"(SecurityCenter.List[A-Za-z]+|v1.compute.securityPolicies.(list|get)|v1.compute.firewalls.list|ConfigServiceV2.ListSinks|AccessContextManager.ListServicePerimeters)$\"",
+    "threshold": {
+      "count": 5,
+      "window_seconds": 600,
+      "group_by": "protoPayload.authenticationInfo.principalEmail"
+    }
   },
   {
     "technique": "T1525",
@@ -671,6 +1017,8 @@
       "persistence"
     ],
     "severity": "ERROR",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.images.insert\")"
   },
   {
@@ -682,7 +1030,27 @@
       "discovery"
     ],
     "severity": "WARNING",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"google.api.serviceusage.v1.ServiceUsage.ListServices\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"storage.buckets.list\")"
+  },
+  {
+    "technique": "T1526",
+    "name": "mitre_t1526_cloud_service_enumeration",
+    "title": "T1526 Cloud service enumeration",
+    "description": "MITRE ATT&CK T1526 Cloud Service Discovery: Cloud service enumeration (discovery)",
+    "tactics": [
+      "discovery"
+    ],
+    "severity": "WARNING",
+    "source": "custom",
+    "kind": "log_threshold",
+    "filter": "protoPayload.methodName=~\"(ServiceUsage.ListServices|storage.buckets.list|FunctionService.ListFunctions|v1.compute.instances.aggregatedList|Services.ListServices)$\"",
+    "threshold": {
+      "count": 15,
+      "window_seconds": 600,
+      "group_by": "protoPayload.authenticationInfo.principalEmail"
+    }
   },
   {
     "technique": "T1528",
@@ -693,6 +1061,8 @@
       "credential-access"
     ],
     "severity": "ERROR",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"GenerateAccessToken\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.admin.v1.SetIAMPolicy\")"
   },
   {
@@ -704,6 +1074,8 @@
       "collection"
     ],
     "severity": "WARNING",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"storage.objects.list\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"storage.objects.create\")"
   },
   {
@@ -715,7 +1087,22 @@
       "impact"
     ],
     "severity": "CRITICAL",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.admin.v1.DeleteServiceAccount\")"
+  },
+  {
+    "technique": "T1531",
+    "name": "mitre_t1531_user_removed_service_account",
+    "title": "T1531 Service account deleted or disabled by a user account",
+    "description": "MITRE ATT&CK T1531 Account Access Removal: Service account deleted or disabled by a user account (impact)",
+    "tactics": [
+      "impact"
+    ],
+    "severity": "ERROR",
+    "source": "custom",
+    "kind": "log_match",
+    "filter": "protoPayload.methodName=~\"google.iam.admin.v1.(DeleteServiceAccount|DisableServiceAccount)$\" AND NOT protoPayload.authenticationInfo.principalEmail:\"gserviceaccount.com\""
   },
   {
     "technique": "T1535",
@@ -726,6 +1113,8 @@
       "stealth"
     ],
     "severity": "ERROR",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.insert\")"
   },
   {
@@ -737,6 +1126,8 @@
       "exfiltration"
     ],
     "severity": "CRITICAL",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"storage.objects.create\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"storage.buckets.create\")"
   },
   {
@@ -748,6 +1139,8 @@
       "discovery"
     ],
     "severity": "WARNING",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"GetIamPolicy\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"google.api.serviceusage.v1.ServiceUsage.ListServices\")"
   },
   {
@@ -760,6 +1153,8 @@
       "persistence"
     ],
     "severity": "ERROR",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"storage.notifications.insert\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.pubsub.v1.Publisher.CreateTopic\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.pubsub.v1.Subscriber.CreateSubscription\")"
   },
   {
@@ -771,6 +1166,8 @@
       "privilege-escalation"
     ],
     "severity": "ERROR",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.admin.v1.SetIAMPolicy\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"SetIamPolicy\")"
   },
   {
@@ -782,6 +1179,8 @@
       "privilege-escalation"
     ],
     "severity": "ERROR",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"GenerateAccessToken\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.admin.v1.SetIAMPolicy\")"
   },
   {
@@ -793,6 +1192,8 @@
       "lateral-movement"
     ],
     "severity": "ERROR",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.admin.v1.CreateServiceAccountKey\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"GenerateAccessToken\")"
   },
   {
@@ -804,6 +1205,8 @@
       "lateral-movement"
     ],
     "severity": "ERROR",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"GenerateAccessToken\")"
   },
   {
@@ -815,6 +1218,8 @@
       "lateral-movement"
     ],
     "severity": "ERROR",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"GenerateIdToken\")"
   },
   {
@@ -826,6 +1231,8 @@
       "credential-access"
     ],
     "severity": "ERROR",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"storage.objects.get\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"storage.objects.list\")"
   },
   {
@@ -837,6 +1244,8 @@
       "credential-access"
     ],
     "severity": "ERROR",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"storage.objects.get\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"storage.objects.list\")"
   },
   {
@@ -848,6 +1257,8 @@
       "credential-access"
     ],
     "severity": "ERROR",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.insert\")"
   },
   {
@@ -859,7 +1270,22 @@
       "credential-access"
     ],
     "severity": "ERROR",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"google.cloud.secretmanager.v1.SecretManagerService.AccessSecretVersion\")"
+  },
+  {
+    "technique": "T1555",
+    "name": "mitre_t1555_user_read_secret",
+    "title": "T1555 Secret Manager secret read by a user account",
+    "description": "MITRE ATT&CK T1555 Credentials from Password Stores: Secret Manager secret read by a user account (credential-access)",
+    "tactics": [
+      "credential-access"
+    ],
+    "severity": "WARNING",
+    "source": "custom",
+    "kind": "log_match",
+    "filter": "protoPayload.methodName=\"google.cloud.secretmanager.v1.SecretManagerService.AccessSecretVersion\" AND NOT protoPayload.authenticationInfo.principalEmail:\"gserviceaccount.com\""
   },
   {
     "technique": "T1555.006",
@@ -870,7 +1296,27 @@
       "credential-access"
     ],
     "severity": "ERROR",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"google.cloud.secretmanager.v1.SecretManagerService.AccessSecretVersion\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"google.cloud.secretmanager.v1.SecretManagerService.ListSecrets\")"
+  },
+  {
+    "technique": "T1555.006",
+    "name": "mitre_t1555_006_secret_harvesting",
+    "title": "T1555.006 Burst of Secret Manager reads by one principal",
+    "description": "MITRE ATT&CK T1555.006 Cloud Secrets Management Stores: Burst of Secret Manager reads by one principal (credential-access)",
+    "tactics": [
+      "credential-access"
+    ],
+    "severity": "ERROR",
+    "source": "custom",
+    "kind": "log_threshold",
+    "filter": "protoPayload.methodName=~\"SecretManagerService.(AccessSecretVersion|ListSecrets|ListSecretVersions)$\"",
+    "threshold": {
+      "count": 10,
+      "window_seconds": 600,
+      "group_by": "protoPayload.authenticationInfo.principalEmail"
+    }
   },
   {
     "technique": "T1556",
@@ -883,6 +1329,8 @@
       "credential-access"
     ],
     "severity": "CRITICAL",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.setMetadata\")"
   },
   {
@@ -896,6 +1344,8 @@
       "credential-access"
     ],
     "severity": "CRITICAL",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"SetIamPolicy\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.admin.v1.CreateServiceAccount\")"
   },
   {
@@ -909,6 +1359,8 @@
       "credential-access"
     ],
     "severity": "CRITICAL",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.v1.WorkloadIdentityPools.CreateWorkloadIdentityPoolProvider\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.v1.WorkloadIdentityPools.CreateWorkloadIdentityPool\")"
   },
   {
@@ -922,6 +1374,8 @@
       "credential-access"
     ],
     "severity": "CRITICAL",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.identity.accesscontextmanager.v1.AccessContextManager.UpdateAccessLevel\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.identity.accesscontextmanager.v1.AccessContextManager.CreateAccessLevel\")"
   },
   {
@@ -933,6 +1387,8 @@
       "defense-impairment"
     ],
     "severity": "CRITICAL",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.insert\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.setMetadata\")"
   },
   {
@@ -944,6 +1400,8 @@
       "defense-impairment"
     ],
     "severity": "CRITICAL",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.disks.createSnapshot\")"
   },
   {
@@ -955,6 +1413,8 @@
       "defense-impairment"
     ],
     "severity": "CRITICAL",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.insert\")"
   },
   {
@@ -966,7 +1426,27 @@
       "defense-impairment"
     ],
     "severity": "CRITICAL",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.delete\")"
+  },
+  {
+    "technique": "T1578.003",
+    "name": "mitre_t1578_003_mass_instance_deletion",
+    "title": "T1578.003 Several VM instances deleted by one principal",
+    "description": "MITRE ATT&CK T1578.003 Delete Cloud Instance: Several VM instances deleted by one principal (defense-impairment)",
+    "tactics": [
+      "defense-impairment"
+    ],
+    "severity": "CRITICAL",
+    "source": "custom",
+    "kind": "log_threshold",
+    "filter": "protoPayload.methodName=~\"^(v1|beta).compute.instances.delete$\" AND NOT protoPayload.authenticationInfo.principalEmail:\"cloudservices.gserviceaccount.com\"",
+    "threshold": {
+      "count": 3,
+      "window_seconds": 600,
+      "group_by": "protoPayload.authenticationInfo.principalEmail"
+    }
   },
   {
     "technique": "T1578.004",
@@ -977,6 +1457,8 @@
       "defense-impairment"
     ],
     "severity": "CRITICAL",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.attachDisk\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.disks.createSnapshot\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.stop\")"
   },
   {
@@ -988,6 +1470,8 @@
       "defense-impairment"
     ],
     "severity": "CRITICAL",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.setMetadata\")"
   },
   {
@@ -999,7 +1483,27 @@
       "discovery"
     ],
     "severity": "WARNING",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"v1.compute.instances.list\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"v1.compute.networks.list\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"v1.compute.firewalls.list\")"
+  },
+  {
+    "technique": "T1580",
+    "name": "mitre_t1580_infrastructure_enumeration",
+    "title": "T1580 Burst of compute and network inventory calls",
+    "description": "MITRE ATT&CK T1580 Cloud Infrastructure Discovery: Burst of compute and network inventory calls (discovery)",
+    "tactics": [
+      "discovery"
+    ],
+    "severity": "WARNING",
+    "source": "custom",
+    "kind": "log_threshold",
+    "filter": "protoPayload.methodName=~\"^v1.compute.(instances|networks|subnetworks|firewalls|disks|snapshots|routes).(list|aggregatedList)$\"",
+    "threshold": {
+      "count": 30,
+      "window_seconds": 600,
+      "group_by": "protoPayload.authenticationInfo.principalEmail"
+    }
   },
   {
     "technique": "T1606",
@@ -1010,6 +1514,8 @@
       "credential-access"
     ],
     "severity": "ERROR",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"GenerateIdToken\")"
   },
   {
@@ -1021,6 +1527,8 @@
       "credential-access"
     ],
     "severity": "ERROR",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"GenerateAccessToken\")"
   },
   {
@@ -1032,6 +1540,8 @@
       "credential-access"
     ],
     "severity": "ERROR",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.v1.WorkloadIdentityPools.CreateWorkloadIdentityPoolProvider\")"
   },
   {
@@ -1043,7 +1553,27 @@
       "discovery"
     ],
     "severity": "WARNING",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"v1.compute.zones.list\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"v1.compute.regions.list\")"
+  },
+  {
+    "technique": "T1614",
+    "name": "mitre_t1614_location_enumeration",
+    "title": "T1614 Zone and region enumeration",
+    "description": "MITRE ATT&CK T1614 System Location Discovery: Zone and region enumeration (discovery)",
+    "tactics": [
+      "discovery"
+    ],
+    "severity": "WARNING",
+    "source": "custom",
+    "kind": "log_threshold",
+    "filter": "protoPayload.methodName=~\"^v1.compute.(zones|regions).(list|get)$\"",
+    "threshold": {
+      "count": 20,
+      "window_seconds": 600,
+      "group_by": "protoPayload.authenticationInfo.principalEmail"
+    }
   },
   {
     "technique": "T1619",
@@ -1054,6 +1584,8 @@
       "discovery"
     ],
     "severity": "WARNING",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"storage.objects.list\")"
   },
   {
@@ -1065,7 +1597,27 @@
       "credential-access"
     ],
     "severity": "ERROR",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.cloud.identitytoolkit.v1.AuthenticationService.SendVerificationCode\")"
+  },
+  {
+    "technique": "T1621",
+    "name": "mitre_t1621_mfa_request_flood",
+    "title": "T1621 Flood of MFA verification codes",
+    "description": "MITRE ATT&CK T1621 Multi-Factor Authentication Request Generation: Flood of MFA verification codes (credential-access)",
+    "tactics": [
+      "credential-access"
+    ],
+    "severity": "ERROR",
+    "source": "custom",
+    "kind": "log_threshold",
+    "filter": "protoPayload.methodName=\"google.cloud.identitytoolkit.v1.AuthenticationService.SendVerificationCode\"",
+    "threshold": {
+      "count": 5,
+      "window_seconds": 600,
+      "group_by": "protoPayload.resourceName"
+    }
   },
   {
     "technique": "T1648",
@@ -1076,6 +1628,8 @@
       "execution"
     ],
     "severity": "ERROR",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.cloud.functions.v2.FunctionService.CreateFunction\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"SetIamPolicy\")"
   },
   {
@@ -1087,6 +1641,8 @@
       "execution"
     ],
     "severity": "ERROR",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.setMetadata\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.insert\")"
   },
   {
@@ -1098,6 +1654,8 @@
       "discovery"
     ],
     "severity": "WARNING",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.logging.v2.ConfigServiceV2.CreateSink\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"google.logging.v2.ConfigServiceV2.ListSinks\")"
   },
   {
@@ -1109,7 +1667,22 @@
       "defense-impairment"
     ],
     "severity": "CRITICAL",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"MoveFolder\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"CreateFolder\")"
+  },
+  {
+    "technique": "T1666",
+    "name": "mitre_t1666_resource_hierarchy_move",
+    "title": "T1666 Folder or project moved in the resource hierarchy",
+    "description": "MITRE ATT&CK T1666 Modify Cloud Resource Hierarchy: Folder or project moved in the resource hierarchy (defense-impairment)",
+    "tactics": [
+      "defense-impairment"
+    ],
+    "severity": "CRITICAL",
+    "source": "custom",
+    "kind": "log_match",
+    "filter": "protoPayload.methodName=~\"(^|[.])(MoveFolder|MoveProject)$\""
   },
   {
     "technique": "T1680",
@@ -1120,7 +1693,27 @@
       "discovery"
     ],
     "severity": "WARNING",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"v1.compute.disks.list\")"
+  },
+  {
+    "technique": "T1680",
+    "name": "mitre_t1680_storage_enumeration",
+    "title": "T1680 Disk, snapshot and image enumeration",
+    "description": "MITRE ATT&CK T1680 Local Storage Discovery: Disk, snapshot and image enumeration (discovery)",
+    "tactics": [
+      "discovery"
+    ],
+    "severity": "WARNING",
+    "source": "custom",
+    "kind": "log_threshold",
+    "filter": "protoPayload.methodName=~\"^v1.compute.(disks|snapshots|images).(list|aggregatedList)$\"",
+    "threshold": {
+      "count": 10,
+      "window_seconds": 600,
+      "group_by": "protoPayload.authenticationInfo.principalEmail"
+    }
   },
   {
     "technique": "T1685",
@@ -1131,6 +1724,8 @@
       "defense-impairment"
     ],
     "severity": "CRITICAL",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"gcloud.asset.feeds.delete\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"gcloud.asset.feeds.update\")"
   },
   {
@@ -1142,6 +1737,8 @@
       "defense-impairment"
     ],
     "severity": "CRITICAL",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"SetIamPolicy\")"
   },
   {
@@ -1153,6 +1750,8 @@
       "defense-impairment"
     ],
     "severity": "CRITICAL",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.firewalls.insert\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.firewalls.delete\")"
   },
   {
@@ -1164,6 +1763,8 @@
       "defense-impairment"
     ],
     "severity": "CRITICAL",
+    "source": "telemetry",
+    "kind": "log_match",
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.firewalls.patch\")"
   }
 ]

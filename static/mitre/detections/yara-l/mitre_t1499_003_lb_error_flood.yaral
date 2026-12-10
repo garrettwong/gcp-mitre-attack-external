@@ -1,0 +1,23 @@
+rule mitre_t1499_003_lb_error_flood {
+  meta:
+    author = "gcp-mitre-attack"
+    description = "MITRE ATT&CK T1499.003 Application Exhaustion Flood: Flood of throttled or failed load balancer requests from one client (impact)"
+    reference = "https://attack.mitre.org/techniques/T1499/003/"
+    mitre_attack_tactic = "impact"
+    mitre_attack_technique = "T1499.003"
+    severity = "Critical"
+    source = "static/mitre/gcp-coverage-manifest.json"
+
+  events:
+    $e.metadata.log_type = "GCP_LOADBALANCING" and ($e.network.http.response_code = 429 or $e.network.http.response_code >= 500)
+    $group = $e.principal.ip
+
+  match:
+    $group over 5m
+
+  outcome:
+    $event_count = count_distinct($e.metadata.id)
+
+  condition:
+    #e >= 500
+}

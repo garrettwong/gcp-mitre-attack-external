@@ -1,0 +1,23 @@
+title: "GCP T1049 Network connection enumeration on a VM"
+id: "bb43ab49-10cf-5be0-8047-a90904ffead9"
+status: "experimental"
+description: "Detects activity for MITRE ATT&CK T1049 System Network Connections Discovery: Network connection enumeration on a VM (discovery)."
+references:
+  - "https://attack.mitre.org/techniques/T1049/"
+author: "gcp-mitre-attack"
+date: 2026-12-10
+tags:
+  - "attack.discovery"
+  - "attack.t1049"
+logsource:
+  product: "linux"
+  service: "auditd"
+detection:
+  selection_1:
+    logName|contains: "/logs/auditd"
+  selection_2:
+    textPayload|re: "(netstat|lsof -i|ss -[a-z]*[tu])"
+  condition: "selection_1 and selection_2"
+falsepositives:
+  - "Legitimate administrative activity; tune by principal, project or resource."
+level: "medium"

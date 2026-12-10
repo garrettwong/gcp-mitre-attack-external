@@ -1,0 +1,23 @@
+rule mitre_t1614_location_enumeration {
+  meta:
+    author = "gcp-mitre-attack"
+    description = "MITRE ATT&CK T1614 System Location Discovery: Zone and region enumeration (discovery)"
+    reference = "https://attack.mitre.org/techniques/T1614/"
+    mitre_attack_tactic = "discovery"
+    mitre_attack_technique = "T1614"
+    severity = "Medium"
+    source = "static/mitre/gcp-coverage-manifest.json"
+
+  events:
+    re.regex($e.metadata.product_event_type, `^v1.compute.(zones|regions).(list|get)$`)
+    $group = $e.principal.user.email_addresses
+
+  match:
+    $group over 10m
+
+  outcome:
+    $event_count = count_distinct($e.metadata.id)
+
+  condition:
+    #e >= 20
+}

@@ -1,0 +1,46 @@
+name: "mitre_t1621_mfa_request_flood"
+title: "GCP T1621 Flood of MFA verification codes (events)"
+id: "8755321a-b75d-5307-ae2d-dba4546d8010"
+status: "experimental"
+description: "Detects activity for MITRE ATT&CK T1621 Multi-Factor Authentication Request Generation: Flood of MFA verification codes (credential-access)."
+references:
+  - "https://attack.mitre.org/techniques/T1621/"
+author: "gcp-mitre-attack"
+date: 2026-12-10
+tags:
+  - "attack.credential-access"
+  - "attack.t1621"
+logsource:
+  product: "gcp"
+  service: "gcp.audit"
+detection:
+  selection_1:
+    protoPayload.methodName: "google.cloud.identitytoolkit.v1.AuthenticationService.SendVerificationCode"
+  condition: "selection_1"
+falsepositives:
+  - "Legitimate administrative activity; tune by principal, project or resource."
+level: "informational"
+---
+title: "GCP T1621 Flood of MFA verification codes"
+id: "0385e92b-7343-539f-9729-3db23489011d"
+status: "experimental"
+description: "Detects MITRE ATT&CK T1621 Multi-Factor Authentication Request Generation: Flood of MFA verification codes (credential-access): at least 5 events per protoPayload.resourceName within 10m."
+references:
+  - "https://attack.mitre.org/techniques/T1621/"
+author: "gcp-mitre-attack"
+date: 2026-12-10
+tags:
+  - "attack.credential-access"
+  - "attack.t1621"
+correlation:
+  type: "event_count"
+  rules:
+    - "mitre_t1621_mfa_request_flood"
+  group-by:
+    - "protoPayload.resourceName"
+  timespan: "10m"
+  condition:
+    gte: 5
+falsepositives:
+  - "Legitimate administrative activity; tune by principal, project or resource."
+level: "high"

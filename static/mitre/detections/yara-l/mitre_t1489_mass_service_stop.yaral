@@ -1,0 +1,23 @@
+rule mitre_t1489_mass_service_stop {
+  meta:
+    author = "gcp-mitre-attack"
+    description = "MITRE ATT&CK T1489 Service Stop: Several workloads stopped or disabled by one principal (impact)"
+    reference = "https://attack.mitre.org/techniques/T1489/"
+    mitre_attack_tactic = "impact"
+    mitre_attack_technique = "T1489"
+    severity = "Critical"
+    source = "static/mitre/gcp-coverage-manifest.json"
+
+  events:
+    re.regex($e.metadata.product_event_type, `(v1.compute.instances.(stop|suspend)|ServiceUsage.DisableService|Services.DeleteService|FunctionService.DeleteFunction)$`)
+    $group = $e.principal.user.email_addresses
+
+  match:
+    $group over 10m
+
+  outcome:
+    $event_count = count_distinct($e.metadata.id)
+
+  condition:
+    #e >= 5
+}

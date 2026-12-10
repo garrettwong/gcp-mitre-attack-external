@@ -1,7 +1,7 @@
 title: "GCP T1578.003 Delete Cloud Instance"
 id: "a4ef0b3f-ab87-5d0f-adc5-29192c5782fb"
 status: "experimental"
-description: "Detects Cloud Audit Log activity for MITRE ATT&CK T1578.003 Delete Cloud Instance (defense-impairment)."
+description: "Detects activity for MITRE ATT&CK T1578.003 Delete Cloud Instance (defense-impairment)."
 references:
   - "https://attack.mitre.org/techniques/T1578/003/"
 author: "gcp-mitre-attack"

@@ -1,0 +1,21 @@
+title: "GCP T1020.001 Packet mirroring policy created or changed"
+id: "b06936e0-f310-57a6-9b67-3886016b7e68"
+status: "experimental"
+description: "Detects activity for MITRE ATT&CK T1020.001 Traffic Duplication: Packet mirroring policy created or changed (exfiltration)."
+references:
+  - "https://attack.mitre.org/techniques/T1020/001/"
+author: "gcp-mitre-attack"
+date: 2026-12-10
+tags:
+  - "attack.exfiltration"
+  - "attack.t1020.001"
+logsource:
+  product: "gcp"
+  service: "gcp.audit"
+detection:
+  selection_1:
+    protoPayload.methodName|re: "compute.packetMirrorings.(insert|patch)$"
+  condition: "selection_1"
+falsepositives:
+  - "Legitimate administrative activity; tune by principal, project or resource."
+level: "critical"

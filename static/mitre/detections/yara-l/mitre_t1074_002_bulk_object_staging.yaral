@@ -1,0 +1,23 @@
+rule mitre_t1074_002_bulk_object_staging {
+  meta:
+    author = "gcp-mitre-attack"
+    description = "MITRE ATT&CK T1074.002 Remote Data Staging: Burst of object writes by one principal (collection)"
+    reference = "https://attack.mitre.org/techniques/T1074/002/"
+    mitre_attack_tactic = "collection"
+    mitre_attack_technique = "T1074.002"
+    severity = "Medium"
+    source = "static/mitre/gcp-coverage-manifest.json"
+
+  events:
+    $e.metadata.product_event_type = "storage.objects.create"
+    $group = $e.principal.user.email_addresses
+
+  match:
+    $group over 10m
+
+  outcome:
+    $event_count = count_distinct($e.metadata.id)
+
+  condition:
+    #e >= 50
+}

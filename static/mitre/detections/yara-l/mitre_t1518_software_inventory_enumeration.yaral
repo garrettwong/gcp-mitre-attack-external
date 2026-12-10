@@ -1,0 +1,23 @@
+rule mitre_t1518_software_inventory_enumeration {
+  meta:
+    author = "gcp-mitre-attack"
+    description = "MITRE ATT&CK T1518 Software Discovery: Enabled-service and artifact enumeration (discovery)"
+    reference = "https://attack.mitre.org/techniques/T1518/"
+    mitre_attack_tactic = "discovery"
+    mitre_attack_technique = "T1518"
+    severity = "Medium"
+    source = "static/mitre/gcp-coverage-manifest.json"
+
+  events:
+    re.regex($e.metadata.product_event_type, `(ServiceUsage.ListServices|ArtifactRegistry.ListRepositories|ArtifactRegistry.ListPackages|FunctionService.ListFunctions)$`)
+    $group = $e.principal.user.email_addresses
+
+  match:
+    $group over 10m
+
+  outcome:
+    $event_count = count_distinct($e.metadata.id)
+
+  condition:
+    #e >= 10
+}

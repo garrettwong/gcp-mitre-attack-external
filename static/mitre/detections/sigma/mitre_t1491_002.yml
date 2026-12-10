@@ -1,7 +1,7 @@
 title: "GCP T1491.002 External Defacement"
 id: "82973dfc-1a5f-56a2-b6f4-1d9be02e59a8"
 status: "experimental"
-description: "Detects Cloud Audit Log activity for MITRE ATT&CK T1491.002 External Defacement (impact)."
+description: "Detects activity for MITRE ATT&CK T1491.002 External Defacement (impact)."
 references:
   - "https://attack.mitre.org/techniques/T1491/002/"
 author: "gcp-mitre-attack"

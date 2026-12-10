@@ -10,7 +10,7 @@
   },
   "conditions": [
     {
-      "displayName": "T1556.007 audit log match",
+      "displayName": "T1556.007 log match",
       "conditionMatchedLog": {
         "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.v1.WorkloadIdentityPools.CreateWorkloadIdentityPoolProvider\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.v1.WorkloadIdentityPools.CreateWorkloadIdentityPool\")",
         "labelExtractors": {

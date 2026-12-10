@@ -1,0 +1,16 @@
+rule mitre_t1074_user_created_bucket {
+  meta:
+    author = "gcp-mitre-attack"
+    description = "MITRE ATT&CK T1074 Data Staged: Storage bucket created by a user account (collection)"
+    reference = "https://attack.mitre.org/techniques/T1074/"
+    mitre_attack_tactic = "collection"
+    mitre_attack_technique = "T1074"
+    severity = "Medium"
+    source = "static/mitre/gcp-coverage-manifest.json"
+
+  events:
+    $e.metadata.product_event_type = "storage.buckets.create" and not (re.regex($e.principal.user.email_addresses, `(?i)gserviceaccount[.]com`))
+
+  condition:
+    $e
+}

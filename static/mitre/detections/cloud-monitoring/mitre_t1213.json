@@ -10,7 +10,7 @@
   },
   "conditions": [
     {
-      "displayName": "T1213 audit log match",
+      "displayName": "T1213 log match",
       "conditionMatchedLog": {
         "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"google.devtools.artifactregistry.v1.ArtifactRegistry.ListPackages\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"google.devtools.artifactregistry.v1.ArtifactRegistry.ListRepositories\")",
         "labelExtractors": {

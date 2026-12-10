@@ -1,7 +1,7 @@
 title: "GCP T1606 Forge Web Credentials"
 id: "a59f00e2-2100-5f01-a0a2-3762ae08adb8"
 status: "experimental"
-description: "Detects Cloud Audit Log activity for MITRE ATT&CK T1606 Forge Web Credentials (credential-access)."
+description: "Detects activity for MITRE ATT&CK T1606 Forge Web Credentials (credential-access)."
 references:
   - "https://attack.mitre.org/techniques/T1606/"
 author: "gcp-mitre-attack"

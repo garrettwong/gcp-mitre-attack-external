@@ -1,7 +1,7 @@
 title: "GCP T1648 Serverless Execution"
 id: "531fe326-f33b-5998-a2a7-a0a595197663"
 status: "experimental"
-description: "Detects Cloud Audit Log activity for MITRE ATT&CK T1648 Serverless Execution (execution)."
+description: "Detects activity for MITRE ATT&CK T1648 Serverless Execution (execution)."
 references:
   - "https://attack.mitre.org/techniques/T1648/"
 author: "gcp-mitre-attack"

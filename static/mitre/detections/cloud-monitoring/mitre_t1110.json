@@ -10,7 +10,7 @@
   },
   "conditions": [
     {
-      "displayName": "T1110 audit log match",
+      "displayName": "T1110 log match",
       "conditionMatchedLog": {
         "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"google.login.LoginService.loginFailure\")",
         "labelExtractors": {

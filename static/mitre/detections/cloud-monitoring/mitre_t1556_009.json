@@ -10,7 +10,7 @@
   },
   "conditions": [
     {
-      "displayName": "T1556.009 audit log match",
+      "displayName": "T1556.009 log match",
       "conditionMatchedLog": {
         "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.identity.accesscontextmanager.v1.AccessContextManager.UpdateAccessLevel\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.identity.accesscontextmanager.v1.AccessContextManager.CreateAccessLevel\")",
         "labelExtractors": {

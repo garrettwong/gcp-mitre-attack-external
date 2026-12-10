@@ -10,7 +10,7 @@
   },
   "conditions": [
     {
-      "displayName": "T1614 audit log match",
+      "displayName": "T1614 log match",
       "conditionMatchedLog": {
         "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"v1.compute.zones.list\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"v1.compute.regions.list\")",
         "labelExtractors": {

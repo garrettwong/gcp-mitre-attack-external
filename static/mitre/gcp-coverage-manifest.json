@@ -54,7 +54,16 @@
           "description": "compute.packetMirrorings.* only via roles/compute.packetMirroringAdmin"
         }
       ],
-      "detection": [],
+      "detection": [
+        {
+          "type": "custom",
+          "id": "packet_mirroring",
+          "engine": "log_match",
+          "title": "Packet mirroring policy created or changed",
+          "severity": "CRITICAL",
+          "filter": "protoPayload.methodName=~\"compute.packetMirrorings.(insert|patch)$\""
+        }
+      ],
       "telemetry": [
         {
           "log": "admin_activity",
@@ -225,7 +234,16 @@
           "description": "Packet Mirroring restricted by IAM; TLS everywhere"
         }
       ],
-      "detection": [],
+      "detection": [
+        {
+          "type": "custom",
+          "id": "guest_packet_capture",
+          "engine": "log_match",
+          "title": "Packet capture tool run on a VM",
+          "severity": "ERROR",
+          "filter": "logName:\"/logs/auditd\" AND textPayload=~\"(tcpdump|tshark|dumpcap|ngrep|tcpflow)\""
+        }
+      ],
       "telemetry": [
         {
           "log": "data_access",
@@ -322,7 +340,16 @@
           "description": "Restrict compute.*.list to operators"
         }
       ],
-      "detection": [],
+      "detection": [
+        {
+          "type": "custom",
+          "id": "guest_connection_enumeration",
+          "engine": "log_match",
+          "title": "Network connection enumeration on a VM",
+          "severity": "WARNING",
+          "filter": "logName:\"/logs/auditd\" AND textPayload=~\"(netstat|lsof -i|ss -[a-z]*[tu])\""
+        }
+      ],
       "telemetry": [
         {
           "log": "data_access",
@@ -488,7 +515,16 @@
           "constraint": "constraints/storage.publicAccessPrevention"
         }
       ],
-      "detection": [],
+      "detection": [
+        {
+          "type": "custom",
+          "id": "user_created_bucket",
+          "engine": "log_match",
+          "title": "Storage bucket created by a user account",
+          "severity": "WARNING",
+          "filter": "protoPayload.methodName=\"storage.buckets.create\" AND NOT protoPayload.authenticationInfo.principalEmail:\"gserviceaccount.com\""
+        }
+      ],
       "telemetry": [
         {
           "log": "admin_activity",
@@ -516,7 +552,21 @@
           "constraint": "constraints/storage.publicAccessPrevention"
         }
       ],
-      "detection": [],
+      "detection": [
+        {
+          "type": "custom",
+          "id": "bulk_object_staging",
+          "engine": "log_threshold",
+          "title": "Burst of object writes by one principal",
+          "severity": "WARNING",
+          "filter": "protoPayload.methodName=\"storage.objects.create\"",
+          "threshold": {
+            "count": 50,
+            "window_seconds": 600,
+            "group_by": "protoPayload.authenticationInfo.principalEmail"
+          }
+        }
+      ],
       "telemetry": [
         {
           "log": "admin_activity",
@@ -709,7 +759,21 @@
           "description": "Restrict compute.*.list / get"
         }
       ],
-      "detection": [],
+      "detection": [
+        {
+          "type": "custom",
+          "id": "compute_inventory_burst",
+          "engine": "log_threshold",
+          "title": "Burst of Compute Engine inventory calls",
+          "severity": "WARNING",
+          "filter": "protoPayload.methodName=~\"^v1.compute.(instances|zones|regions|machineTypes).(list|aggregatedList)$\"",
+          "threshold": {
+            "count": 20,
+            "window_seconds": 600,
+            "group_by": "protoPayload.authenticationInfo.principalEmail"
+          }
+        }
+      ],
       "telemetry": [
         {
           "log": "data_access",
@@ -1063,7 +1127,21 @@
           "constraint": "constraints/storage.uniformBucketLevelAccess"
         }
       ],
-      "detection": [],
+      "detection": [
+        {
+          "type": "custom",
+          "id": "bulk_object_enumeration",
+          "engine": "log_threshold",
+          "title": "Burst of object reads and listings by one principal",
+          "severity": "WARNING",
+          "filter": "protoPayload.methodName=~\"^storage.objects.(list|get)$\"",
+          "threshold": {
+            "count": 100,
+            "window_seconds": 600,
+            "group_by": "protoPayload.authenticationInfo.principalEmail"
+          }
+        }
+      ],
       "telemetry": [
         {
           "log": "data_access",
@@ -1234,7 +1312,21 @@
           "description": "Restrict orgpolicy.policies.list"
         }
       ],
-      "detection": [],
+      "detection": [
+        {
+          "type": "custom",
+          "id": "org_policy_enumeration",
+          "engine": "log_threshold",
+          "title": "Organization Policy enumeration",
+          "severity": "WARNING",
+          "filter": "protoPayload.methodName=~\"OrgPolicy.(ListPolicies|ListConstraints|GetEffectivePolicy)$\"",
+          "threshold": {
+            "count": 10,
+            "window_seconds": 600,
+            "group_by": "protoPayload.authenticationInfo.principalEmail"
+          }
+        }
+      ],
       "telemetry": [
         {
           "log": "data_access",
@@ -1366,7 +1458,21 @@
           "description": "VPC Service Controls perimeter around the project"
         }
       ],
-      "detection": [],
+      "detection": [
+        {
+          "type": "custom",
+          "id": "artifact_registry_enumeration",
+          "engine": "log_threshold",
+          "title": "Artifact Registry enumeration",
+          "severity": "WARNING",
+          "filter": "protoPayload.methodName=~\"ArtifactRegistry.(ListRepositories|ListPackages|ListVersions|ListDockerImages|ListFiles)$\"",
+          "threshold": {
+            "count": 20,
+            "window_seconds": 600,
+            "group_by": "protoPayload.authenticationInfo.principalEmail"
+          }
+        }
+      ],
       "telemetry": [
         {
           "log": "data_access",
@@ -1550,7 +1656,21 @@
           "description": "Deletion protection and IAM Deny compute.instances.stop on critical VMs"
         }
       ],
-      "detection": [],
+      "detection": [
+        {
+          "type": "custom",
+          "id": "mass_service_stop",
+          "engine": "log_threshold",
+          "title": "Several workloads stopped or disabled by one principal",
+          "severity": "CRITICAL",
+          "filter": "protoPayload.methodName=~\"(v1.compute.instances.(stop|suspend)|ServiceUsage.DisableService|Services.DeleteService|FunctionService.DeleteFunction)$\"",
+          "threshold": {
+            "count": 5,
+            "window_seconds": 600,
+            "group_by": "protoPayload.authenticationInfo.principalEmail"
+          }
+        }
+      ],
       "telemetry": [
         {
           "log": "admin_activity",
@@ -1574,7 +1694,16 @@
           "description": "Backup and DR vault with enforced retention"
         }
       ],
-      "detection": [],
+      "detection": [
+        {
+          "type": "custom",
+          "id": "backup_deletion",
+          "engine": "log_match",
+          "title": "Snapshot, snapshot schedule or backup deleted",
+          "severity": "CRITICAL",
+          "filter": "protoPayload.methodName=~\"^(v1.compute.snapshots.delete|v1.compute.resourcePolicies.delete|v1.compute.disks.removeResourcePolicies|cloudsql.backupRuns.delete)$\" AND NOT protoPayload.authenticationInfo.principalEmail:\"compute-system.iam.gserviceaccount.com\""
+        }
+      ],
       "telemetry": [
         {
           "log": "admin_activity",
@@ -1938,7 +2067,21 @@
           "description": "Cloud Armor rate limiting per client"
         }
       ],
-      "detection": [],
+      "detection": [
+        {
+          "type": "custom",
+          "id": "lb_error_flood",
+          "engine": "log_threshold",
+          "title": "Flood of throttled or failed load balancer requests from one client",
+          "severity": "CRITICAL",
+          "filter": "logName:\"/logs/requests\" AND (httpRequest.status=429 OR httpRequest.status>=500)",
+          "threshold": {
+            "count": 500,
+            "window_seconds": 300,
+            "group_by": "httpRequest.remoteIp"
+          }
+        }
+      ],
       "telemetry": [
         {
           "log": "admin_activity",
@@ -1996,7 +2139,21 @@
           "constraint": "constraints/gcp.restrictServiceUsage"
         }
       ],
-      "detection": [],
+      "detection": [
+        {
+          "type": "custom",
+          "id": "software_inventory_enumeration",
+          "engine": "log_threshold",
+          "title": "Enabled-service and artifact enumeration",
+          "severity": "WARNING",
+          "filter": "protoPayload.methodName=~\"(ServiceUsage.ListServices|ArtifactRegistry.ListRepositories|ArtifactRegistry.ListPackages|FunctionService.ListFunctions)$\"",
+          "threshold": {
+            "count": 10,
+            "window_seconds": 600,
+            "group_by": "protoPayload.authenticationInfo.principalEmail"
+          }
+        }
+      ],
       "telemetry": [
         {
           "log": "data_access",
@@ -2020,7 +2177,21 @@
           "description": "Restrict securitycenter.* and compute.securityPolicies.list"
         }
       ],
-      "detection": [],
+      "detection": [
+        {
+          "type": "custom",
+          "id": "security_control_enumeration",
+          "engine": "log_threshold",
+          "title": "Security control enumeration (SCC, Cloud Armor, firewalls, log sinks, perimeters)",
+          "severity": "WARNING",
+          "filter": "protoPayload.methodName=~\"(SecurityCenter.List[A-Za-z]+|v1.compute.securityPolicies.(list|get)|v1.compute.firewalls.list|ConfigServiceV2.ListSinks|AccessContextManager.ListServicePerimeters)$\"",
+          "threshold": {
+            "count": 5,
+            "window_seconds": 600,
+            "group_by": "protoPayload.authenticationInfo.principalEmail"
+          }
+        }
+      ],
       "telemetry": [
         {
           "log": "data_access",
@@ -2078,7 +2249,21 @@
           "description": "VPC Service Controls perimeter around the project"
         }
       ],
-      "detection": [],
+      "detection": [
+        {
+          "type": "custom",
+          "id": "cloud_service_enumeration",
+          "engine": "log_threshold",
+          "title": "Cloud service enumeration",
+          "severity": "WARNING",
+          "filter": "protoPayload.methodName=~\"(ServiceUsage.ListServices|storage.buckets.list|FunctionService.ListFunctions|v1.compute.instances.aggregatedList|Services.ListServices)$\"",
+          "threshold": {
+            "count": 15,
+            "window_seconds": 600,
+            "group_by": "protoPayload.authenticationInfo.principalEmail"
+          }
+        }
+      ],
       "telemetry": [
         {
           "log": "data_access",
@@ -2178,7 +2363,16 @@
           "description": "IAM Deny iam.serviceAccounts.delete; organization-level break-glass accounts"
         }
       ],
-      "detection": [],
+      "detection": [
+        {
+          "type": "custom",
+          "id": "user_removed_service_account",
+          "engine": "log_match",
+          "title": "Service account deleted or disabled by a user account",
+          "severity": "ERROR",
+          "filter": "protoPayload.methodName=~\"google.iam.admin.v1.(DeleteServiceAccount|DisableServiceAccount)$\" AND NOT protoPayload.authenticationInfo.principalEmail:\"gserviceaccount.com\""
+        }
+      ],
       "telemetry": [
         {
           "log": "admin_activity",
@@ -2624,7 +2818,16 @@
           "constraint": "constraints/gcp.restrictNonCmekServices"
         }
       ],
-      "detection": [],
+      "detection": [
+        {
+          "type": "custom",
+          "id": "user_read_secret",
+          "engine": "log_match",
+          "title": "Secret Manager secret read by a user account",
+          "severity": "WARNING",
+          "filter": "protoPayload.methodName=\"google.cloud.secretmanager.v1.SecretManagerService.AccessSecretVersion\" AND NOT protoPayload.authenticationInfo.principalEmail:\"gserviceaccount.com\""
+        }
+      ],
       "telemetry": [
         {
           "log": "data_access",
@@ -2648,7 +2851,21 @@
           "description": "VPC Service Controls perimeter around the project"
         }
       ],
-      "detection": [],
+      "detection": [
+        {
+          "type": "custom",
+          "id": "secret_harvesting",
+          "engine": "log_threshold",
+          "title": "Burst of Secret Manager reads by one principal",
+          "severity": "ERROR",
+          "filter": "protoPayload.methodName=~\"SecretManagerService.(AccessSecretVersion|ListSecrets|ListSecretVersions)$\"",
+          "threshold": {
+            "count": 10,
+            "window_seconds": 600,
+            "group_by": "protoPayload.authenticationInfo.principalEmail"
+          }
+        }
+      ],
       "telemetry": [
         {
           "log": "data_access",
@@ -2928,7 +3145,21 @@
           "description": "IAM Deny compute.instances.delete"
         }
       ],
-      "detection": [],
+      "detection": [
+        {
+          "type": "custom",
+          "id": "mass_instance_deletion",
+          "engine": "log_threshold",
+          "title": "Several VM instances deleted by one principal",
+          "severity": "CRITICAL",
+          "filter": "protoPayload.methodName=~\"^(v1|beta).compute.instances.delete$\" AND NOT protoPayload.authenticationInfo.principalEmail:\"cloudservices.gserviceaccount.com\"",
+          "threshold": {
+            "count": 3,
+            "window_seconds": 600,
+            "group_by": "protoPayload.authenticationInfo.principalEmail"
+          }
+        }
+      ],
       "telemetry": [
         {
           "log": "admin_activity",
@@ -3025,7 +3256,21 @@
           "description": "Restrict compute.*.list / cloudasset search"
         }
       ],
-      "detection": [],
+      "detection": [
+        {
+          "type": "custom",
+          "id": "infrastructure_enumeration",
+          "engine": "log_threshold",
+          "title": "Burst of compute and network inventory calls",
+          "severity": "WARNING",
+          "filter": "protoPayload.methodName=~\"^v1.compute.(instances|networks|subnetworks|firewalls|disks|snapshots|routes).(list|aggregatedList)$\"",
+          "threshold": {
+            "count": 30,
+            "window_seconds": 600,
+            "group_by": "protoPayload.authenticationInfo.principalEmail"
+          }
+        }
+      ],
       "telemetry": [
         {
           "log": "data_access",
@@ -3139,7 +3384,21 @@
           "constraint": "constraints/gcp.resourceLocations"
         }
       ],
-      "detection": [],
+      "detection": [
+        {
+          "type": "custom",
+          "id": "location_enumeration",
+          "engine": "log_threshold",
+          "title": "Zone and region enumeration",
+          "severity": "WARNING",
+          "filter": "protoPayload.methodName=~\"^v1.compute.(zones|regions).(list|get)$\"",
+          "threshold": {
+            "count": 20,
+            "window_seconds": 600,
+            "group_by": "protoPayload.authenticationInfo.principalEmail"
+          }
+        }
+      ],
       "telemetry": [
         {
           "log": "data_access",
@@ -3197,7 +3456,21 @@
           "description": "Identity Platform SMS region policy and abuse protection"
         }
       ],
-      "detection": [],
+      "detection": [
+        {
+          "type": "custom",
+          "id": "mfa_request_flood",
+          "engine": "log_threshold",
+          "title": "Flood of MFA verification codes",
+          "severity": "ERROR",
+          "filter": "protoPayload.methodName=\"google.cloud.identitytoolkit.v1.AuthenticationService.SendVerificationCode\"",
+          "threshold": {
+            "count": 5,
+            "window_seconds": 600,
+            "group_by": "protoPayload.resourceName"
+          }
+        }
+      ],
       "telemetry": [
         {
           "log": "admin_activity",
@@ -3327,7 +3600,16 @@
           "description": "Organization tags with conditional org policies"
         }
       ],
-      "detection": [],
+      "detection": [
+        {
+          "type": "custom",
+          "id": "resource_hierarchy_move",
+          "engine": "log_match",
+          "title": "Folder or project moved in the resource hierarchy",
+          "severity": "CRITICAL",
+          "filter": "protoPayload.methodName=~\"(^|[.])(MoveFolder|MoveProject)$\""
+        }
+      ],
       "telemetry": [
         {
           "log": "admin_activity",
@@ -3351,7 +3633,21 @@
           "description": "Restrict compute.disks.list / get"
         }
       ],
-      "detection": [],
+      "detection": [
+        {
+          "type": "custom",
+          "id": "storage_enumeration",
+          "engine": "log_threshold",
+          "title": "Disk, snapshot and image enumeration",
+          "severity": "WARNING",
+          "filter": "protoPayload.methodName=~\"^v1.compute.(disks|snapshots|images).(list|aggregatedList)$\"",
+          "threshold": {
+            "count": 10,
+            "window_seconds": 600,
+            "group_by": "protoPayload.authenticationInfo.principalEmail"
+          }
+        }
+      ],
       "telemetry": [
         {
           "log": "data_access",

@@ -1,0 +1,20 @@
+{
+  "name": "mitre_t1518_001_security_control_enumeration",
+  "description": "MITRE ATT&CK T1518.001 Security Software Discovery: Security control enumeration (SCC, Cloud Armor, firewalls, log sinks, perimeters) (discovery)",
+  "filter": "protoPayload.methodName=~\"(SecurityCenter.List[A-Za-z]+|v1.compute.securityPolicies.(list|get)|v1.compute.firewalls.list|ConfigServiceV2.ListSinks|AccessContextManager.ListServicePerimeters)$\"",
+  "metricDescriptor": {
+    "metricKind": "DELTA",
+    "valueType": "INT64",
+    "unit": "1",
+    "labels": [
+      {
+        "key": "principal",
+        "valueType": "STRING",
+        "description": "Value of protoPayload.authenticationInfo.principalEmail"
+      }
+    ]
+  },
+  "labelExtractors": {
+    "principal": "EXTRACT(protoPayload.authenticationInfo.principalEmail)"
+  }
+}

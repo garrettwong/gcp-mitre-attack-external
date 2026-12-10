@@ -1,7 +1,7 @@
 title: "GCP T1552 Unsecured Credentials"
 id: "dc426e9d-fdb3-5e42-b21f-4e77124e9b8f"
 status: "experimental"
-description: "Detects Cloud Audit Log activity for MITRE ATT&CK T1552 Unsecured Credentials (credential-access)."
+description: "Detects activity for MITRE ATT&CK T1552 Unsecured Credentials (credential-access)."
 references:
   - "https://attack.mitre.org/techniques/T1552/"
 author: "gcp-mitre-attack"

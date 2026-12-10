@@ -1,0 +1,46 @@
+name: "mitre_t1213_artifact_registry_enumeration"
+title: "GCP T1213 Artifact Registry enumeration (events)"
+id: "f645bffc-9e44-5f52-9beb-ca24c1499176"
+status: "experimental"
+description: "Detects activity for MITRE ATT&CK T1213 Data from Information Repositories: Artifact Registry enumeration (collection)."
+references:
+  - "https://attack.mitre.org/techniques/T1213/"
+author: "gcp-mitre-attack"
+date: 2026-12-10
+tags:
+  - "attack.collection"
+  - "attack.t1213"
+logsource:
+  product: "gcp"
+  service: "gcp.audit"
+detection:
+  selection_1:
+    protoPayload.methodName|re: "ArtifactRegistry.(ListRepositories|ListPackages|ListVersions|ListDockerImages|ListFiles)$"
+  condition: "selection_1"
+falsepositives:
+  - "Legitimate administrative activity; tune by principal, project or resource."
+level: "informational"
+---
+title: "GCP T1213 Artifact Registry enumeration"
+id: "9af8c228-b4bd-5b52-be6c-3fb5f1e006a7"
+status: "experimental"
+description: "Detects MITRE ATT&CK T1213 Data from Information Repositories: Artifact Registry enumeration (collection): at least 20 events per protoPayload.authenticationInfo.principalEmail within 10m."
+references:
+  - "https://attack.mitre.org/techniques/T1213/"
+author: "gcp-mitre-attack"
+date: 2026-12-10
+tags:
+  - "attack.collection"
+  - "attack.t1213"
+correlation:
+  type: "event_count"
+  rules:
+    - "mitre_t1213_artifact_registry_enumeration"
+  group-by:
+    - "protoPayload.authenticationInfo.principalEmail"
+  timespan: "10m"
+  condition:
+    gte: 20
+falsepositives:
+  - "Legitimate administrative activity; tune by principal, project or resource."
+level: "medium"

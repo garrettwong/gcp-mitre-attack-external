@@ -67,7 +67,23 @@ always succeeds:
    with `sim_sleep`, and build unique names with `random_suffix` (never
    `tr </dev/urandom | head`, which dies with SIGPIPE under `pipefail`).
 4. Add the technique to `static/mitre/gcp-coverage-manifest.json` with its
-   prevention, detection and telemetry, then run `make artifacts`.
+   prevention, detection and telemetry, then run `make artifacts`. Every
+   technique needs a detection: an SCC category, or (where no built-in
+   detector exists) a custom one written as a Cloud Logging filter:
+
+   ```json
+   {"type": "custom", "id": "mass_instance_deletion", "engine": "log_threshold",
+    "title": "Several VM instances deleted by one principal", "severity": "CRITICAL",
+    "filter": "protoPayload.methodName=~\"^(v1|beta).compute.instances.delete$\"",
+    "threshold": {"count": 3, "window_seconds": 600,
+                  "group_by": "protoPayload.authenticationInfo.principalEmail"}}
+   ```
+
+   `engine` is `log_match` (alert on every matching entry) or `log_threshold`.
+   Filters use the subset in `scripts/logging_filter.py` (`=`, `:`, `=~`,
+   numeric comparisons, `AND`/`OR`/`NOT`). The tests require the filter to
+   match what your simulation logs. `gcloud compute ssh --command=…` logs the
+   command as a guest `auditd` entry, for guest-level detections.
 
 ## Control validation (default vs. secure)
 

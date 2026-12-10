@@ -1,0 +1,24 @@
+title: "GCP T1040 Packet capture tool run on a VM"
+id: "c3fe1d79-bbd8-513f-997f-d9790adf633f"
+status: "experimental"
+description: "Detects activity for MITRE ATT&CK T1040 Network Sniffing: Packet capture tool run on a VM (credential-access, discovery)."
+references:
+  - "https://attack.mitre.org/techniques/T1040/"
+author: "gcp-mitre-attack"
+date: 2026-12-10
+tags:
+  - "attack.credential-access"
+  - "attack.discovery"
+  - "attack.t1040"
+logsource:
+  product: "linux"
+  service: "auditd"
+detection:
+  selection_1:
+    logName|contains: "/logs/auditd"
+  selection_2:
+    textPayload|re: "(tcpdump|tshark|dumpcap|ngrep|tcpflow)"
+  condition: "selection_1 and selection_2"
+falsepositives:
+  - "Legitimate administrative activity; tune by principal, project or resource."
+level: "high"

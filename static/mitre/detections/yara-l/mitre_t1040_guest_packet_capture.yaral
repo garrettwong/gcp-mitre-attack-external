@@ -1,0 +1,16 @@
+rule mitre_t1040_guest_packet_capture {
+  meta:
+    author = "gcp-mitre-attack"
+    description = "MITRE ATT&CK T1040 Network Sniffing: Packet capture tool run on a VM (credential-access, discovery)"
+    reference = "https://attack.mitre.org/techniques/T1040/"
+    mitre_attack_tactic = "credential-access, discovery"
+    mitre_attack_technique = "T1040"
+    severity = "High"
+    source = "static/mitre/gcp-coverage-manifest.json"
+
+  events:
+    $e.metadata.log_type = "AUDITD" and re.regex($e.target.process.command_line, `(tcpdump|tshark|dumpcap|ngrep|tcpflow)`)
+
+  condition:
+    $e
+}

@@ -10,7 +10,7 @@
   },
   "conditions": [
     {
-      "displayName": "T1069 audit log match",
+      "displayName": "T1069 log match",
       "conditionMatchedLog": {
         "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"GetIamPolicy\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"google.iam.admin.v1.ListRoles\")",
         "labelExtractors": {

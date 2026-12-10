@@ -720,3 +720,32 @@ def test_to_log_entry():
     assert denied["logName"] == "projects/d/logs/x"
     assert denied["protoPayload"]["resourceName"] == "vm-1"
     assert denied["protoPayload"]["status"] == {"code": 7, "message": "DENIED (SIMULATED): no"}
+
+
+class TestGuestExec:
+    def test_compute_ssh_command_records_a_guest_execution(self, run, tmp_path):
+        rc, _, _ = run(["gcloud", "compute", "ssh", "me@vm-1", "--zone=us-east1-b", "--project=p1",
+                        '--command=sudo tcpdump -i any -c "10"'])
+        assert rc == 0
+        api, guest = audit(tmp_path)[-2:]
+        assert api["method"] == "v1.compute.instances.get"
+        assert guest["tool"] == "guest" and guest["method"] == gs.GUEST_EXEC_METHOD
+        assert guest["command"] == 'sudo tcpdump -i any -c "10"'
+        assert guest["resource"] == "projects/p1/zones/us-east1-b/instances/vm-1"
+        assert guest["technique"] == "T9999"
+        entry = gs.to_log_entry(guest)
+        assert entry["logName"] == "projects/p1/logs/auditd"
+        assert entry["resource"] == {"type": "gce_instance", "labels": {"instance_id": "vm-1"}}
+        assert entry["textPayload"] == "type=EXECVE msg=audit(0.000:1): proctitle=\"sudo tcpdump -i any -c '10'\""
+
+    def test_default_zone_and_project(self, run, tmp_path):
+        assert run("gcloud compute ssh vm-2 --command whoami")[0] == 0
+        assert audit(tmp_path)[-1]["resource"] == "projects/mitre-secure/zones/us-central1-a/instances/vm-2"
+
+    @pytest.mark.parametrize("cmdline", [
+        "gcloud compute ssh vm-1",                      # interactive session: no command
+        "gcloud compute instances list --command=x",    # not ssh
+    ])
+    def test_no_guest_execution_without_a_remote_command(self, run, tmp_path, cmdline):
+        assert run(cmdline)[0] == 0
+        assert all(e["tool"] != "guest" for e in audit(tmp_path))

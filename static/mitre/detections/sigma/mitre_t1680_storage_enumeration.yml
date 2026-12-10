@@ -1,0 +1,46 @@
+name: "mitre_t1680_storage_enumeration"
+title: "GCP T1680 Disk, snapshot and image enumeration (events)"
+id: "7d1f6675-ebec-5771-9bad-ef934a42da24"
+status: "experimental"
+description: "Detects activity for MITRE ATT&CK T1680 Local Storage Discovery: Disk, snapshot and image enumeration (discovery)."
+references:
+  - "https://attack.mitre.org/techniques/T1680/"
+author: "gcp-mitre-attack"
+date: 2026-12-10
+tags:
+  - "attack.discovery"
+  - "attack.t1680"
+logsource:
+  product: "gcp"
+  service: "gcp.audit"
+detection:
+  selection_1:
+    protoPayload.methodName|re: "^v1.compute.(disks|snapshots|images).(list|aggregatedList)$"
+  condition: "selection_1"
+falsepositives:
+  - "Legitimate administrative activity; tune by principal, project or resource."
+level: "informational"
+---
+title: "GCP T1680 Disk, snapshot and image enumeration"
+id: "e047b163-f478-5222-b0f0-84f006d1b41f"
+status: "experimental"
+description: "Detects MITRE ATT&CK T1680 Local Storage Discovery: Disk, snapshot and image enumeration (discovery): at least 10 events per protoPayload.authenticationInfo.principalEmail within 10m."
+references:
+  - "https://attack.mitre.org/techniques/T1680/"
+author: "gcp-mitre-attack"
+date: 2026-12-10
+tags:
+  - "attack.discovery"
+  - "attack.t1680"
+correlation:
+  type: "event_count"
+  rules:
+    - "mitre_t1680_storage_enumeration"
+  group-by:
+    - "protoPayload.authenticationInfo.principalEmail"
+  timespan: "10m"
+  condition:
+    gte: 10
+falsepositives:
+  - "Legitimate administrative activity; tune by principal, project or resource."
+level: "medium"

@@ -1,0 +1,16 @@
+rule mitre_t1490_backup_deletion {
+  meta:
+    author = "gcp-mitre-attack"
+    description = "MITRE ATT&CK T1490 Inhibit System Recovery: Snapshot, snapshot schedule or backup deleted (impact)"
+    reference = "https://attack.mitre.org/techniques/T1490/"
+    mitre_attack_tactic = "impact"
+    mitre_attack_technique = "T1490"
+    severity = "Critical"
+    source = "static/mitre/gcp-coverage-manifest.json"
+
+  events:
+    re.regex($e.metadata.product_event_type, `^(v1.compute.snapshots.delete|v1.compute.resourcePolicies.delete|v1.compute.disks.removeResourcePolicies|cloudsql.backupRuns.delete)$`) and not (re.regex($e.principal.user.email_addresses, `(?i)compute-system[.]iam[.]gserviceaccount[.]com`))
+
+  condition:
+    $e
+}
