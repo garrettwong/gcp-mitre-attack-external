@@ -1,0 +1,31 @@
+{
+  "_comment": [
+    "Exceptions for scripts/scan_sensitive_data.py (run by .github/workflows/sensitive-data-scan.yml).",
+    "Only add demo, placeholder or synthetic test values here, never a real project, org or credential.",
+    "A single line can also be exempted with an inline 'sensitive-scan: allow' comment."
+  ],
+  "paths": [
+    "tests/test_audit_log_samples.py",
+    "tests/test_scan_sensitive_data.py"
+  ],
+  "project_ids": [
+    "mitre-default",
+    "mitre-secure",
+    "gs-project-accounts",
+    "cfg-default",
+    "cfg-secure",
+    "mitre-secure-1"
+  ],
+  "project_id_patterns": [
+    "^(your|my|example|sample|test)-",
+    "^mitre-(vulnerable|hardened)-[0-9]{3,6}$"
+  ],
+  "numbers": [
+    "1234567890",
+    "123456789012"
+  ],
+  "values": [],
+  "value_patterns": [
+    "simulated"
+  ]
+}

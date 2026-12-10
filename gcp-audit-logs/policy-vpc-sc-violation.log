@@ -10,7 +10,7 @@
           "violations": [
             {
               "type": "VPC_SERVICE_CONTROLS",
-              "description": "ljv4RZNmza4g69MMoOXBtRrlNKRYTcQdoxQiqlfhmDZhClaMVgjoWA"
+              "description": "[REDACTED_TOKEN]"
             }
           ]
         }
@@ -18,7 +18,7 @@
     },
     "authenticationInfo": {},
     "requestMetadata": {
-      "callerIp": "8.8.8.8",
+      "callerIp": "192.0.2.1",
       "requestAttributes": {},
       "destinationAttributes": {}
     },
@@ -27,18 +27,18 @@
     "resourceName": "projects/[PROJECT_NUMBER]",
     "metadata": {
       "securityPolicyInfo": {
-        "servicePerimeterName": "accessPolicies/30507210272/servicePerimeters/[PERIMETER_NAME]",
+        "servicePerimeterName": "accessPolicies/[ACCESS_POLICY_ID]/servicePerimeters/[PERIMETER_NAME]",
         "organizationId": "[ORG_ID]"
       },
-      "vpcServiceControlsUniqueId": "ljv4RZNmza4g69MMoOXBtRrlNKRYTcQdoxQiqlfhmDZhClaMVgjoWA",
+      "vpcServiceControlsUniqueId": "[REDACTED_TOKEN]",
       "accessLevels": [
-        "accessPolicies/30507210272/accessLevels/thingy",
-        "accessPolicies/30507210272/accessLevels/test_us"
+        "accessPolicies/[ACCESS_POLICY_ID]/accessLevels/thingy",
+        "accessPolicies/[ACCESS_POLICY_ID]/accessLevels/test_us"
       ],
       "@type": "type.googleapis.com/google.cloud.audit.VpcServiceControlAuditMetadata",
       "ingressViolations": [
         {
-          "servicePerimeter": "accessPolicies/30507210272/servicePerimeters/[PERIMETER_NAME]",
+          "servicePerimeter": "accessPolicies/[ACCESS_POLICY_ID]/servicePerimeters/[PERIMETER_NAME]",
           "targetResource": "projects/[PROJECT_NUMBER]/buckets/scc-export-sample"
         }
       ],

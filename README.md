@@ -62,6 +62,13 @@ graph TD
 
 ## 🧪 Tests & CI
 
+**Prerequisite: sensitive-data scan.** [`sensitive-data-scan.yml`](.github/workflows/sensitive-data-scan.yml)
+runs before lint and tests. It runs `scripts/scan_sensitive_data.py`, which finds secrets and real GCP
+project IDs, project numbers, organization IDs, folder IDs and service-account emails. It also runs
+gitleaks and checks that the sample audit logs are sanitized. Exceptions for demo or test data go in
+[`.github/sensitive-data-allowlist.json`](.github/sensitive-data-allowlist.json) (or an inline
+`sensitive-scan: allow` comment) and in [`.gitleaks.toml`](.gitleaks.toml). Run it locally with `make scan`.
+
 ```bash
 python -m pip install -r requirements-dev.txt
 make test       # full suite with a 95% coverage gate (currently ~98.6%)

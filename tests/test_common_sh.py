@@ -209,7 +209,7 @@ def test_query_scc_findings_unknown_technique(workdir):
 def test_real_mode_passes_arguments_through(tmp_path):
     work = tmp_path / "w"
     work.mkdir()
-    env = real_env(tmp_path, PROJECT_SECURE="p-real")
+    env = real_env(tmp_path, PROJECT_SECURE="p-real")  # sensitive-scan: allow (stub project name)
     snippet = """run_gcloud compute instances list --filter="name:a b"
 run_gsutil ls gs://x
 run_cmd curl -s https://example.com

@@ -1,15 +1,15 @@
 {
 "finding": {
-    "canonicalName": "projects/1022877695365/sources/6502152802547706269/findings/468ba37bbb16d358e4021f3a197badbf",
+    "canonicalName": "projects/[PROJECT_NUMBER]/sources/[SCC_SOURCE_ID_3]/findings/468ba37bbb16d358e4021f3a197badbf",
     "category": "outgoing_intrusion_attempt",
     "createTime": "2019-04-30T09:03:15.998Z",
     "eventTime": "2019-08-06T21:30:06Z",
     "findingClass": "THREAT",
-    "name": "organizations/793924137099/sources/6502152802547706269/findings/468ba37bbb16d358e4021f3a197badbf",
-    "parent": "organizations/793924137099/sources/6502152802547706269",
-    "resourceName": "//cloudresourcemanager.googleapis.com/projects/1022877695365",
+    "name": "organizations/[ORG_ID]/sources/[SCC_SOURCE_ID_3]/findings/468ba37bbb16d358e4021f3a197badbf",
+    "parent": "organizations/[ORG_ID]/sources/[SCC_SOURCE_ID_3]",
+    "resourceName": "//cloudresourcemanager.googleapis.com/projects/[PROJECT_NUMBER]",
     "securityMarks": {
-    "name": "organizations/793924137099/sources/6502152802547706269/findings/468ba37bbb16d358e4021f3a197badbf/securityMarks"
+    "name": "organizations/[ORG_ID]/sources/[SCC_SOURCE_ID_3]/findings/468ba37bbb16d358e4021f3a197badbf/securityMarks"
     },
     "sourceProperties": {
     "action_taken": "Notification sent",
@@ -22,22 +22,22 @@
     "start_time_usec": "1565122440000000",
     "summary_message": "We have  recently detected that your Google Cloud Project has been performing intrusion attempts against a third-party and appears to be violating our Terms of Service.",
     "vm_host_and_zone_names": "domain-active-directory-prod:us-central1-c",
-    "vm_identifier_0": "domain-vpc-svc-dev/instance/3631797160546850879",
-    "vm_ips": "35.238.138.238"
+    "vm_identifier_0": "[PROJECT_ID_4]/instance/[RESOURCE_ID_7]",
+    "vm_ips": "192.0.2.28"
     },
     "state": "ACTIVE"
 },
 "resource": {
     "folders": [
     {
-        "resourceFolder": "//cloudresourcemanager.googleapis.com/folders/881996463846",
+        "resourceFolder": "//cloudresourcemanager.googleapis.com/folders/[FOLDER_ID_2]",
         "resourceFolderDisplayName": "domain-dev"
     }
     ],
-    "name": "//cloudresourcemanager.googleapis.com/projects/1022877695365",
+    "name": "//cloudresourcemanager.googleapis.com/projects/[PROJECT_NUMBER]",
     "parentDisplayName": "domain-dev",
-    "parentName": "//cloudresourcemanager.googleapis.com/folders/881996463846",
-    "projectDisplayName": "domain-vpc-svc-dev",
-    "projectName": "//cloudresourcemanager.googleapis.com/projects/1022877695365"
+    "parentName": "//cloudresourcemanager.googleapis.com/folders/[FOLDER_ID_2]",
+    "projectDisplayName": "[PROJECT_ID_4]",
+    "projectName": "//cloudresourcemanager.googleapis.com/projects/[PROJECT_NUMBER]"
 }
 }

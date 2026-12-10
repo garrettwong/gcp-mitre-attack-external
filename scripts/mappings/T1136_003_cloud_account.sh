@@ -10,7 +10,7 @@ source "$(dirname "$0")/../common.sh"
 # Adversaries may create a cloud account to maintain access to victim systems. 
 # In GCP, this often involves creating a Service Account to establish persistent access.
 
-PROJECT_ID="${PROJECT_SECURE:-mitre-secure-500915}"
+PROJECT_ID="${PROJECT_SECURE:-mitre-secure}"
 
 echo "====================================================================="
 echo "Evaluating GCP Coverage for T1136.003 (Cloud Account)..."

@@ -5,11 +5,11 @@
       "principalEmail": "user@domain.com"
     },
     "requestMetadata": {
-      "callerIp": "8.8.8.8",
+      "callerIp": "192.0.2.1",
       "callerSuppliedUserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/93.0.4577.63 Safari/537.36,gzip(gfe),gzip(gfe)",
       "requestAttributes": {
         "time": "2021-09-13T02:51:13.244700Z",
-        "reason": "8uSywAYQGg5Db2xpc2V1bSBGbG93cw",
+        "reason": "[REDACTED_TOKEN]",
         "auth": {}
       },
       "destinationAttributes": {}
@@ -32,14 +32,14 @@
       "@type": "type.googleapis.com/compute.instances.setMetadata"
     },
     "response": {
-      "selfLinkWithId": "https://www.googleapis.com/compute/v1/projects/[PROJECT_ID]/zones/us-central1-a/operations/822756441085641294",
+      "selfLinkWithId": "https://www.googleapis.com/compute/v1/projects/[PROJECT_ID]/zones/us-central1-a/operations/[RESOURCE_ID_3]",
       "targetLink": "https://www.googleapis.com/compute/v1/projects/[PROJECT_ID]/zones/us-central1-a/instances/instance-3",
       "name": "operation-1631501472659-5cbd789ba7998-b010d5d9-dc874361",
       "status": "RUNNING",
       "@type": "type.googleapis.com/operation",
       "selfLink": "https://www.googleapis.com/compute/v1/projects/[PROJECT_ID]/zones/us-central1-a/operations/operation-1631501472659-5cbd789ba7998-b010d5d9-dc874361",
-      "targetId": "5887816102004671380",
-      "id": "822756441085641294",
+      "targetId": "[RESOURCE_ID_2]",
+      "id": "[RESOURCE_ID_3]",
       "user": "user@domain.com",
       "operationType": "setMetadata",
       "zone": "https://www.googleapis.com/compute/v1/projects/[PROJECT_ID]/zones/us-central1-a",
@@ -66,7 +66,7 @@
     "type": "gce_instance",
     "labels": {
       "project_id": "[PROJECT_ID]",
-      "instance_id": "5887816102004671380",
+      "instance_id": "[RESOURCE_ID_2]",
       "zone": "us-central1-a"
     }
   },

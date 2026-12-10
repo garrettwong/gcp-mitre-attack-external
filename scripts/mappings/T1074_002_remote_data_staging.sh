@@ -10,7 +10,7 @@ source "$(dirname "$0")/../common.sh"
 # Data may be kept in separate files or combined into one file through techniques like archiving or encryption.
 # In GCP, this can manifest as staging data in a centralized Cloud Storage bucket or a specific directory on a compromised VM.
 
-PROJECT_ID="${PROJECT_SECURE:-mitre-secure-500915}"
+PROJECT_ID="${PROJECT_SECURE:-mitre-secure}"
 
 echo "====================================================================="
 echo "Evaluating GCP Coverage for T1074.002 (Remote Data Staging)..."

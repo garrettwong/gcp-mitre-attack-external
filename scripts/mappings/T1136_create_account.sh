@@ -12,7 +12,7 @@ source "$(dirname "$0")/../common.sh"
 # This script simulates T1136.001 (Local Account) by creating a local user on a GCP VM.
 
 # Project configuration
-PROJECT_ID="${PROJECT_SECURE:-mitre-secure-500915}"
+PROJECT_ID="${PROJECT_SECURE:-mitre-secure}"
 ZONE="us-east1-b"
 INSTANCE_NAME="ttp-sim-t1136-$(date +%s)"
 NEW_USER="ttp-attacker-user"
