@@ -1,0 +1,25 @@
+title: "GCP T1548 Abuse Elevation Control Mechanism"
+id: "f1abb62f-32af-575f-9c07-b4ba9b876ca5"
+status: "experimental"
+description: "Detects Cloud Audit Log activity for MITRE ATT&CK T1548 Abuse Elevation Control Mechanism (privilege-escalation)."
+references:
+  - "https://attack.mitre.org/techniques/T1548/"
+author: "gcp-mitre-attack"
+date: 2026-12-10
+tags:
+  - "attack.privilege-escalation"
+  - "attack.t1548"
+logsource:
+  product: "gcp"
+  service: "gcp.audit"
+detection:
+  selection_1:
+    logName|contains: "cloudaudit.googleapis.com%2Factivity"
+  selection_2:
+    protoPayload.methodName: "google.iam.admin.v1.SetIAMPolicy"
+  selection_3:
+    protoPayload.methodName: "SetIamPolicy"
+  condition: "(selection_1 and selection_2) or (selection_1 and selection_3)"
+falsepositives:
+  - "Legitimate administrative activity; tune by principal, project or resource."
+level: "high"

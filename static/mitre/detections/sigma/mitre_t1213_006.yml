@@ -1,0 +1,23 @@
+title: "GCP T1213.006 Databases"
+id: "620d5e21-fba4-52fc-ab75-2b41d216576d"
+status: "experimental"
+description: "Detects Cloud Audit Log activity for MITRE ATT&CK T1213.006 Databases (collection)."
+references:
+  - "https://attack.mitre.org/techniques/T1213/006/"
+author: "gcp-mitre-attack"
+date: 2026-12-10
+tags:
+  - "attack.collection"
+  - "attack.t1213.006"
+logsource:
+  product: "gcp"
+  service: "gcp.audit"
+detection:
+  selection_1:
+    logName|contains: "cloudaudit.googleapis.com%2Fdata_access"
+  selection_2:
+    protoPayload.methodName: "google.cloud.bigquery.v2.JobService.InsertJob"
+  condition: "selection_1 and selection_2"
+falsepositives:
+  - "Legitimate administrative activity; tune by principal, project or resource."
+level: "medium"

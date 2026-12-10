@@ -1,0 +1,16 @@
+rule mitre_t1556_006 {
+  meta:
+    author = "gcp-mitre-attack"
+    description = "MITRE ATT&CK T1556.006 Multi-Factor Authentication (defense-impairment, persistence, credential-access)"
+    reference = "https://attack.mitre.org/techniques/T1556/006/"
+    mitre_attack_tactic = "defense-impairment, persistence, credential-access"
+    mitre_attack_technique = "T1556.006"
+    severity = "Critical"
+    source = "static/mitre/gcp-coverage-manifest.json"
+
+  events:
+    ($e.metadata.log_type = "GCP_CLOUDAUDIT" and $e.metadata.product_event_type = "SetIamPolicy") or ($e.metadata.log_type = "GCP_CLOUDAUDIT" and $e.metadata.product_event_type = "google.iam.admin.v1.CreateServiceAccount")
+
+  condition:
+    $e
+}

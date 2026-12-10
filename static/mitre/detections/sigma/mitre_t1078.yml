@@ -1,0 +1,32 @@
+title: "GCP T1078 Valid Accounts"
+id: "217dd56a-f915-56a3-9d73-0f3f8b582ef1"
+status: "experimental"
+description: "Detects Cloud Audit Log activity for MITRE ATT&CK T1078 Valid Accounts (stealth, persistence, privilege-escalation, initial-access)."
+references:
+  - "https://attack.mitre.org/techniques/T1078/"
+author: "gcp-mitre-attack"
+date: 2026-12-10
+tags:
+  - "attack.stealth"
+  - "attack.persistence"
+  - "attack.privilege-escalation"
+  - "attack.initial-access"
+  - "attack.t1078"
+logsource:
+  product: "gcp"
+  service: "gcp.audit"
+detection:
+  selection_1:
+    logName|contains: "cloudaudit.googleapis.com%2Factivity"
+  selection_2:
+    protoPayload.methodName: "google.iam.admin.v1.CreateServiceAccount"
+  selection_3:
+    protoPayload.methodName: "SetIamPolicy"
+  selection_4:
+    logName|contains: "cloudaudit.googleapis.com%2Fdata_access"
+  selection_5:
+    protoPayload.methodName: "storage.buckets.list"
+  condition: "(selection_1 and selection_2) or (selection_1 and selection_3) or (selection_4 and selection_5)"
+falsepositives:
+  - "Legitimate administrative activity; tune by principal, project or resource."
+level: "high"

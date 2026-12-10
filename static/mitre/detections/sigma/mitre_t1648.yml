@@ -1,0 +1,25 @@
+title: "GCP T1648 Serverless Execution"
+id: "531fe326-f33b-5998-a2a7-a0a595197663"
+status: "experimental"
+description: "Detects Cloud Audit Log activity for MITRE ATT&CK T1648 Serverless Execution (execution)."
+references:
+  - "https://attack.mitre.org/techniques/T1648/"
+author: "gcp-mitre-attack"
+date: 2026-12-10
+tags:
+  - "attack.execution"
+  - "attack.t1648"
+logsource:
+  product: "gcp"
+  service: "gcp.audit"
+detection:
+  selection_1:
+    logName|contains: "cloudaudit.googleapis.com%2Factivity"
+  selection_2:
+    protoPayload.methodName: "google.cloud.functions.v2.FunctionService.CreateFunction"
+  selection_3:
+    protoPayload.methodName: "SetIamPolicy"
+  condition: "(selection_1 and selection_2) or (selection_1 and selection_3)"
+falsepositives:
+  - "Legitimate administrative activity; tune by principal, project or resource."
+level: "high"

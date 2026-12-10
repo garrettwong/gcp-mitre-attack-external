@@ -1,0 +1,16 @@
+rule mitre_t1666 {
+  meta:
+    author = "gcp-mitre-attack"
+    description = "MITRE ATT&CK T1666 Modify Cloud Resource Hierarchy (defense-impairment)"
+    reference = "https://attack.mitre.org/techniques/T1666/"
+    mitre_attack_tactic = "defense-impairment"
+    mitre_attack_technique = "T1666"
+    severity = "Critical"
+    source = "static/mitre/gcp-coverage-manifest.json"
+
+  events:
+    ($e.metadata.log_type = "GCP_CLOUDAUDIT" and $e.metadata.product_event_type = "MoveFolder") or ($e.metadata.log_type = "GCP_CLOUDAUDIT" and $e.metadata.product_event_type = "CreateFolder")
+
+  condition:
+    $e
+}

@@ -1,0 +1,16 @@
+rule mitre_t1546 {
+  meta:
+    author = "gcp-mitre-attack"
+    description = "MITRE ATT&CK T1546 Event Triggered Execution (privilege-escalation, persistence)"
+    reference = "https://attack.mitre.org/techniques/T1546/"
+    mitre_attack_tactic = "privilege-escalation, persistence"
+    mitre_attack_technique = "T1546"
+    severity = "High"
+    source = "static/mitre/gcp-coverage-manifest.json"
+
+  events:
+    ($e.metadata.log_type = "GCP_CLOUDAUDIT" and $e.metadata.product_event_type = "storage.notifications.insert") or ($e.metadata.log_type = "GCP_CLOUDAUDIT" and $e.metadata.product_event_type = "google.pubsub.v1.Publisher.CreateTopic") or ($e.metadata.log_type = "GCP_CLOUDAUDIT" and $e.metadata.product_event_type = "google.pubsub.v1.Subscriber.CreateSubscription")
+
+  condition:
+    $e
+}

@@ -1,0 +1,16 @@
+rule mitre_t1499_002 {
+  meta:
+    author = "gcp-mitre-attack"
+    description = "MITRE ATT&CK T1499.002 Service Exhaustion Flood (impact)"
+    reference = "https://attack.mitre.org/techniques/T1499/002/"
+    mitre_attack_tactic = "impact"
+    mitre_attack_technique = "T1499.002"
+    severity = "Critical"
+    source = "static/mitre/gcp-coverage-manifest.json"
+
+  events:
+    $e.metadata.log_type = "GCP_CLOUDAUDIT" and $e.metadata.product_event_type = "v1.compute.instances.insert"
+
+  condition:
+    $e
+}

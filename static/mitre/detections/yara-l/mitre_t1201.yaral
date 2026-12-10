@@ -1,0 +1,16 @@
+rule mitre_t1201 {
+  meta:
+    author = "gcp-mitre-attack"
+    description = "MITRE ATT&CK T1201 Password Policy Discovery (discovery)"
+    reference = "https://attack.mitre.org/techniques/T1201/"
+    mitre_attack_tactic = "discovery"
+    mitre_attack_technique = "T1201"
+    severity = "Medium"
+    source = "static/mitre/gcp-coverage-manifest.json"
+
+  events:
+    $e.metadata.log_type = "GCP_CLOUDAUDIT" and $e.metadata.product_event_type = "google.cloud.orgpolicy.v2.OrgPolicy.ListPolicies"
+
+  condition:
+    $e
+}

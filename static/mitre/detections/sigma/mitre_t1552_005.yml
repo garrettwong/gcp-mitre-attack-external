@@ -1,0 +1,23 @@
+title: "GCP T1552.005 Cloud Instance Metadata API"
+id: "849b7ba8-9b2c-50b0-93b8-6e90af8c064c"
+status: "experimental"
+description: "Detects Cloud Audit Log activity for MITRE ATT&CK T1552.005 Cloud Instance Metadata API (credential-access)."
+references:
+  - "https://attack.mitre.org/techniques/T1552/005/"
+author: "gcp-mitre-attack"
+date: 2026-12-10
+tags:
+  - "attack.credential-access"
+  - "attack.t1552.005"
+logsource:
+  product: "gcp"
+  service: "gcp.audit"
+detection:
+  selection_1:
+    logName|contains: "cloudaudit.googleapis.com%2Factivity"
+  selection_2:
+    protoPayload.methodName: "v1.compute.instances.insert"
+  condition: "selection_1 and selection_2"
+falsepositives:
+  - "Legitimate administrative activity; tune by principal, project or resource."
+level: "high"

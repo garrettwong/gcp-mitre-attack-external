@@ -1,0 +1,16 @@
+rule mitre_t1578 {
+  meta:
+    author = "gcp-mitre-attack"
+    description = "MITRE ATT&CK T1578 Modify Cloud Compute Infrastructure (defense-impairment)"
+    reference = "https://attack.mitre.org/techniques/T1578/"
+    mitre_attack_tactic = "defense-impairment"
+    mitre_attack_technique = "T1578"
+    severity = "Critical"
+    source = "static/mitre/gcp-coverage-manifest.json"
+
+  events:
+    ($e.metadata.log_type = "GCP_CLOUDAUDIT" and $e.metadata.product_event_type = "v1.compute.instances.insert") or ($e.metadata.log_type = "GCP_CLOUDAUDIT" and $e.metadata.product_event_type = "v1.compute.instances.setMetadata")
+
+  condition:
+    $e
+}

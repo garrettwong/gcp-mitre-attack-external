@@ -1,0 +1,16 @@
+rule mitre_t1021_008 {
+  meta:
+    author = "gcp-mitre-attack"
+    description = "MITRE ATT&CK T1021.008 Direct Cloud VM Connections (lateral-movement)"
+    reference = "https://attack.mitre.org/techniques/T1021/008/"
+    mitre_attack_tactic = "lateral-movement"
+    mitre_attack_technique = "T1021.008"
+    severity = "High"
+    source = "static/mitre/gcp-coverage-manifest.json"
+
+  events:
+    ($e.metadata.log_type = "GCP_CLOUDAUDIT" and $e.metadata.product_event_type = "v1.compute.firewalls.insert") or ($e.metadata.log_type = "GCP_CLOUDAUDIT" and $e.metadata.product_event_type = "v1.compute.instances.get")
+
+  condition:
+    $e
+}

@@ -1,0 +1,16 @@
+rule mitre_t1555 {
+  meta:
+    author = "gcp-mitre-attack"
+    description = "MITRE ATT&CK T1555 Credentials from Password Stores (credential-access)"
+    reference = "https://attack.mitre.org/techniques/T1555/"
+    mitre_attack_tactic = "credential-access"
+    mitre_attack_technique = "T1555"
+    severity = "High"
+    source = "static/mitre/gcp-coverage-manifest.json"
+
+  events:
+    $e.metadata.log_type = "GCP_CLOUDAUDIT" and $e.metadata.product_event_type = "google.cloud.secretmanager.v1.SecretManagerService.AccessSecretVersion"
+
+  condition:
+    $e
+}

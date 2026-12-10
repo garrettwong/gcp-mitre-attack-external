@@ -1,0 +1,16 @@
+rule mitre_t1204_003 {
+  meta:
+    author = "gcp-mitre-attack"
+    description = "MITRE ATT&CK T1204.003 Malicious Image (execution)"
+    reference = "https://attack.mitre.org/techniques/T1204/003/"
+    mitre_attack_tactic = "execution"
+    mitre_attack_technique = "T1204.003"
+    severity = "High"
+    source = "static/mitre/gcp-coverage-manifest.json"
+
+  events:
+    ($e.metadata.log_type = "GCP_CLOUDAUDIT" and $e.metadata.product_event_type = "v1.compute.instances.insert") or ($e.metadata.log_type = "GCP_CLOUDAUDIT" and $e.metadata.product_event_type = "v1.compute.instances.list")
+
+  condition:
+    $e
+}

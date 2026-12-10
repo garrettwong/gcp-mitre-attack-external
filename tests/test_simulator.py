@@ -668,3 +668,55 @@ class TestMain:
         assert gs._bucket("gs://b/x/y") == "b"
         assert gs._object_key(Path("f.txt"), Path("f.txt"), "gs://b/dir/") == "gs://b/dir/f.txt"
         assert gs._object_key(Path("f.txt"), Path("f.txt"), "gs://b/name") == "gs://b/name"
+
+
+# ---------------------------------------------------------------------------
+# Cloud Monitoring alert policies and LogEntry rendering
+# ---------------------------------------------------------------------------
+
+class TestMonitoringPolicies:
+    def test_create_list_update_describe_delete(self, run, tmp_path):
+        src = tmp_path / "p.json"
+        src.write_text(json.dumps({"displayName": "x", "userLabels": {"mitre_technique": "mitre_t1"}}))
+        rc, out, _ = run(f"gcloud alpha monitoring policies create --policy-from-file={src} --format=value(name)")
+        assert rc == 0 and out.strip() == "projects/mitre-secure/alertPolicies/1001"
+        src2 = tmp_path / "q.json"
+        src2.write_text(json.dumps({"displayName": "y", "userLabels": {"mitre_technique": "mitre_t2"}}))
+        assert run(f"gcloud alpha monitoring policies create --policy-from-file={src2}")[0:2] == (0, "")
+        rc, out, _ = run('gcloud alpha monitoring policies list --filter=userLabels.mitre_technique="mitre_t2"')
+        assert out.strip() == "projects/mitre-secure/alertPolicies/1002"
+        rc, out, _ = run("gcloud alpha monitoring policies list")
+        assert len(out.split()) == 2
+        src2.write_text(json.dumps({"displayName": "z", "userLabels": {"mitre_technique": "mitre_t2"}}))
+        assert run(f"gcloud alpha monitoring policies update projects/mitre-secure/alertPolicies/1002 "
+                   f"--policy-from-file={src2}")[0] == 0
+        rc, out, _ = run("gcloud alpha monitoring policies describe projects/mitre-secure/alertPolicies/1002 "
+                         "--format=value(displayName)")
+        assert out.strip() == "z"
+        assert run("gcloud alpha monitoring policies delete projects/mitre-secure/alertPolicies/1002")[0] == 0
+        rc, _, err = run("gcloud alpha monitoring policies describe projects/mitre-secure/alertPolicies/1002")
+        assert rc != 0 and "NOT_FOUND" in err
+        assert [e["method"] for e in audit(tmp_path)][-1] == "gcloud.monitoring.policies.describe"
+
+    def test_create_needs_a_valid_policy_file(self, run, tmp_path):
+        rc, _, err = run("gcloud alpha monitoring policies create")
+        assert rc == 2 and "--policy-from-file is required" in err
+        bad = tmp_path / "bad.json"
+        bad.write_text("{not json")
+        rc, _, err = run(f"gcloud alpha monitoring policies create --policy-from-file={bad}")
+        assert rc == 1 and "invalid policy file" in err
+        rc, _, err = run(f"gcloud alpha monitoring policies create --policy-from-file={tmp_path / 'none.json'}")
+        assert rc == 1 and "invalid policy file" in err
+
+
+def test_to_log_entry():
+    ok = gs.to_log_entry({"timestamp": "t", "method": "m", "project": "p", "resource": "r",
+                          "principal": "a@example.com", "status": "SUCCESS (SIMULATED)"})
+    assert ok == {"timestamp": "t", "logName": "projects/p/logs/cloudaudit.googleapis.com%2Factivity",
+                  "protoPayload": {"methodName": "m", "resourceName": "r",
+                                   "authenticationInfo": {"principalEmail": "a@example.com"}, "status": {}}}
+    denied = gs.to_log_entry({"method": "m", "command": "compute instances delete vm-1",
+                              "status": "DENIED (SIMULATED): no"}, log_id="x", default_project="d")
+    assert denied["logName"] == "projects/d/logs/x"
+    assert denied["protoPayload"]["resourceName"] == "vm-1"
+    assert denied["protoPayload"]["status"] == {"code": 7, "message": "DENIED (SIMULATED): no"}

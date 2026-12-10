@@ -1,0 +1,25 @@
+title: "GCP T1530 Data from Cloud Storage"
+id: "adfa3e28-f1d6-5c09-9e78-6e20ced4d23c"
+status: "experimental"
+description: "Detects Cloud Audit Log activity for MITRE ATT&CK T1530 Data from Cloud Storage (collection)."
+references:
+  - "https://attack.mitre.org/techniques/T1530/"
+author: "gcp-mitre-attack"
+date: 2026-12-10
+tags:
+  - "attack.collection"
+  - "attack.t1530"
+logsource:
+  product: "gcp"
+  service: "gcp.audit"
+detection:
+  selection_1:
+    logName|contains: "cloudaudit.googleapis.com%2Fdata_access"
+  selection_2:
+    protoPayload.methodName: "storage.objects.list"
+  selection_3:
+    protoPayload.methodName: "storage.objects.create"
+  condition: "(selection_1 and selection_2) or (selection_1 and selection_3)"
+falsepositives:
+  - "Legitimate administrative activity; tune by principal, project or resource."
+level: "medium"

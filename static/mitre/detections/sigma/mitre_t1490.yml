@@ -1,0 +1,25 @@
+title: "GCP T1490 Inhibit System Recovery"
+id: "4433e9fd-5cd7-5993-a625-20071121c9e7"
+status: "experimental"
+description: "Detects Cloud Audit Log activity for MITRE ATT&CK T1490 Inhibit System Recovery (impact)."
+references:
+  - "https://attack.mitre.org/techniques/T1490/"
+author: "gcp-mitre-attack"
+date: 2026-12-10
+tags:
+  - "attack.impact"
+  - "attack.t1490"
+logsource:
+  product: "gcp"
+  service: "gcp.audit"
+detection:
+  selection_1:
+    logName|contains: "cloudaudit.googleapis.com%2Factivity"
+  selection_2:
+    protoPayload.methodName: "v1.compute.snapshots.delete"
+  selection_3:
+    protoPayload.methodName: "v1.compute.disks.createSnapshot"
+  condition: "(selection_1 and selection_2) or (selection_1 and selection_3)"
+falsepositives:
+  - "Legitimate administrative activity; tune by principal, project or resource."
+level: "critical"

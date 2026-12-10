@@ -1,0 +1,16 @@
+rule mitre_t1098_001 {
+  meta:
+    author = "gcp-mitre-attack"
+    description = "MITRE ATT&CK T1098.001 Additional Cloud Credentials (persistence, privilege-escalation)"
+    reference = "https://attack.mitre.org/techniques/T1098/001/"
+    mitre_attack_tactic = "persistence, privilege-escalation"
+    mitre_attack_technique = "T1098.001"
+    severity = "High"
+    source = "static/mitre/gcp-coverage-manifest.json"
+
+  events:
+    $e.metadata.log_type = "GCP_CLOUDAUDIT" and $e.metadata.product_event_type = "google.iam.admin.v1.CreateServiceAccountKey"
+
+  condition:
+    $e
+}

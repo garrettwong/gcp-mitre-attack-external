@@ -1,0 +1,16 @@
+rule mitre_t1578_004 {
+  meta:
+    author = "gcp-mitre-attack"
+    description = "MITRE ATT&CK T1578.004 Revert Cloud Instance (defense-impairment)"
+    reference = "https://attack.mitre.org/techniques/T1578/004/"
+    mitre_attack_tactic = "defense-impairment"
+    mitre_attack_technique = "T1578.004"
+    severity = "Critical"
+    source = "static/mitre/gcp-coverage-manifest.json"
+
+  events:
+    ($e.metadata.log_type = "GCP_CLOUDAUDIT" and $e.metadata.product_event_type = "v1.compute.instances.attachDisk") or ($e.metadata.log_type = "GCP_CLOUDAUDIT" and $e.metadata.product_event_type = "v1.compute.disks.createSnapshot") or ($e.metadata.log_type = "GCP_CLOUDAUDIT" and $e.metadata.product_event_type = "v1.compute.instances.stop")
+
+  condition:
+    $e
+}

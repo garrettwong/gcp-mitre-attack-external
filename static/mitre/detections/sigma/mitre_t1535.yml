@@ -1,0 +1,23 @@
+title: "GCP T1535 Unused/Unsupported Cloud Regions"
+id: "6a199d21-d875-57d7-bbcc-4560a99cf7e4"
+status: "experimental"
+description: "Detects Cloud Audit Log activity for MITRE ATT&CK T1535 Unused/Unsupported Cloud Regions (stealth)."
+references:
+  - "https://attack.mitre.org/techniques/T1535/"
+author: "gcp-mitre-attack"
+date: 2026-12-10
+tags:
+  - "attack.stealth"
+  - "attack.t1535"
+logsource:
+  product: "gcp"
+  service: "gcp.audit"
+detection:
+  selection_1:
+    logName|contains: "cloudaudit.googleapis.com%2Factivity"
+  selection_2:
+    protoPayload.methodName: "v1.compute.instances.insert"
+  condition: "selection_1 and selection_2"
+falsepositives:
+  - "Legitimate administrative activity; tune by principal, project or resource."
+level: "high"

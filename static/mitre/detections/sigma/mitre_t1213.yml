@@ -1,0 +1,25 @@
+title: "GCP T1213 Data from Information Repositories"
+id: "e155e69c-7aaf-5a4e-a76f-869d996e6977"
+status: "experimental"
+description: "Detects Cloud Audit Log activity for MITRE ATT&CK T1213 Data from Information Repositories (collection)."
+references:
+  - "https://attack.mitre.org/techniques/T1213/"
+author: "gcp-mitre-attack"
+date: 2026-12-10
+tags:
+  - "attack.collection"
+  - "attack.t1213"
+logsource:
+  product: "gcp"
+  service: "gcp.audit"
+detection:
+  selection_1:
+    logName|contains: "cloudaudit.googleapis.com%2Fdata_access"
+  selection_2:
+    protoPayload.methodName: "google.devtools.artifactregistry.v1.ArtifactRegistry.ListPackages"
+  selection_3:
+    protoPayload.methodName: "google.devtools.artifactregistry.v1.ArtifactRegistry.ListRepositories"
+  condition: "(selection_1 and selection_2) or (selection_1 and selection_3)"
+falsepositives:
+  - "Legitimate administrative activity; tune by principal, project or resource."
+level: "medium"

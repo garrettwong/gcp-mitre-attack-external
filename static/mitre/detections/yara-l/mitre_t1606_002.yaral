@@ -1,0 +1,16 @@
+rule mitre_t1606_002 {
+  meta:
+    author = "gcp-mitre-attack"
+    description = "MITRE ATT&CK T1606.002 SAML Tokens (credential-access)"
+    reference = "https://attack.mitre.org/techniques/T1606/002/"
+    mitre_attack_tactic = "credential-access"
+    mitre_attack_technique = "T1606.002"
+    severity = "High"
+    source = "static/mitre/gcp-coverage-manifest.json"
+
+  events:
+    $e.metadata.log_type = "GCP_CLOUDAUDIT" and $e.metadata.product_event_type = "google.iam.v1.WorkloadIdentityPools.CreateWorkloadIdentityPoolProvider"
+
+  condition:
+    $e
+}

@@ -1,0 +1,23 @@
+title: "GCP T1550.004 Web Session Cookie"
+id: "b29d9e3d-16cb-5fd7-aeb2-243cac1ffd85"
+status: "experimental"
+description: "Detects Cloud Audit Log activity for MITRE ATT&CK T1550.004 Web Session Cookie (lateral-movement)."
+references:
+  - "https://attack.mitre.org/techniques/T1550/004/"
+author: "gcp-mitre-attack"
+date: 2026-12-10
+tags:
+  - "attack.lateral-movement"
+  - "attack.t1550.004"
+logsource:
+  product: "gcp"
+  service: "gcp.audit"
+detection:
+  selection_1:
+    logName|contains: "cloudaudit.googleapis.com%2Fdata_access"
+  selection_2:
+    protoPayload.methodName: "GenerateIdToken"
+  condition: "selection_1 and selection_2"
+falsepositives:
+  - "Legitimate administrative activity; tune by principal, project or resource."
+level: "high"

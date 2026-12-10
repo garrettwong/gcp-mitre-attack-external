@@ -1,0 +1,28 @@
+title: "GCP T1546 Event Triggered Execution"
+id: "24ad85de-2a0d-5033-ba10-62a79ed6856d"
+status: "experimental"
+description: "Detects Cloud Audit Log activity for MITRE ATT&CK T1546 Event Triggered Execution (privilege-escalation, persistence)."
+references:
+  - "https://attack.mitre.org/techniques/T1546/"
+author: "gcp-mitre-attack"
+date: 2026-12-10
+tags:
+  - "attack.privilege-escalation"
+  - "attack.persistence"
+  - "attack.t1546"
+logsource:
+  product: "gcp"
+  service: "gcp.audit"
+detection:
+  selection_1:
+    logName|contains: "cloudaudit.googleapis.com%2Factivity"
+  selection_2:
+    protoPayload.methodName: "storage.notifications.insert"
+  selection_3:
+    protoPayload.methodName: "google.pubsub.v1.Publisher.CreateTopic"
+  selection_4:
+    protoPayload.methodName: "google.pubsub.v1.Subscriber.CreateSubscription"
+  condition: "(selection_1 and selection_2) or (selection_1 and selection_3) or (selection_1 and selection_4)"
+falsepositives:
+  - "Legitimate administrative activity; tune by principal, project or resource."
+level: "high"

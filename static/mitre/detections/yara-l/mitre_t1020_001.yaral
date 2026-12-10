@@ -1,0 +1,16 @@
+rule mitre_t1020_001 {
+  meta:
+    author = "gcp-mitre-attack"
+    description = "MITRE ATT&CK T1020.001 Traffic Duplication (exfiltration)"
+    reference = "https://attack.mitre.org/techniques/T1020/001/"
+    mitre_attack_tactic = "exfiltration"
+    mitre_attack_technique = "T1020.001"
+    severity = "Critical"
+    source = "static/mitre/gcp-coverage-manifest.json"
+
+  events:
+    $e.metadata.log_type = "GCP_CLOUDAUDIT" and $e.metadata.product_event_type = "v1.compute.packetMirrorings.insert"
+
+  condition:
+    $e
+}

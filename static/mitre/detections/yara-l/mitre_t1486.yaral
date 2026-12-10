@@ -1,0 +1,16 @@
+rule mitre_t1486 {
+  meta:
+    author = "gcp-mitre-attack"
+    description = "MITRE ATT&CK T1486 Data Encrypted for Impact (impact)"
+    reference = "https://attack.mitre.org/techniques/T1486/"
+    mitre_attack_tactic = "impact"
+    mitre_attack_technique = "T1486"
+    severity = "Critical"
+    source = "static/mitre/gcp-coverage-manifest.json"
+
+  events:
+    ($e.metadata.log_type = "GCP_CLOUDAUDIT" and $e.metadata.product_event_type = "storage.objects.create") or ($e.metadata.log_type = "GCP_CLOUDAUDIT" and $e.metadata.product_event_type = "storage.objects.delete")
+
+  condition:
+    $e
+}

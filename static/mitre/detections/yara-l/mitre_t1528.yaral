@@ -1,0 +1,16 @@
+rule mitre_t1528 {
+  meta:
+    author = "gcp-mitre-attack"
+    description = "MITRE ATT&CK T1528 Steal Application Access Token (credential-access)"
+    reference = "https://attack.mitre.org/techniques/T1528/"
+    mitre_attack_tactic = "credential-access"
+    mitre_attack_technique = "T1528"
+    severity = "High"
+    source = "static/mitre/gcp-coverage-manifest.json"
+
+  events:
+    ($e.metadata.log_type = "GCP_CLOUDAUDIT" and $e.metadata.product_event_type = "GenerateAccessToken") or ($e.metadata.log_type = "GCP_CLOUDAUDIT" and $e.metadata.product_event_type = "google.iam.admin.v1.SetIAMPolicy")
+
+  condition:
+    $e
+}

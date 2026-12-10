@@ -1,0 +1,16 @@
+rule mitre_t1136_003 {
+  meta:
+    author = "gcp-mitre-attack"
+    description = "MITRE ATT&CK T1136.003 Cloud Account (persistence)"
+    reference = "https://attack.mitre.org/techniques/T1136/003/"
+    mitre_attack_tactic = "persistence"
+    mitre_attack_technique = "T1136.003"
+    severity = "High"
+    source = "static/mitre/gcp-coverage-manifest.json"
+
+  events:
+    $e.metadata.log_type = "GCP_CLOUDAUDIT" and $e.metadata.product_event_type = "google.iam.admin.v1.CreateServiceAccount"
+
+  condition:
+    $e
+}

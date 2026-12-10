@@ -1,0 +1,16 @@
+rule mitre_t1213 {
+  meta:
+    author = "gcp-mitre-attack"
+    description = "MITRE ATT&CK T1213 Data from Information Repositories (collection)"
+    reference = "https://attack.mitre.org/techniques/T1213/"
+    mitre_attack_tactic = "collection"
+    mitre_attack_technique = "T1213"
+    severity = "Medium"
+    source = "static/mitre/gcp-coverage-manifest.json"
+
+  events:
+    ($e.metadata.log_type = "GCP_CLOUDAUDIT" and $e.metadata.product_event_type = "google.devtools.artifactregistry.v1.ArtifactRegistry.ListPackages") or ($e.metadata.log_type = "GCP_CLOUDAUDIT" and $e.metadata.product_event_type = "google.devtools.artifactregistry.v1.ArtifactRegistry.ListRepositories")
+
+  condition:
+    $e
+}

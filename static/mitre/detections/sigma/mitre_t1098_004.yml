@@ -1,0 +1,24 @@
+title: "GCP T1098.004 SSH Authorized Keys"
+id: "0ef476a9-35d2-5d95-bb17-e112b5a9df4e"
+status: "experimental"
+description: "Detects Cloud Audit Log activity for MITRE ATT&CK T1098.004 SSH Authorized Keys (persistence, privilege-escalation)."
+references:
+  - "https://attack.mitre.org/techniques/T1098/004/"
+author: "gcp-mitre-attack"
+date: 2026-12-10
+tags:
+  - "attack.persistence"
+  - "attack.privilege-escalation"
+  - "attack.t1098.004"
+logsource:
+  product: "gcp"
+  service: "gcp.audit"
+detection:
+  selection_1:
+    logName|contains: "cloudaudit.googleapis.com%2Factivity"
+  selection_2:
+    protoPayload.methodName: "v1.compute.instances.setMetadata"
+  condition: "selection_1 and selection_2"
+falsepositives:
+  - "Legitimate administrative activity; tune by principal, project or resource."
+level: "high"

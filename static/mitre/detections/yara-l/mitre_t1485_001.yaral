@@ -1,0 +1,16 @@
+rule mitre_t1485_001 {
+  meta:
+    author = "gcp-mitre-attack"
+    description = "MITRE ATT&CK T1485.001 Lifecycle-Triggered Deletion (impact)"
+    reference = "https://attack.mitre.org/techniques/T1485/001/"
+    mitre_attack_tactic = "impact"
+    mitre_attack_technique = "T1485.001"
+    severity = "Critical"
+    source = "static/mitre/gcp-coverage-manifest.json"
+
+  events:
+    $e.metadata.log_type = "GCP_CLOUDAUDIT" and $e.metadata.product_event_type = "storage.buckets.update"
+
+  condition:
+    $e
+}

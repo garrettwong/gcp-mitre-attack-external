@@ -1,0 +1,16 @@
+rule mitre_t1213_006 {
+  meta:
+    author = "gcp-mitre-attack"
+    description = "MITRE ATT&CK T1213.006 Databases (collection)"
+    reference = "https://attack.mitre.org/techniques/T1213/006/"
+    mitre_attack_tactic = "collection"
+    mitre_attack_technique = "T1213.006"
+    severity = "Medium"
+    source = "static/mitre/gcp-coverage-manifest.json"
+
+  events:
+    $e.metadata.log_type = "GCP_CLOUDAUDIT" and $e.metadata.product_event_type = "google.cloud.bigquery.v2.JobService.InsertJob"
+
+  condition:
+    $e
+}

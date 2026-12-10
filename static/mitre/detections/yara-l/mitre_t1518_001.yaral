@@ -1,0 +1,16 @@
+rule mitre_t1518_001 {
+  meta:
+    author = "gcp-mitre-attack"
+    description = "MITRE ATT&CK T1518.001 Security Software Discovery (discovery)"
+    reference = "https://attack.mitre.org/techniques/T1518/001/"
+    mitre_attack_tactic = "discovery"
+    mitre_attack_technique = "T1518.001"
+    severity = "Medium"
+    source = "static/mitre/gcp-coverage-manifest.json"
+
+  events:
+    ($e.metadata.log_type = "GCP_CLOUDAUDIT" and $e.metadata.product_event_type = "v1.compute.firewalls.list") or ($e.metadata.log_type = "GCP_CLOUDAUDIT" and $e.metadata.product_event_type = "v1.compute.securityPolicies.delete")
+
+  condition:
+    $e
+}
