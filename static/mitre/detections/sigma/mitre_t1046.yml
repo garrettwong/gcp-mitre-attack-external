@@ -19,5 +19,5 @@ detection:
     protoPayload.methodName: "v1.compute.instances.get"
   condition: "selection_1 and selection_2"
 falsepositives:
-  - "Legitimate administrative activity; tune by principal, project or resource."
-level: "medium"
+  - "Routine administration: this rule matches every call to the technique's audited API methods. Use it for hunting, not alerting."
+level: "low"

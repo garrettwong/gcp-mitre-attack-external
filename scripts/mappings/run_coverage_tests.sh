@@ -42,14 +42,12 @@ done
 
 MANIFEST_OK=true
 python3 "${PROJECT_ROOT}/scripts/mitre_coverage.py" validate || MANIFEST_OK=false
-COVERED=$(python3 -c 'import json,sys; print(json.load(sys.stdin)["coverage_percent"])' \
-    < <(python3 "${PROJECT_ROOT}/scripts/mitre_coverage.py" summary))
-TECHNIQUES=$(python3 -c 'import json,sys; print(json.load(sys.stdin)["total"])' \
-    < <(python3 "${PROJECT_ROOT}/scripts/mitre_coverage.py" summary))
+SUMMARY="$(python3 "${PROJECT_ROOT}/scripts/mitre_coverage.py" summary)"
+read -r TECHNIQUES DETECTED PREVENTED < <(python3 -c 'import json,sys; s=json.load(sys.stdin); print(s["total"], s["detected"], s["prevention_enforced"])' <<<"$SUMMARY")
 
 echo ""
 echo "========================================================"
-echo "📊 COVERAGE SCORECARD"
+echo "COVERAGE SCORECARD (offline simulator)"
 echo "========================================================"
 echo "Total TTPs Evaluated  : $TOTAL"
 echo "Scripts Executed OK   : $PASSED"
@@ -70,11 +68,8 @@ if [ "$FAILED" -eq 0 ]; then
 else
     echo -e "Execution Success Rate : ${COLOR_RED}${EXEC_PERCENT}%${COLOR_RESET} (failed: ${FAILED_SCRIPTS[*]})"
 fi
-if [ "${COVERED%.*}" -eq 100 ]; then
-    echo -e "Actual Covered TTPs    : ${COLOR_GREEN}${COVERED}%${COLOR_RESET} (Target Achieved!)"
-else
-    echo -e "Actual Covered TTPs    : ${COLOR_YELLOW}${COVERED}%${COLOR_RESET}"
-fi
+echo "Techniques detected    : ${DETECTED}/${TECHNIQUES} (SCC finding or custom detection)"
+echo "Enforceable prevention : ${PREVENTED}/${TECHNIQUES}"
 echo "========================================================"
 
 [ "$FAILED" -eq 0 ] && [ "$MANIFEST_OK" = true ]

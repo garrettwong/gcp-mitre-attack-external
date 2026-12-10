@@ -5,7 +5,6 @@ source "$(dirname "$0")/../common.sh"
 # MITRE ATT&CK Mapping Script
 # Technique: T1499.002 - Service Exhaustion Flood
 # Tactics: impact
-# Platform: Google Cloud Platform (GCP)
 # 
 # Description:
 # Adversaries may target different network services provided by systems to conduct a denial of service (DoS). 
@@ -45,6 +44,9 @@ if [ -n "${ORG_ID}" ]; then
 else
   echo "ORG_ID not set, skipping SCC query."
 fi
+
+echo "[*] Telemetry: Cloud Audit Log entries the detections match..."
+query_technique_telemetry
 
 # 3. Telemetry / Cloud Audit Logs
 echo -e "${YELLOW}[*] Simulating Cloud Logging query for telemetry...${NC}"

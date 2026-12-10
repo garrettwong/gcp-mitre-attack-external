@@ -3,7 +3,6 @@ source "$(dirname "$0")/../common.sh"
 # MITRE ATT&CK Active Simulation Script
 # Technique: T1021.007 - Cloud Services
 # Tactics: lateral-movement
-# Platform: Google Cloud Platform (GCP)
 # 
 # Description:
 # Adversaries may use valid credentials to interact with cloud services for
@@ -47,6 +46,10 @@ sim_sleep 15
 
 # 2. Validation / Telemetry
 echo "[*] Phase 2: Validation - Checking Cloud Audit Logs for metadata update..."
+echo "[*] Detection: Security Command Center..."
+query_scc_findings
+echo "[*] Telemetry: Cloud Audit Log entries the detections match..."
+query_technique_telemetry
 LOG_QUERY="logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.projects.setCommonInstanceMetadata\""
 
 echo "[*] Querying Cloud Logging..."

@@ -38,6 +38,12 @@ variable "exclude_rules" {
   default     = []
 }
 
+variable "include_hunting" {
+  description = "Also deploy the per-technique hunting rules. They match every call to a technique's audited API methods, including routine administration, so they are off by default."
+  type        = bool
+  default     = false
+}
+
 variable "enabled" {
   description = "Create the alert policies enabled."
   type        = bool

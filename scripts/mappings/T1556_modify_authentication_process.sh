@@ -5,7 +5,6 @@ source "$(dirname "$0")/../common.sh"
 # MITRE ATT&CK Mapping Script
 # Technique: T1556 - Modify Authentication Process
 # Tactics: defense-impairment, persistence, credential-access
-# Platform: Google Cloud Platform (GCP)
 #
 # Description:
 # Adversaries may modify authentication mechanisms and processes to access user credentials or enable 
@@ -39,9 +38,8 @@ else
 fi
 
 # 3. Telemetry / Cloud Audit Logs
-echo "[*] Simulating Cloud Logging query for telemetry..."
-# Look for metadata changes which are often used to deploy PAM backdoors via startup scripts
-run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName:\"v1.compute.instances.setMetadata\"" --limit=5 --project "${PROJECT_ID}"
+echo "[*] Telemetry: Cloud Audit Log entries the detections match..."
+query_technique_telemetry
 
 echo ""
 echo "====================================================================="

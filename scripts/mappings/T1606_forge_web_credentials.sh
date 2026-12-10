@@ -3,7 +3,6 @@ source "$(dirname "$0")/../common.sh"
 # MITRE ATT&CK Active Simulation Script
 # Technique: T1606 - Forge Web Credentials
 # Tactics: credential-access
-# Platform: Google Cloud Platform (GCP)
 # 
 # Description:
 # Adversaries may forge credential materials that can be used to gain access to web applications or 
@@ -79,6 +78,10 @@ echo "[*] ID Token (first 50 chars): ${ID_TOKEN:0:50}..."
 
 # 2. Validation / Telemetry
 echo "[*] Phase 2: Validation - Checking Cloud Audit Logs for token generation activity..."
+echo "[*] Detection: Security Command Center..."
+query_scc_findings
+echo "[*] Telemetry: Cloud Audit Log entries the detections match..."
+query_technique_telemetry
 echo "[*] Waiting for telemetry to propagate (30s)..."
 sim_sleep 30
 

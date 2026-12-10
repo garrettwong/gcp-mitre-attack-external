@@ -5,7 +5,6 @@ source "$(dirname "$0")/../common.sh"
 # MITRE ATT&CK Mapping Script
 # Technique: T1485 - Data Destruction
 # Tactics: impact
-# Platform: Google Cloud Platform (GCP)
 # 
 # Description:
 # Adversaries may destroy data and files on specific systems or in large numbers on a network to interrupt 
@@ -37,8 +36,8 @@ else
 fi
 
 # 3. Telemetry / Cloud Audit Logs
-echo "[*] Simulating Cloud Logging query for telemetry..."
-run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName:\"storage.buckets.delete\"" --limit=5 --project "${PROJECT_ID}"
+echo "[*] Telemetry: Cloud Audit Log entries the detections match..."
+query_technique_telemetry
 
 echo ""
 echo "====================================================================="

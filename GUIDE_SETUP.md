@@ -1,17 +1,18 @@
-# 🛠️ GCP Environment Setup Guide
+# Setup for real mode
 
-To fully utilize this framework with real Google Cloud resources, you need to configure two projects and an organization.
+Simulation mode needs none of this. To run the scripts against real Google Cloud resources you need two projects in an organization.
 
 ## 1. Project Creation
-We recommend creating two separate projects to demonstrate the difference between default and hardened configurations.
+Use two projects, so the default and hardened configurations can be compared side by side.
 
-*   **`mitre-vulnerable`**: A project with default settings, default service accounts, and no organization policies.
-*   **`mitre-hardened`**: A project where you will apply the organization policies and IAM restrictions provided in this repo.
+*   **`mitre-default`** (`PROJECT_DEFAULT`): default settings, default service accounts, no organization policies.
+*   **`mitre-secure`** (`PROJECT_SECURE`): the organization policies and IAM restrictions from this repository applied.
 
 ```bash
 # Create projects
-gcloud projects create mitre-vulnerable-$(date +%s)
-gcloud projects create mitre-hardened-$(date +%s)
+# Project IDs are global: add a suffix
+gcloud projects create mitre-default-$(date +%s)
+gcloud projects create mitre-secure-$(date +%s)
 ```
 
 ## 2. API Enablement
@@ -38,8 +39,8 @@ Key policies included in this repo:
 Create a `config.env` file in the root of the repository to store your project IDs:
 
 ```bash
-export PROJECT_DEFAULT="mitre-vulnerable-123"
-export PROJECT_SECURE="mitre-hardened-456"
+export PROJECT_DEFAULT="my-mitre-default"
+export PROJECT_SECURE="my-mitre-secure"
 export ORG_ID="123456789012"
 ```
 

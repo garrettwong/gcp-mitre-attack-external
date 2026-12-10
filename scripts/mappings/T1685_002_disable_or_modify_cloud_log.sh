@@ -3,7 +3,6 @@ source "$(dirname "$0")/../common.sh"
 # MITRE ATT&CK Mapping Script
 # Technique: T1685.002 - Disable or Modify Cloud Log
 # Tactics: defense-impairment
-# Platform: Google Cloud Platform (GCP)
 # 
 # Description:
 # An adversary may disable or modify cloud logging capabilities and integrations to limit 
@@ -30,8 +29,8 @@ else
 fi
 
 # 3. Telemetry / Cloud Audit Logs
-echo "[*] Simulating Cloud Logging query for telemetry..."
-run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"SetIamPolicy\"" --limit=5 --project ${PROJECT_ID}
+echo "[*] Telemetry: Cloud Audit Log entries the detections match..."
+query_technique_telemetry
 
 echo ""
 echo "====================================================================="
@@ -39,51 +38,40 @@ echo "ACTIVE SIMULATION: T1685.002 - Disable or Modify Cloud Log"
 echo "====================================================================="
 
 # --- SETUP ---
+# The policy is edited with jq rather than rebuilt by hand, so its version,
+# conditional bindings and etag survive. The original policy is restored on
+# exit, including when a later step fails.
 echo "[*] SETUP: Backing up current IAM policy..."
-POLICY_FILE="iam_policy_backup_$(date +%s).json"
-run_gcloud projects get-iam-policy "${PROJECT_ID}" --format=json > "${POLICY_FILE}"
+ORIGINAL_POLICY="iam_policy_backup_$(date +%s).json"
+run_gcloud projects get-iam-policy "${PROJECT_ID}" --format=json > "${ORIGINAL_POLICY}"
 
-# Ensure there is at least one audit config to disable (for simulation purposes)
-# If auditConfigs is null or empty, we'll add a dummy one first so we can 'disable' it.
-HAS_AUDIT=$(jq '.auditConfigs | length > 0' "${POLICY_FILE}")
-if [ "$HAS_AUDIT" != "true" ]; then
-    echo "[*] No audit configs found. Adding a dummy audit config for simulation..."
-    cat <<EOF > dummy_audit.json
-{
-  "auditConfigs": [
-    {
-      "auditLogConfigs": [
-        { "logType": "DATA_READ" },
-        { "logType": "DATA_WRITE" }
-      ],
-      "service": "storage.googleapis.com"
-    }
-  ],
-  "bindings": $(jq '.bindings' "${POLICY_FILE}"),
-  "etag": $(jq '.etag' "${POLICY_FILE}")
+restore_policy() {
+    echo "[*] TEARDOWN: Restoring the original IAM policy (audit configuration included)..."
+    local latest_etag
+    latest_etag=$(run_gcloud projects get-iam-policy "${PROJECT_ID}" --format="value(etag)")
+    jq --arg etag "${latest_etag}" '.etag = $etag' "${ORIGINAL_POLICY}" > restore_policy.json
+    run_gcloud projects set-iam-policy "${PROJECT_ID}" restore_policy.json --quiet
+    rm -f "${ORIGINAL_POLICY}" working_policy.json restore_policy.json
 }
-EOF
-    run_gcloud projects set-iam-policy "${PROJECT_ID}" dummy_audit.json --quiet
-    # Update backup and policy file to reflect the new state
-    run_gcloud projects get-iam-policy "${PROJECT_ID}" --format=json > "${POLICY_FILE}"
-    rm dummy_audit.json
+trap restore_policy EXIT
+
+# There must be a Data Access audit config to disable; if the project has
+# none, enable one for Cloud Storage first (removed again on restore).
+cp "${ORIGINAL_POLICY}" working_policy.json
+if [ "$(jq '(.auditConfigs // []) | length > 0' working_policy.json)" != "true" ]; then
+    echo "[*] No audit configs found. Enabling Data Access logs for storage.googleapis.com first..."
+    jq '.auditConfigs = [{"service": "storage.googleapis.com", "auditLogConfigs": [{"logType": "DATA_READ"}, {"logType": "DATA_WRITE"}]}]' \
+        "${ORIGINAL_POLICY}" > working_policy.json
+    run_gcloud projects set-iam-policy "${PROJECT_ID}" working_policy.json --quiet
+    run_gcloud projects get-iam-policy "${PROJECT_ID}" --format=json > working_policy.json
 fi
 
 # --- EXECUTION ---
-echo "[*] EXECUTION: Modifying IAM Audit Configuration to disable Data Access logs..."
-
-# Create policy with empty auditConfigs
-CURRENT_ETAG=$(jq -r '.etag' "${POLICY_FILE}")
-cat <<EOF > disable_audit.json
-{
-  "auditConfigs": [],
-  "bindings": $(jq '.bindings' "${POLICY_FILE}"),
-  "etag": "${CURRENT_ETAG}"
-}
-EOF
-
+echo "[*] EXECUTION: Removing every audit config (disables Data Access logs)..."
+jq '.auditConfigs = []' working_policy.json > disable_audit.json
+mv disable_audit.json working_policy.json
 echo "[!] Applying policy with disabled Audit Logs..."
-run_gcloud projects set-iam-policy "${PROJECT_ID}" disable_audit.json --quiet
+run_gcloud projects set-iam-policy "${PROJECT_ID}" working_policy.json --quiet
 
 # --- VALIDATION ---
 echo "[*] VALIDATION: Verifying IAM Audit Configuration..."
@@ -97,13 +85,7 @@ run_gcloud logging read "protoPayload.methodName=\"SetIamPolicy\"" \
     --project "${PROJECT_ID}" --limit 3 --format="table(timestamp, protoPayload.methodName, protoPayload.authenticationInfo.principalEmail)"
 
 # --- TEARDOWN ---
-echo "[*] TEARDOWN: Restoring original IAM policy..."
-# Important: Get the LATEST etag before restoring
-LATEST_ETAG=$(run_gcloud projects get-iam-policy "${PROJECT_ID}" --format="value(etag)")
-jq --arg etag "${LATEST_ETAG}" '.etag = $etag' "${POLICY_FILE}" > restore_policy.json
-run_gcloud projects set-iam-policy "${PROJECT_ID}" restore_policy.json --quiet
-
-rm "${POLICY_FILE}" disable_audit.json restore_policy.json
+# Handled by the restore_policy EXIT trap.
 
 echo ""
 echo "[+] T1685.002 Simulation and Coverage mapping complete."

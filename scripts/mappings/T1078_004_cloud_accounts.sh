@@ -4,7 +4,6 @@ source "$(dirname "$0")/../common.sh"
 # MITRE ATT&CK Mapping Script
 # Technique: T1078.004 - Cloud Accounts
 # Tactics: stealth, persistence, privilege-escalation, initial-access
-# Platform: Google Cloud Platform (GCP)
 
 # Description:
 # Valid accounts in cloud environments may allow adversaries to perform actions to achieve 
@@ -45,6 +44,10 @@ sim_sleep 60
 
 # --- EXECUTION ---
 echo "[*] Phase 2: Execution (Simulating abuse of valid cloud account via impersonation)..."
+echo "[*] Detection: Security Command Center..."
+query_scc_findings
+echo "[*] Telemetry: Cloud Audit Log entries the detections match..."
+query_technique_telemetry
 echo "[+] Performing discovery actions as the valid account"
 
 # Try with retries for impersonation

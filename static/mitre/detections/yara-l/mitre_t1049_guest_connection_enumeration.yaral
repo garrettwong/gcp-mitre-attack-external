@@ -6,6 +6,7 @@ rule mitre_t1049_guest_connection_enumeration {
     mitre_attack_tactic = "discovery"
     mitre_attack_technique = "T1049"
     severity = "Medium"
+    purpose = "alert"
     source = "static/mitre/gcp-coverage-manifest.json"
 
   events:

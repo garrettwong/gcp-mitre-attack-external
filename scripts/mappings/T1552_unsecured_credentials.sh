@@ -6,7 +6,6 @@ require_cmd ssh-keygen
 # MITRE ATT&CK Mapping Script
 # Technique: T1552 - Unsecured Credentials
 # Tactics: credential-access
-# Platform: Google Cloud Platform (GCP)
 # 
 # Description:
 # Adversaries may search compromised systems to find and obtain insecurely stored credentials. 
@@ -43,8 +42,8 @@ else
 fi
 
 # 3. Telemetry / Cloud Audit Logs
-echo "[*] Simulating Cloud Logging query for telemetry..."
-run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName:\"storage.objects.get\"" --limit=5 --project "${PROJECT_ID}"
+echo "[*] Telemetry: Cloud Audit Log entries the detections match..."
+query_technique_telemetry
 
 echo ""
 echo "====================================================================="

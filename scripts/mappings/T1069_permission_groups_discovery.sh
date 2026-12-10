@@ -3,7 +3,6 @@ source "$(dirname "$0")/../common.sh"
 # MITRE ATT&CK Mapping Script
 # Technique: T1069 - Permission Groups Discovery
 # Tactics: discovery
-# Platform: Google Cloud Platform (GCP)
 # 
 # Description:
 # Adversaries may attempt to discover group and permission settings. This information can help adversaries determine which user accounts and groups are available, the membership of users in particular groups, and the permissions assigned to those groups.
@@ -29,9 +28,8 @@ else
 fi
 
 # 3. Telemetry / Cloud Audit Logs
-echo "[*] Simulating Cloud Logging query for telemetry..."
-# Search for IAM policy retrieval which is a primary telemetry source for T1069
-run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.v1.IAMPolicy.GetIamPolicy\"" --limit=3 --project "${PROJECT_ID}" --format="table(timestamp, protoPayload.methodName)"
+echo "[*] Telemetry: Cloud Audit Log entries the detections match..."
+query_technique_telemetry
 
 echo ""
 echo "====================================================================="

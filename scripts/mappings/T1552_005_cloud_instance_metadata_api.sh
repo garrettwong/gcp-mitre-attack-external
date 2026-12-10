@@ -3,7 +3,6 @@ source "$(dirname "$0")/../common.sh"
 # MITRE ATT&CK Mapping Script
 # Technique: T1552.005 - Cloud Instance Metadata API
 # Tactics: credential-access
-# Platform: Google Cloud Platform (GCP)
 # 
 # Description:
 # Adversaries may attempt to access the Cloud Instance Metadata API to collect credentials and other sensitive data.
@@ -36,8 +35,8 @@ else
 fi
 
 # 3. Telemetry / Cloud Audit Logs
-echo "[*] Simulating Cloud Logging query for telemetry..."
-run_gcloud logging read "protoPayload.methodName=\"google.compute.v1.Instances.Insert\"" --limit=5 --project "${PROJECT_ID}"
+echo "[*] Telemetry: Cloud Audit Log entries the detections match..."
+query_technique_telemetry
 
 echo ""
 echo "====================================================================="

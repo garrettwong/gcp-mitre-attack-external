@@ -1,0 +1,24 @@
+rule mitre_t1110_003_signin_failures_from_one_ip {
+  meta:
+    author = "gcp-mitre-attack"
+    description = "MITRE ATT&CK T1110.003 Password Spraying: Failed sign-ins across accounts from one IP address (credential-access)"
+    reference = "https://attack.mitre.org/techniques/T1110/003/"
+    mitre_attack_tactic = "credential-access"
+    mitre_attack_technique = "T1110.003"
+    severity = "High"
+    purpose = "alert"
+    source = "static/mitre/gcp-coverage-manifest.json"
+
+  events:
+    $e.metadata.product_event_type = "google.login.LoginService.loginFailure"
+    $group = $e.principal.ip
+
+  match:
+    $group over 10m
+
+  outcome:
+    $event_count = count_distinct($e.metadata.id)
+
+  condition:
+    #e >= 20
+}

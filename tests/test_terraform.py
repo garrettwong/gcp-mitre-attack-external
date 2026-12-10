@@ -51,14 +51,22 @@ def test_baseline_records_are_uniform():
             assert p["kind"] == "list" and p["example"] and p["allowed_values"] is None and p["denied_values"] is None
 
 
-def test_default_application_counts_match_the_terraform_tests():
-    """terraform/modules/org-policies/tests asserts 23 policies by default."""
-    default = [p for p in BASELINE if not p["input"] and not p["optional"]]
-    assert len(default) == 23
-    assert len([p for p in BASELINE if p["input"]]) == 8
+def test_terraform_tests_derive_counts_from_the_baseline():
+    """The terraform tests compute expected counts from the generated files
+    instead of hard-coding numbers that drift."""
+    for test in TF.rglob("*.tftest.hcl"):
+        text = test.read_text()
+        assert not re.search(r"length\([^)]*\) (==|<) \d{2,}", text), f"{test.relative_to(ROOT)}: hard-coded count"
+    org = (TF / "modules/org-policies/tests/org_policies.tftest.hcl").read_text()
+    assert 'jsondecode(file("../../baseline/org-policies.json"))' in org
+    det = (TF / "modules/detections/tests/detections.tftest.hcl").read_text()
+    assert 'r.purpose == "alert"' in det
+
+
+def test_input_and_optional_constraints():
     assert [p["constraint"] for p in BASELINE if p["optional"]] == ["iam.disableServiceAccountCreation"]
-    tftest = (TF / "modules/org-policies/tests/org_policies.tftest.hcl").read_text()
-    assert "length(output.applied_constraints) == 23" in tftest
+    assert {p["constraint"] for p in BASELINE if p["input"]} == {
+        c for c, spec in mc.ORG_POLICY_BASELINE.items() if "input" in spec}
 
 
 def test_baseline_maps_techniques_to_constraints():
@@ -66,7 +74,10 @@ def test_baseline_maps_techniques_to_constraints():
     assert "T1098.004" in by_c["compute.requireOsLogin"]["techniques"]
     assert by_c["compute.vmExternalIpAccess"]["deny_all"] is True
     assert by_c["iam.allowedPolicyMemberDomains"]["input"] == "allowed_values"
-    assert by_c["gcp.restrictNonCmekServices"]["input"] == "denied_values"
+    assert by_c["iam.disableAuditLoggingExemption"]["techniques"] == ["T1685.002"]
+    # Constraints that were mapped to techniques they do not stop are gone.
+    for removed in ("gcp.restrictServiceUsage", "gcp.detailedAuditLoggingMode", "gcp.restrictNonCmekServices"):
+        assert removed not in by_c
 
 
 @pytest.mark.parametrize("mutate,expected", [
@@ -119,12 +130,12 @@ def test_terraform_detections_match_the_cloud_monitoring_exports():
             assert d["metric_label_extractor"] == metric["labelExtractors"][d["metric_label"]]
 
 
-def test_detection_counts_match_the_terraform_tests():
-    assert len(DETECTIONS) == 128
-    assert sum(d["kind"] == "log_threshold" for d in DETECTIONS) == 16
-    tftest = (TF / "modules/detections/tests/detections.tftest.hcl").read_text()
-    assert "length(output.rule_names) == 128" in tftest
-    assert "length(google_logging_metric.threshold) == 16" in tftest
+def test_terraform_detections_carry_purpose():
+    assert {d["purpose"] for d in DETECTIONS} == {"alert", "hunting"}
+    for d in DETECTIONS:
+        telemetry_rule = re.fullmatch(r"mitre_t\d{4}(_\d{3})?", d["name"]) is not None
+        assert d["purpose"] == ("hunting" if telemetry_rule else "alert"), d["name"]
+    assert 'r.purpose == "alert" || var.include_hunting' in (TF / "modules/detections/main.tf").read_text()
 
 
 def test_cli_terraform(tmp_path, capsys):

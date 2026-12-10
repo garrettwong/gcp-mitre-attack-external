@@ -6,6 +6,7 @@ rule mitre_t1614_location_enumeration {
     mitre_attack_tactic = "discovery"
     mitre_attack_technique = "T1614"
     severity = "Medium"
+    purpose = "alert"
     source = "static/mitre/gcp-coverage-manifest.json"
 
   events:

@@ -5,7 +5,8 @@ rule mitre_t1136 {
     reference = "https://attack.mitre.org/techniques/T1136/"
     mitre_attack_tactic = "persistence"
     mitre_attack_technique = "T1136"
-    severity = "High"
+    severity = "Informational"
+    purpose = "hunting"
     source = "static/mitre/gcp-coverage-manifest.json"
 
   events:

@@ -1,0 +1,10 @@
+{
+  "_comment": [
+    "Techniques whose simulation has been run against a real Google Cloud project and whose",
+    "telemetry and detections were confirmed there (not just in the offline simulator).",
+    "Add an entry only after checking the real audit logs, for example:",
+    "  \"T1098.004\": {\"date\": \"2027-01-15\", \"notes\": \"setMetadata logged; SCC finding raised\"}",
+    "Do not record project IDs or other identifiers here."
+  ],
+  "techniques": {}
+}

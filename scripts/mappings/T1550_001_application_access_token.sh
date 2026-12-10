@@ -3,7 +3,6 @@ source "$(dirname "$0")/../common.sh"
 # MITRE ATT&CK Mapping Script
 # Technique: T1550.001 - Application Access Token
 # Tactics: lateral-movement
-# Platform: Google Cloud Platform (GCP)
 # 
 # Description:
 # Adversaries may use stolen application access tokens to bypass the typical authentication process and access restricted accounts, information, or services on remote systems. 
@@ -25,6 +24,9 @@ if [ -n "${ORG_ID}" ]; then
   echo "[*] Querying Security Command Center for related findings..."
   query_scc_findings
 else
+
+echo "[*] Telemetry: Cloud Audit Log entries the detections match..."
+query_technique_telemetry
   echo "[*] ORG_ID not set, skipping SCC query."
 fi
 

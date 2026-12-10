@@ -14,7 +14,6 @@
     "optional": false,
     "techniques": [
       "T1190",
-      "T1546",
       "T1648"
     ]
   },
@@ -47,20 +46,6 @@
     ]
   },
   {
-    "constraint": "compute.disableGuestAttributesAccess",
-    "kind": "boolean",
-    "enforce": true,
-    "deny_all": false,
-    "allowed_values": null,
-    "denied_values": null,
-    "input": null,
-    "example": null,
-    "optional": false,
-    "techniques": [
-      "T1082"
-    ]
-  },
-  {
     "constraint": "compute.disableSerialPortAccess",
     "kind": "boolean",
     "enforce": true,
@@ -89,13 +74,11 @@
       "T1021",
       "T1021.008",
       "T1040",
-      "T1046",
       "T1059",
       "T1098.004",
       "T1136",
       "T1556",
-      "T1578.005",
-      "T1651"
+      "T1578.005"
     ]
   },
   {
@@ -110,22 +93,6 @@
     "optional": false,
     "techniques": [
       "T1211"
-    ]
-  },
-  {
-    "constraint": "compute.storageResourceUseRestrictions",
-    "kind": "list",
-    "enforce": false,
-    "deny_all": false,
-    "allowed_values": null,
-    "denied_values": null,
-    "input": "allowed_values",
-    "example": [
-      "under:organizations/ORGANIZATION_ID"
-    ],
-    "optional": false,
-    "techniques": [
-      "T1578.001"
     ]
   },
   {
@@ -146,8 +113,6 @@
     "techniques": [
       "T1204",
       "T1204.003",
-      "T1496",
-      "T1496.001",
       "T1525",
       "T1578.002"
     ]
@@ -186,21 +151,6 @@
     ]
   },
   {
-    "constraint": "gcp.detailedAuditLoggingMode",
-    "kind": "boolean",
-    "enforce": true,
-    "deny_all": false,
-    "allowed_values": null,
-    "denied_values": null,
-    "input": null,
-    "example": null,
-    "optional": false,
-    "techniques": [
-      "T1654",
-      "T1685.002"
-    ]
-  },
-  {
     "constraint": "gcp.resourceLocations",
     "kind": "list",
     "enforce": false,
@@ -214,10 +164,7 @@
     "optional": false,
     "techniques": [
       "T1535",
-      "T1578",
-      "T1578.001",
-      "T1578.002",
-      "T1614"
+      "T1578.002"
     ]
   },
   {
@@ -237,42 +184,6 @@
     ]
   },
   {
-    "constraint": "gcp.restrictNonCmekServices",
-    "kind": "list",
-    "enforce": false,
-    "deny_all": false,
-    "allowed_values": null,
-    "denied_values": null,
-    "input": "denied_values",
-    "example": [
-      "storage.googleapis.com",
-      "bigquery.googleapis.com"
-    ],
-    "optional": false,
-    "techniques": [
-      "T1486",
-      "T1555"
-    ]
-  },
-  {
-    "constraint": "gcp.restrictServiceUsage",
-    "kind": "list",
-    "enforce": false,
-    "deny_all": false,
-    "allowed_values": null,
-    "denied_values": null,
-    "input": "denied_values",
-    "example": [
-      "deploymentmanager.googleapis.com"
-    ],
-    "optional": false,
-    "techniques": [
-      "T1518",
-      "T1526",
-      "T1685"
-    ]
-  },
-  {
     "constraint": "iam.allowServiceAccountCredentialLifetimeExtension",
     "kind": "list",
     "enforce": false,
@@ -284,8 +195,7 @@
     "optional": false,
     "techniques": [
       "T1528",
-      "T1550.001",
-      "T1606"
+      "T1550.001"
     ]
   },
   {
@@ -325,6 +235,20 @@
     ]
   },
   {
+    "constraint": "iam.disableAuditLoggingExemption",
+    "kind": "boolean",
+    "enforce": true,
+    "deny_all": false,
+    "allowed_values": null,
+    "denied_values": null,
+    "input": null,
+    "example": null,
+    "optional": false,
+    "techniques": [
+      "T1685.002"
+    ]
+  },
+  {
     "constraint": "iam.disableServiceAccountCreation",
     "kind": "boolean",
     "enforce": true,
@@ -350,12 +274,10 @@
     "example": null,
     "optional": false,
     "techniques": [
-      "T1059.009",
       "T1078",
       "T1078.004",
       "T1098.001",
       "T1528",
-      "T1548",
       "T1550",
       "T1552"
     ]
@@ -479,10 +401,6 @@
     "example": null,
     "optional": false,
     "techniques": [
-      "T1074",
-      "T1074.002",
-      "T1491",
-      "T1491.002",
       "T1530",
       "T1552",
       "T1552.001",
@@ -536,10 +454,8 @@
     "example": null,
     "optional": false,
     "techniques": [
-      "T1119",
       "T1530",
-      "T1552.001",
-      "T1619"
+      "T1552.001"
     ]
   }
 ]

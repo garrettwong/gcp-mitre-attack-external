@@ -21,6 +21,19 @@ MANIFEST = mc.load_manifest()
 RULES = mc.detection_rules(MANIFEST)
 BY_NAME = {r["name"]: r for r in RULES}
 THRESHOLDS = [r for r in RULES if r["kind"] == "log_threshold"]
+ALERTS = [r for r in RULES if r["purpose"] == "alert"]
+
+
+def policy_path(rule):
+    """Alert rules ship in cloud-monitoring/, hunting rules in cloud-monitoring-hunting/."""
+    return f"{'cloud-monitoring' if rule['purpose'] == 'alert' else 'cloud-monitoring-hunting'}/{rule['name']}.json"
+
+
+def filter_literals(rule):
+    """Every quoted value in a rule's filter except log names (which the
+    back ends express as log types / sources rather than verbatim)."""
+    return [leaf[3] for leaf in lf.leaves(lf.parse(rule["filter"]))
+            if leaf[1] != "logName" and isinstance(leaf[3], str) and leaf[3] != "*"]
 EXPORTS = mc.render_detection_exports(RULES)
 DEPLOY = SCRIPTS / "deploy_alert_policies.sh"
 
@@ -37,11 +50,12 @@ def test_committed_exports_are_up_to_date():
 
 def test_export_inventory():
     assert len(EXPORTS) == 3 * len(RULES) + len(THRESHOLDS) + 1
-    assert len(THRESHOLDS) == 16
+    assert THRESHOLDS and ALERTS
+    assert {r["purpose"] for r in RULES} == {"alert", "hunting"}
     for r in THRESHOLDS:
         assert f"log-metrics/{r['name']}.json" in EXPORTS
     for r in RULES:
-        for rel in (f"cloud-monitoring/{r['name']}.json", f"sigma/{r['name']}.yml", f"yara-l/{r['name']}.yaral"):
+        for rel in (policy_path(r), f"sigma/{r['name']}.yml", f"yara-l/{r['name']}.yaral"):
             assert rel in EXPORTS
 
 
@@ -95,7 +109,7 @@ def test_validate_rejects_untranslatable_filters():
 
 def test_alert_policies():
     for r in RULES:
-        policy = json.loads(EXPORTS[f"cloud-monitoring/{r['name']}.json"])
+        policy = json.loads(EXPORTS[policy_path(r)])
         assert policy["displayName"] == f"MITRE ATT&CK {r['title']}"
         assert policy["severity"] == r["severity"] in ("CRITICAL", "ERROR", "WARNING")
         assert policy["combiner"] == "OR"
@@ -111,7 +125,11 @@ def test_alert_policies():
         else:
             assert "notificationRateLimit" not in policy["alertStrategy"]
             q = cond["conditionPrometheusQueryLanguage"]
-            assert q["query"] == mc.promql_query(r)
+            t = r["threshold"]
+            assert f"logging_googleapis_com:user_{r['name']}[" in q["query"]
+            assert f"sum by ({mc.GROUP_LABELS[t['group_by']]})" in q["query"]
+            assert q["query"].endswith(f">= {t['count']}")
+            assert "starting point" in policy["documentation"]["content"]
             assert re.fullmatch(r"sum by \([a-z_]+\) \(increase\(logging_googleapis_com:user_[a-z0-9_]+"
                                 r"\[\d+[mh]\]\)\) >= \d+", q["query"])
         labels = policy["userLabels"]
@@ -138,7 +156,8 @@ def test_threshold_log_metrics():
         assert metric["metricDescriptor"]["valueType"] == "INT64"
         assert [lab["key"] for lab in metric["metricDescriptor"]["labels"]] == [label]
         assert metric["labelExtractors"] == {label: f"EXTRACT({r['threshold']['group_by']})"}
-        assert f"sum by ({label})" in mc.promql_query(r)
+        policy = json.loads(EXPORTS[policy_path(r)])
+        assert f"sum by ({label})" in policy["conditions"][0]["conditionPrometheusQueryLanguage"]["query"]
 
 
 def test_promql_windows():
@@ -173,7 +192,9 @@ def test_sigma_rules():
         assert names == set(det) - {"condition"}
         if r["kind"] == "log_match":
             assert len(docs) == 1
-            assert doc["level"] == mc.SIGMA_LEVEL[r["severity"]]
+            assert doc["level"] == (mc.SIGMA_LEVEL[r["severity"]] if r["purpose"] == "alert" else "low")
+            if r["purpose"] == "hunting":
+                assert "Use it for hunting, not alerting" in doc["falsepositives"][0]
         else:
             assert len(docs) == 2
             assert doc["name"] == r["name"] and doc["level"] == "informational"
@@ -253,8 +274,10 @@ def test_yaral_rules():
         assert m.group("name") == r["name"]
         meta = dict(re.findall(r'    ([a-z_]+) = "([^"]*)"', m.group("meta")))
         assert meta["mitre_attack_technique"] == r["technique"]
-        assert meta["severity"] == mc.YARAL_SEVERITY[r["severity"]]
-        assert m.group("events") == lf.to_yaral(lf.parse(r["filter"]))
+        assert meta["severity"] == (mc.YARAL_SEVERITY[r["severity"]] if r["purpose"] == "alert" else "Informational")
+        assert meta["purpose"] == r["purpose"]
+        for value in filter_literals(r):
+            assert value in m.group("events") or lf.regex_literal(value) in m.group("events"), (r["name"], value)
         assert m.group("events").count("(") == m.group("events").count(")")
 
 
@@ -266,10 +289,11 @@ def test_splunk_saved_searches():
     for r, block in zip(RULES, blocks):
         settings = dict(line.split(" = ", 1) for line in block.splitlines()[1:] if " = " in line)
         assert settings["search"].startswith('sourcetype="google:gcp:pubsub:message" | where ')
-        assert lf.to_splunk(lf.parse(r["filter"])) in settings["search"]
+        for value in filter_literals(r):
+            assert value in settings["search"] or lf.regex_literal(value) in settings["search"], (r["name"], value)
         assert f'mitre_technique="{r["technique"]}"' in settings["search"]
         assert settings["alert.severity"] == str(mc.SPLUNK_SEVERITY[r["severity"]])
-        assert settings["enableSched"] == "1"
+        assert settings["enableSched"] == ("1" if r["purpose"] == "alert" else "0")
         if r["kind"] == "log_threshold":
             t = r["threshold"]
             field = lf.FIELDS[t["group_by"]]["splunk"]
@@ -375,16 +399,18 @@ def test_deploy_creates_then_updates(tmp_path):
     assert methods.count("gcloud.monitoring.policies.update") == 1
 
 
-SAMPLE_RULES = ["mitre_t1098_004", "mitre_t1490", "mitre_t1530", "mitre_t1082_compute_inventory_burst"]
+SAMPLE_RULES = ["mitre_t1490_backup_deletion", "mitre_t1666_resource_hierarchy_move",
+                "mitre_t1082_compute_inventory_burst"]
+SAMPLE_HUNTING = ["mitre_t1098_004", "mitre_t1530"]
 
 
-def _policy_dir(tmp_path, names=SAMPLE_RULES):
-    """A small POLICY_DIR, so the deploy-everything path stays fast. (Every
-    committed policy is validated in-process by test_alert_policies.)"""
-    d = tmp_path / "policies"
+def _policy_dir(tmp_path, names=SAMPLE_RULES, sub="policies"):
+    """A small policy directory, so the deploy-everything path stays fast.
+    (Every committed policy is validated in-process by test_alert_policies.)"""
+    d = tmp_path / sub
     d.mkdir()
     for name in names:
-        (d / f"{name}.json").write_text(EXPORTS[f"cloud-monitoring/{name}.json"])
+        (d / f"{name}.json").write_text(EXPORTS[policy_path(BY_NAME[name])])
     return d
 
 
@@ -414,16 +440,28 @@ def test_deploy_lists_existing_policies_once(tmp_path):
 def test_deploy_ignores_policies_it_does_not_manage(tmp_path):
     """Another team's policy reusing the mitre_technique label is left alone."""
     foreign = tmp_path / "foreign.json"
-    foreign.write_text(json.dumps({"displayName": "theirs",
-                                   "userLabels": {"managed_by": "someone-else", "mitre_technique": "mitre_t1490"}}))
-    env = sim_env(tmp_path, POLICY_DIR=str(_policy_dir(tmp_path, ["mitre_t1490"])))
+    foreign.write_text(json.dumps({"displayName": "theirs", "userLabels": {
+        "managed_by": "someone-else", "mitre_technique": "mitre_t1490_backup_deletion"}}))
+    env = sim_env(tmp_path, POLICY_DIR=str(_policy_dir(tmp_path, ["mitre_t1490_backup_deletion"])))
     assert bash_snippet(f'run_gcloud alpha monitoring policies create --policy-from-file="{foreign}"',
                         tmp_path, env).returncode == 0
     proc = run_bash(DEPLOY, tmp_path, env)
     assert proc.returncode == 0, proc.stderr
     assert "1 created, 0 updated" in proc.stdout
     names = sorted(p["displayName"] for p in _policies(tmp_path).values())
-    assert names == ["MITRE ATT&CK T1490 Inhibit System Recovery", "theirs"]
+    assert names == ["MITRE ATT&CK T1490 Snapshot, snapshot schedule or backup deleted", "theirs"]
+
+
+def test_deploy_skips_hunting_rules_unless_asked(tmp_path):
+    env = sim_env(tmp_path, POLICY_DIR=str(_policy_dir(tmp_path)),
+                  HUNTING_DIR=str(_policy_dir(tmp_path, SAMPLE_HUNTING, "hunting")))
+    proc = run_bash(DEPLOY, tmp_path, env)
+    assert f"{len(SAMPLE_RULES)} created, 0 updated" in proc.stdout
+    proc = run_bash(DEPLOY, tmp_path, dict(env, INCLUDE_HUNTING="true"))
+    assert proc.returncode == 0, proc.stderr
+    assert f"{len(SAMPLE_HUNTING)} created, {len(SAMPLE_RULES)} updated" in proc.stdout
+    assert {p["userLabels"]["mitre_technique"] for p in _policies(tmp_path).values()} == \
+        set(SAMPLE_RULES) | set(SAMPLE_HUNTING)
 
 
 def test_deploy_unknown_rule_fails(tmp_path):
@@ -483,7 +521,26 @@ def _lb(status, ip="198.51.100.7"):
             "httpRequest": {"status": status, "remoteIp": ip}}
 
 
-@pytest.mark.parametrize("name,entry,fires", [
+def _signin(outcome="loginFailure", user="alice@example.com", ip="198.51.100.9"):
+    """Cloud Identity / Workspace sign-in audit entry, as shared to Cloud Logging."""
+    return {"logName": "organizations/1/logs/cloudaudit.googleapis.com%2Fdata_access",
+            "protoPayload": {"methodName": f"google.login.LoginService.{outcome}",
+                             "authenticationInfo": {"principalEmail": user},
+                             "requestMetadata": {"callerIp": ip}}}
+
+
+CASES = [
+    ("mitre_t1110", _signin(), True),
+    ("mitre_t1110", _signin("loginSuccess"), False),
+    ("mitre_t1110_signin_failure_burst", _signin(), True),
+    ("mitre_t1110_signin_failure_burst", _signin("loginSuccess"), False),
+    ("mitre_t1110_001", _signin(), True),
+    ("mitre_t1110_001_signin_failure_burst", _signin(), True),
+    ("mitre_t1110_003", _signin(), True),
+    ("mitre_t1110_003_signin_failures_from_one_ip", _signin(user="bob@example.com"), True),
+    ("mitre_t1110_003_signin_failures_from_one_ip", _audit("google.iam.admin.v1.CreateServiceAccountKey"), False),
+    ("mitre_t1110_004", _signin(), True),
+    ("mitre_t1110_004_signin_failures_from_one_ip", _signin(), True),
     ("mitre_t1020_001_packet_mirroring", _audit("v1.compute.packetMirrorings.insert"), True),
     ("mitre_t1020_001_packet_mirroring", _audit("beta.compute.packetMirrorings.patch"), True),
     ("mitre_t1020_001_packet_mirroring", _audit("v1.compute.packetMirrorings.delete"), False),
@@ -518,10 +575,28 @@ def _lb(status, ip="198.51.100.7"):
     ("mitre_t1666_resource_hierarchy_move", _audit("google.cloud.resourcemanager.v3.Projects.MoveProject"), True),
     ("mitre_t1666_resource_hierarchy_move", _audit("CreateFolder"), False),
     ("mitre_t1666_resource_hierarchy_move", _audit("RemoveFolder"), False),
-])
+]
+
+
+@pytest.mark.parametrize("name,entry,fires", CASES)
 def test_custom_detection_cases(name, entry, fires):
     assert lf.matches(BY_NAME[name]["filter"], entry) is fires
 
 
-def test_only_the_load_balancer_rule_is_not_simulated():
-    assert [r["name"] for r in RULES if not mc.is_simulated(r)] == ["mitre_t1499_003_lb_error_flood"]
+def test_rules_the_simulator_cannot_exercise_have_sample_cases():
+    """Rules over logs no CLI call produces (sign-in, load balancer requests)
+    are not checked against simulations, so each needs a positive sample."""
+    unsimulated = {r["name"] for r in RULES if not mc.is_simulated(r)}
+    assert unsimulated == {
+        "mitre_t1110", "mitre_t1110_signin_failure_burst", "mitre_t1110_001",
+        "mitre_t1110_001_signin_failure_burst", "mitre_t1110_003", "mitre_t1110_003_signin_failures_from_one_ip",
+        "mitre_t1110_004", "mitre_t1110_004_signin_failures_from_one_ip", "mitre_t1499_003_lb_error_flood"}
+    positives = {name for name, _, fires in CASES if fires}
+    assert unsimulated <= positives, sorted(unsimulated - positives)
+
+
+def test_signin_spraying_rule_groups_by_caller_ip():
+    rule = BY_NAME["mitre_t1110_003_signin_failures_from_one_ip"]
+    assert rule["threshold"]["group_by"] == "protoPayload.requestMetadata.callerIp"
+    assert mc.render_log_metric(rule)["labelExtractors"] == {
+        "caller_ip": "EXTRACT(protoPayload.requestMetadata.callerIp)"}

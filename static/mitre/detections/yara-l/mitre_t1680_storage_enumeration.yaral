@@ -6,6 +6,7 @@ rule mitre_t1680_storage_enumeration {
     mitre_attack_tactic = "discovery"
     mitre_attack_technique = "T1680"
     severity = "Medium"
+    purpose = "alert"
     source = "static/mitre/gcp-coverage-manifest.json"
 
   events:

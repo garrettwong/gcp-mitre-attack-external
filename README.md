@@ -1,196 +1,186 @@
-# 🛡️ GCP MITRE ATT&CK Framework Implementation
+# GCP MITRE ATT&CK simulations, detections and controls
 
-[![GCP](https://img.shields.io/badge/Google%20Cloud-Platform-4285F4?logo=google-cloud&logoColor=white)](https://cloud.google.com/)
-[![MITRE ATT&CK](https://img.shields.io/badge/MITRE-ATT%26CK-FF6600)](https://attack.mitre.org/matrices/enterprise/cloud/iaas/)
 [![tests](https://github.com/garrettwong/gcp-mitre-attack-external/actions/workflows/tests.yml/badge.svg)](https://github.com/garrettwong/gcp-mitre-attack-external/actions/workflows/tests.yml)
-[![ATT&CK IaaS coverage](https://img.shields.io/badge/ATT%26CK%20IaaS%20coverage-104%2F104-34a853)](static/mitre/coverage-matrix.md)
-[![Detections](https://img.shields.io/badge/detections-80%20SCC%20%2B%2024%20custom-4285f4)](static/mitre/coverage-matrix.md)
 
-This repository provides a comprehensive framework for simulating, detecting, and preventing MITRE ATT&CK techniques within Google Cloud Platform (GCP). It was originally inspired by the fwd:cloudsec talk ["OH CR&P! I think we've been breached"](https://fwdcloudsec.org/speakers.html#oh-crp).
+This repository maps the MITRE ATT&CK (v19.1) IaaS techniques to Google Cloud. For each technique
+it provides a simulation script, the preventive controls, the detections and the Cloud Audit Log
+telemetry the detections read. It started from the fwd:cloudsec talk
+["OH CR&P! I think we've been breached"](https://fwdcloudsec.org/speakers.html#oh-crp).
 
-## 🎯 Core Objectives
+What it contains:
 
-1.  **Demonstrate Coverage:** Map all 104 active MITRE ATT&CK (v19.1) IaaS techniques to GCP-native controls: Organization Policies (prevention), Security Command Center plus custom log-based detections where SCC has no detector (detection), and Cloud Audit Logs (telemetry). See the [coverage matrix](static/mitre/coverage-matrix.md).
-2.  **Comparative Analysis:** Contrast "Default/Vulnerable" configurations against "Hardened/Secure" best practices.
-3.  **Active Simulation:** Provide executable bash scripts that simulate TTPs to verify telemetry and detection.
-4.  **Visual Reporting:** Automatically generate a visual dashboard of security posture and simulation results.
+1. **A coverage manifest** ([`gcp-coverage-manifest.json`](static/mitre/gcp-coverage-manifest.json))
+   for all 104 active IaaS techniques, and a [coverage matrix](static/mitre/coverage-matrix.md)
+   generated from it. The matrix header has the current counts.
+2. **Simulation scripts**, one per technique, that run against a real project or against an offline
+   simulator of `gcloud` / `gsutil`.
+3. **Default-vs-secure scenarios** that show which attack steps each control blocks.
+4. **Detections**: Security Command Center findings where Google Cloud has a built-in detector, and
+   custom log-based detections where it does not. They're exported as Cloud Monitoring alert
+   policies, Sigma, YARA-L and Splunk.
+5. **Terraform** for the hardened baseline.
 
----
+## Limitations
 
-## 🏗️ Architecture & Workflow
+Read these before relying on the numbers.
 
-The framework operates on a **Simulate -> Capture -> Visualize** cycle.
+* **Nothing has been confirmed against a live organization yet.** The tests run every simulation
+  against the offline simulator. They prove that the scripts, the simulator and the manifest agree,
+  not that Google Cloud behaves as modelled. Record real-project checks in
+  [`live-validation.json`](static/mitre/live-validation.json); the matrix shows which techniques have one.
+* **Every technique has a detection, but not every technique can be prevented.** The matrix separates
+  techniques with an enforceable control (Organization Policy, VPC Service Controls, Binary
+  Authorization, Cloud Armor, hierarchical firewall) from those with only IAM or configuration
+  guidance, and those with no known preventive control.
+* **Some attacks are not executed.** Password attacks (T1110.x) target Google sign-in, which no
+  `gcloud` command exercises, so those scripts only check controls and read the sign-in logs. MFA
+  flooding (T1621) runs only with a real Identity Platform test key. The manifest marks telemetry
+  that cannot be produced from the CLI as `"reproducible": false`.
+* **Custom detection thresholds are starting points,** not values measured against real traffic.
+* **The YARA-L and Splunk field mappings have not been checked against parsed events.** See `FIELDS`
+  in [`scripts/logging_filter.py`](scripts/logging_filter.py).
+
+## How it works
 
 ```mermaid
 graph TD
-    subgraph "Execution Phase"
-        A[orchestrate.sh] --> B[Default Scenarios]
-        A --> C[Secure Scenarios]
-        A --> D[Mapping Tests]
+    subgraph "Execution"
+        A[orchestrate.sh] --> B[Default scenarios]
+        A --> C[Secure scenarios]
+        A --> D[Technique simulations]
     end
 
-    subgraph "Simulation Engine"
+    subgraph "Backends"
         B & C & D --> E{common.sh}
-        E -- "Real Mode" --> F[Google Cloud APIs]
-        E -- "Mock Mode" --> G[Simulated Audit Logs]
+        E -- "real mode" --> F[Google Cloud APIs]
+        E -- "simulation mode" --> G[gcp_simulator.py]
     end
 
-    subgraph "Analysis & Visualization"
+    subgraph "Reporting"
         F & G --> H[logs/audit_logs.json]
         H --> I[visualize.py]
         I --> J[visual_results.svg]
     end
 ```
 
----
+## Project structure
 
-## 📂 Project Structure
+* `scripts/`
+  * `common.sh`: shared library (`run_gcloud`, `run_gsutil`, `run_cmd`, `sim_sleep`,
+    `query_scc_findings`, `query_technique_telemetry`, `expect_blocked` / `expect_allowed`).
+  * `gcp_simulator.py`: offline model of `gcloud` / `gsutil` for simulation mode. It enforces org
+    policies and VPC-SC and writes audit events.
+  * `mitre_coverage.py`: validates the manifest and generates the matrix, the ATT&CK Navigator layer,
+    the detection exports and the Terraform data.
+  * `logging_filter.py`: parses, evaluates and translates the Cloud Logging filters the detections
+    are written in.
+  * `mappings/`: one simulation per technique, plus `deprecated/` for revoked techniques.
+  * `1a`…`4b`: default-vs-secure scenarios.
+  * `create_detections.sh` (generated) and `deploy_alert_policies.sh`: deploy log-based metrics and
+    alert policies.
+* `static/mitre/`
+  * `gcp-coverage-manifest.json`: the source of truth.
+  * `coverage-matrix.md`, `gcp-aggregate-layer.json`, `gcp-detections.json`, `detections/`: generated by
+    `make artifacts`.
+  * `live-validation.json`: techniques confirmed against a real project.
+* `terraform/`: the hardened baseline as code.
+* `gcp-audit-logs/`: sanitized sample audit logs.
+* `tests/`: the pytest suite.
 
-*   `scripts/`: Core simulation logic and demo scenarios.
-    *   `common.sh`: shared library (`run_gcloud`, `run_gsutil`, `run_cmd`, `sim_sleep`, `query_scc_findings`, `expect_blocked` / `expect_allowed`).
-    *   `gcp_simulator.py`: stateful offline model of gcloud/gsutil used in simulation mode (enforces org policies and VPC-SC, emits Cloud Audit Log events).
-    *   `mitre_coverage.py`: validates the coverage manifest and generates the matrix, ATT&CK Navigator layer and detections.
-    *   `mappings/`: one active simulation per ATT&CK IaaS technique (104), plus `deprecated/` for revoked techniques.
-    *   `1a…4b`: default-vs-secure demo scenarios that assert which attack steps each control blocks.
-    *   `create_detections.sh`: generated; creates one log-based metric per technique.
-    *   `deploy_alert_policies.sh`: creates or updates one Cloud Monitoring alert policy per technique.
-    *   `logging_filter.py`: parses, evaluates and translates the Cloud Logging filters the detections are written in.
-*   `static/mitre/`
-    *   `gcp-coverage-manifest.json`: **source of truth** mapping each technique to prevention / detection / telemetry and its simulation.
-    *   `coverage-matrix.md`, `gcp-aggregate-layer.json` (ATT&CK Navigator), `gcp-detections.json`: generated with `make artifacts`.
-    *   `detections/`: generated detection exports (Cloud Monitoring alert policies, Sigma, YARA-L 2.0, Splunk). See [Detections & alerting](#-detections--alerting).
-*   `terraform/`: the secure baseline as code (org policies, Data Access audit logs, VPC Service Controls, detections), generated from the manifest. See [Terraform](#-terraform-secure-baseline).
-*   `gcp-audit-logs/`: Sample audit logs for reference and training.
-*   `tests/`: pytest suite (570+ tests) run by CI on every commit.
+## Getting started
 
----
-
-## 🧪 Tests & CI
-
-**Prerequisite: sensitive-data scan.** [`sensitive-data-scan.yml`](.github/workflows/sensitive-data-scan.yml)
-runs before lint and tests. It runs `scripts/scan_sensitive_data.py`, which finds secrets and real GCP
-project IDs, project numbers, organization IDs, folder IDs and service-account emails. It also runs
-gitleaks and checks that the sample audit logs are sanitized. Exceptions for demo or test data go in
-[`.github/sensitive-data-allowlist.json`](.github/sensitive-data-allowlist.json) (or an inline
-`sensitive-scan: allow` comment) and in [`.gitleaks.toml`](.gitleaks.toml). Run it locally with `make scan`.
+Prerequisites: Python 3.9+. Real mode also needs the Google Cloud SDK and two projects you can
+create and delete resources in (`mitre-default` and `mitre-secure` by default; see the
+[setup guide](GUIDE_SETUP.md)).
 
 ```bash
-python -m pip install -r requirements-dev.txt
-make test       # full suite with a 95% coverage gate (currently ~98.6%)
-make lint       # bash -n + shellcheck on every script
-make terraform-test  # terraform fmt / validate / test (mocked provider)
+# Offline: no Google Cloud resources needed
+FORCE_SIMULATE=true ./orchestrate.sh
+python3 visualize.py                     # writes visual_results.svg
+
+# One technique against a real project (creates and deletes real resources)
+cp config.env.template config.env        # set PROJECT_DEFAULT, PROJECT_SECURE, ORG_ID
+./scripts/mappings/T1098_004_ssh_authorized_keys.sh
 ```
 
-The suite runs **every** technique simulation offline and checks that it
-emits the Cloud Audit Log methods its detection relies on. It also checks the
-default-vs-secure scenarios control by control, validates the manifest against
-the official ATT&CK data and the real GCP constraint and SCC category
-catalogs, and runs `orchestrate.sh` end to end. A test that is skipped or
-marked xfail fails the run. [`.github/workflows/tests.yml`](.github/workflows/tests.yml)
-runs everything on every push and pull request.
+Coverage tooling:
 
----
-
-## 🚀 Getting Started
-
-### Prerequisites
-*   Google Cloud SDK (`gcloud`): real mode only
-*   Two GCP Projects (recommended: `mitre-default` and `mitre-secure`): real mode only
-*   Python 3.9+ (simulator, coverage tooling, dashboard)
-
-### 1. Configuration
-Create a `config.env` in the root directory:
 ```bash
-export PROJECT_DEFAULT="your-vulnerable-project-id"
-export PROJECT_SECURE="your-hardened-project-id"
-export ORG_ID="your-organization-id"
+python3 scripts/mitre_coverage.py validate               # manifest checks
+python3 scripts/mitre_coverage.py report                 # Markdown matrix
+python3 scripts/mitre_coverage.py navigator -o layer.json
+make artifacts                                           # regenerate everything generated
 ```
 
-### 2. Run Simulations
-You can run the full suite in **Simulation Mode** (no GCP resources required):
-```bash
-export FORCE_SIMULATE=true
-./orchestrate.sh
-```
+## Detections and alerting
 
-### 3. Generate Dashboard
-```bash
-python3 visualize.py
-```
-Open `visual_results.svg` to view your security scorecard.
-
-### 4. Coverage tooling
-```bash
-python3 scripts/mitre_coverage.py validate            # manifest checks
-python3 scripts/mitre_coverage.py report              # Markdown matrix
-python3 scripts/mitre_coverage.py navigator -o layer.json   # load in ATT&CK Navigator
-python3 scripts/mitre_coverage.py export-detections   # alert policies, Sigma, YARA-L, Splunk
-PROJECT_ID=my-proj ./scripts/create_detections.sh      # deploy log-based metrics
-PROJECT_ID=my-proj ./scripts/deploy_alert_policies.sh  # deploy alert policies
-```
-
----
-
-## 🚨 Detections & alerting
-
-Every technique has a detection written as a Cloud Logging filter over the audit telemetry
-in the manifest. The 24 techniques with no built-in Security Command Center detector also get
-a **custom detection**: a single-event match (for example, a packet mirroring policy created,
-a snapshot deleted, a folder moved) or a per-principal threshold (for example, 20 compute
-inventory calls in 10 minutes, or 5 MFA codes in 10 minutes). Threshold rules become a labelled
-log-based metric plus a PromQL alert policy, a Sigma `event_count` correlation, a YARA-L
-`match … over` rule and a Splunk `stats count` search. `make artifacts` exports every detection to
+Detections are written once, as Cloud Logging filters, and `make artifacts` translates them into
 [`static/mitre/detections/`](static/mitre/detections/):
 
-| Directory | Format | Use it with |
+| Directory | Contents | Use it with |
 |---|---|---|
-| `cloud-monitoring/` | Cloud Monitoring `AlertPolicy` JSON (log match or PromQL threshold) | `scripts/deploy_alert_policies.sh` |
-| `log-metrics/` | Labelled `LogMetric` JSON for threshold rules | `scripts/deploy_alert_policies.sh` |
-| `sigma/` | [Sigma](https://sigmahq.io/) rules (`product: gcp`, `service: gcp.audit`) | any Sigma backend |
-| `yara-l/` | YARA-L 2.0 rules over UDM (`GCP_CLOUDAUDIT`) | Google Security Operations |
-| `splunk/savedsearches.conf` | Splunk saved searches | Splunk Add-on for Google Cloud Platform |
+| `cloud-monitoring/` | Alert policies for the custom detections (log match or PromQL threshold) | `scripts/deploy_alert_policies.sh`, Terraform |
+| `cloud-monitoring-hunting/` | Alert policies for the per-technique telemetry rules | opt-in: `INCLUDE_HUNTING=true` / `include_hunting = true` |
+| `log-metrics/` | Labelled log-based metrics for threshold detections | deployed with the policies |
+| `sigma/` | Sigma rules; threshold rules include an `event_count` correlation | any Sigma backend |
+| `yara-l/` | YARA-L 2.0 rules | Google Security Operations |
+| `splunk/savedsearches.conf` | Saved searches (hunting searches are not scheduled) | Splunk Add-on for Google Cloud Platform |
 
-Severity comes from the technique's most severe tactic: impact, exfiltration and defense
-impairment are `CRITICAL`; discovery and collection are `WARNING`; everything else is `ERROR`.
+There are two kinds of rule:
+
+* **Custom detections** (`purpose: alert`) exist for techniques with no built-in SCC detector.
+  Each is either a single-event match (for example, a packet mirroring policy created, a snapshot
+  deleted, a folder moved, `tcpdump` run on a VM) or a threshold per principal or IP address (for
+  example, a burst of failed sign-ins or of compute inventory calls). These are what the deploy
+  script and Terraform deploy by default.
+* **Telemetry rules** (`purpose: hunting`) match every call to a technique's audited API methods.
+  Many of those calls are routine (`instances.list`, `instances.insert`, `SetIamPolicy`), so these
+  rules are exported for hunting and dashboards and are not deployed as paging alerts unless you
+  opt in.
 
 ```bash
-# Create (or update) the alert policies and route them to your notification channels
-PROJECT_ID=my-proj \
-NOTIFICATION_CHANNELS=projects/my-proj/notificationChannels/123 \
-./scripts/deploy_alert_policies.sh                 # or pass rule names, e.g. mitre_t1098_004
+PROJECT_ID=my-proj NOTIFICATION_CHANNELS=projects/my-proj/notificationChannels/123 \
+  ./scripts/deploy_alert_policies.sh            # or name rules, e.g. mitre_t1490_backup_deletion
 ```
 
-The test suite parses every filter and checks that each technique's detections actually
-**fire** on the logs its simulation emits. Guest-level rules such as `tcpdump` (T1040) or
-`netstat` (T1049) read Ops Agent `auditd` records, which the simulator produces for
-`gcloud compute ssh --command`. The load balancer flood rule (T1499.003) is checked against
-sample request-log entries. It also checks that the Sigma, YARA-L and
-Splunk translations are well-formed. Field mappings for the non-Google back ends live in
-`FIELDS` in `scripts/logging_filter.py`; check them against your parser or pipeline.
+The tests parse every filter. They also check that each detection fires on the logs its simulation
+emits in the simulator. Rules over logs the simulator can't produce (Workspace sign-in logs, load
+balancer request logs) are checked against sample log entries.
 
----
+## Terraform
 
-## 🏗️ Terraform secure baseline
-
-[`terraform/`](terraform/README.md) deploys the hardened side of the comparison: every Organization
-Policy the manifest relies on, Data Access audit logging (with an optional aggregated sink), a VPC
-Service Controls perimeter (dry-run by default), and all 128 detections as Cloud Monitoring alert
-policies. The modules read `terraform/baseline/*.json`, which `make artifacts` generates from the
-manifest, so adding a technique or detection to the manifest flows through to Terraform without
-any HCL changes.
+[`terraform/`](terraform/README.md) deploys the hardened baseline: the Organization Policies the
+manifest relies on, Data Access audit logging with an optional aggregated sink, a VPC Service
+Controls perimeter (dry-run by default) and the custom detections. The modules read
+`terraform/baseline/*.json`, which is generated from the manifest.
 
 ```bash
 cd terraform/examples/secure-org && cp terraform.tfvars.example terraform.tfvars
 terraform init && terraform plan
-make terraform-test   # offline: fmt, validate and `terraform test` with a mocked provider
 ```
 
----
+## Tests and CI
 
-## 📘 Detailed Guides
+```bash
+python -m pip install -r requirements-dev.txt
+make scan            # secrets and real Google Cloud identifiers (runs first in CI)
+make test            # pytest, with a 95% coverage gate
+make lint            # bash -n and shellcheck on every script
+make terraform-test  # terraform fmt / validate / test with a mocked provider
+```
 
-*   [**Setup Guide**](GUIDE_SETUP.md): Detailed project and IAM configuration.
-*   [**Simulation Guide**](GUIDE_SIMULATION.md): How the simulator works and how to add new TTP simulations.
-*   [**Coverage Matrix**](static/mitre/coverage-matrix.md): Every technique with its GCP controls (generated).
-*   [**Terraform**](terraform/README.md): Deploying the secure baseline as code.
-*   [**Coverage Context**](static/mitre/coverage-summary.md): The 27% → 100% coverage narrative.
+CI ([`tests.yml`](.github/workflows/tests.yml)) runs the sensitive-data scan first, then the other
+jobs. The scan ([`sensitive-data-scan.yml`](.github/workflows/sensitive-data-scan.yml)) runs
+`scripts/scan_sensitive_data.py` and gitleaks, and checks that the sample audit logs are sanitized.
+Exceptions for demo or test data go in
+[`.github/sensitive-data-allowlist.json`](.github/sensitive-data-allowlist.json), in an inline
+`sensitive-scan: allow` comment, or in [`.gitleaks.toml`](.gitleaks.toml). A skipped or xfailed test
+fails the run.
+
+## Guides
+
+* [Setup guide](GUIDE_SETUP.md): projects, APIs and permissions for real mode.
+* [Simulation guide](GUIDE_SIMULATION.md): how the simulator works and how to add a technique.
+* [Coverage matrix](static/mitre/coverage-matrix.md): every technique and its controls (generated).
+* [Coverage notes](static/mitre/coverage-summary.md): how coverage is counted.
+* [Terraform](terraform/README.md): deploying the hardened baseline.

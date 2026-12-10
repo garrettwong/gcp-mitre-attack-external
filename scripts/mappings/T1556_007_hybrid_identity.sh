@@ -4,7 +4,6 @@ source "$(dirname "$0")/../common.sh"
 # MITRE ATT&CK Mapping Script
 # Technique: T1556.007 - Modify Authentication Process: Hybrid Identity
 # Tactics: Credential Access, Defense Evasion, Persistence
-# Platform: Google Cloud Platform (GCP)
 
 PROJECT_ID="${PROJECT_SECURE:-mitre-secure}"
 RANDOM_ID=$(random_suffix 6)
@@ -29,6 +28,10 @@ fi
 
 # --- 2. Execution ---
 echo "[*] Phase 2: Execution - Adding a malicious Workload Identity Provider..."
+echo "[*] Detection: Security Command Center..."
+query_scc_findings
+echo "[*] Telemetry: Cloud Audit Log entries the detections match..."
+query_technique_telemetry
 # Adversaries may add an unauthorized provider to trust identities they control.
 EXEC_STATUS=0
 EXEC_OUTPUT=$(run_gcloud iam workload-identity-pools providers create-oidc "${PROVIDER_ID}" \

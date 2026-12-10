@@ -1,20 +1,50 @@
-# MITRE ATT&CK Coverage Context for GCP
+# How coverage is counted
 
-This document provides a summary of the MITRE ATT&CK coverage goal: **100% Coverage vs. 27% (Default).**
+The [coverage matrix](coverage-matrix.md) is generated from
+[`gcp-coverage-manifest.json`](gcp-coverage-manifest.json) and has the current numbers. This page
+explains what they mean.
 
-## The "27% Coverage" Problem
-In many default cloud configurations, including GCP, only about **27%** of the MITRE ATT&CK matrix is effectively covered by native, out-of-the-box detections and logs without specific security enhancements or configuration.
+## Detection
 
-- **Blind Spots:** Initial Access via unmanaged service account keys, Lateral Movement through default IAM permissions, and Discovery via broad asset inventory permissions.
-- **Default State:** Represented by the `*a_default.sh` scripts in the `scripts/` directory.
+A technique counts as **detected** only if something alerts on it:
 
-## The "100% Coverage" Goal
-The objective is to reach full coverage (Prevention and Detection) by:
-1. **Hardening Policies:** Using Organization Policies to disable insecure defaults (e.g., `iam.disableServiceAccountKeyCreation`).
-2. **Enhanced Logging:** Enabling Cloud Audit Logs (Admin Activity, Data Access) and Security Command Center (SCC) detections.
-3. **Detection Engineering:** Creating custom alerts for specific TTPs that are not covered by default SCC findings.
+* a built-in Security Command Center finding category mapped in the manifest, or
+* a custom detection in the manifest: a single-event log match or a threshold per principal or IP
+  address. These exist for techniques with no built-in detector.
 
-## Mapping of Existing Scripts to MITRE TTPs
+Every technique also lists the Cloud Audit Log methods it produces. Those become **hunting** rules
+(Sigma, YARA-L, Splunk and optional Cloud Monitoring policies). They match routine administration
+as well as attacks, so they **don't count as detection**.
+
+`mitre_coverage.py validate` fails if any technique has no SCC or custom detection.
+
+## Prevention
+
+Each technique's preventive controls fall into one of three groups:
+
+* **Enforceable:** an Organization Policy constraint, VPC Service Controls, Binary Authorization,
+  Cloud Armor or a hierarchical firewall policy, which the Terraform baseline or the secure
+  scenarios can apply.
+* **Guidance only:** IAM least privilege or configuration practice. Worth doing, but nothing here
+  enforces it.
+* **None known:** some techniques, mostly discovery, can't be prevented without breaking normal
+  use. Listing a control that doesn't stop the technique would overstate coverage, so the manifest
+  leaves them empty.
+
+## Validation
+
+The test suite runs every simulation against the offline simulator and checks that each detection
+fires on the simulated logs. That proves the scripts, the simulator model and the manifest are
+consistent, not that Google Cloud behaves as modelled. Techniques confirmed against a real project
+are recorded in [`live-validation.json`](live-validation.json) and shown in the matrix.
+
+Telemetry that no CLI command can produce, such as Workspace sign-in failures, is marked
+`"reproducible": false` in the manifest. Detections over it are tested against sample log entries
+instead.
+
+## Scenario scripts
+
+The default-vs-secure scenarios in `scripts/` predate the per-technique simulations:
 
 | Script | Tactic | Technique | MITRE ID |
 |--------|--------|-----------|----------|
@@ -27,23 +57,13 @@ The objective is to reach full coverage (Prevention and Detection) by:
 | `persistence.sh` | Defense Impairment | Create Cloud Instance | T1578.002 |
 | `privilege-escalation.sh` | Privilege Escalation | Valid Accounts | T1078.004 |
 
-## Current State: 100% of the IaaS matrix
-All 104 active ATT&CK v19.1 IaaS techniques now have:
-- an **active simulation** in `scripts/mappings/` that runs against real GCP or offline;
-- a **preventive control** and a **detection** in [`gcp-coverage-manifest.json`](gcp-coverage-manifest.json):
-  a built-in Security Command Center detector (80 techniques) or, where Google Cloud has none, a
-  **custom log-based detection** (24 techniques: single-event matches and per-principal thresholds);
-- an alertable Cloud Audit Log method, exported as alert policies, Sigma, YARA-L and Splunk rules in
-  [`detections/`](detections/);
-- a **test** proving the simulation emits the telemetry its detections depend on, and that each
-  detection's filter fires on it.
+The `*b.attack.sh` scripts assert with `expect_blocked` that the hardened project blocks each
+attack step.
 
-The scenario scripts (`*b.attack.sh`) assert that the hardened project blocks each attack step with
-`expect_blocked`. The [coverage matrix](coverage-matrix.md) and the ATT&CK Navigator layer
-([`gcp-aggregate-layer.json`](gcp-aggregate-layer.json)) are generated from the manifest.
+## Static assets
 
-## Static Assets
-- `static/mitre/enterprise-attack.json`: Full Enterprise MITRE ATT&CK STIX data.
-- `static/mitre/iaas-techniques.json` / `iaas-techniques-array.json`: Filtered list of IaaS techniques (the array form is the one the tooling reads).
-- `static/mitre/gcp-coverage-manifest.json`: Technique → GCP control mapping (source of truth).
-- `static/enterprise-iaas-matrix.png`: Visual matrix of the Cloud IaaS domain.
+* `enterprise-attack.json`: full Enterprise ATT&CK STIX data.
+* `iaas-techniques.json` / `iaas-techniques-array.json`: the IaaS subset (the tooling reads the array form).
+* `cis-gcp-mapping.json`: CIS Google Cloud Foundation Benchmark to ATT&CK mapping (reference only;
+  not used by the tooling).
+* `../enterprise-iaas-matrix.png`: the IaaS matrix.

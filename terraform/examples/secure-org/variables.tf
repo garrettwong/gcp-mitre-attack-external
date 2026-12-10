@@ -56,6 +56,12 @@ variable "enforce_perimeter" {
   default     = false
 }
 
+variable "deploy_hunting_rules" {
+  description = "Also deploy the per-technique hunting rules as alert policies (they match routine administration too)."
+  type        = bool
+  default     = false
+}
+
 variable "minimum_detection_severity" {
   description = "Deploy detections at or above this severity."
   type        = string

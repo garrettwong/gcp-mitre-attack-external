@@ -5,7 +5,8 @@ rule mitre_t1556_007 {
     reference = "https://attack.mitre.org/techniques/T1556/007/"
     mitre_attack_tactic = "defense-impairment, persistence, credential-access"
     mitre_attack_technique = "T1556.007"
-    severity = "Critical"
+    severity = "Informational"
+    purpose = "hunting"
     source = "static/mitre/gcp-coverage-manifest.json"
 
   events:

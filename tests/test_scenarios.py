@@ -11,7 +11,10 @@ from pathlib import Path
 
 import pytest
 
+import mitre_coverage
 from conftest import BASH, ROOT, SCRIPTS, plain, read_jsonl, run_bash, sim_env
+
+N_TECHNIQUES = len(mitre_coverage.load_manifest()["techniques"])
 
 # (scenario, environment) -> the scripts that run, in order. Each project
 # keeps its own simulator state, exactly as orchestrate.sh does.
@@ -127,7 +130,7 @@ def test_demo_function_libraries(library, call, method, tmp_path):
 
 
 def test_orchestrate_end_to_end(repo_copy):
-    """The full runner: 8 scenarios, 104 technique simulations, cleanup,
+    """The full runner: 8 scenarios, every technique simulation, cleanup,
     then the dashboard renders from the logs it produced."""
     (repo_copy / "summary.json").write_text("{}")
     env = sim_env(repo_copy)
@@ -139,7 +142,7 @@ def test_orchestrate_end_to_end(repo_copy):
     out = plain(proc.stdout)
     assert proc.returncode == 0, out[-4000:] + proc.stderr[-2000:]
     assert out.count("every control behaved as expected") == 8
-    assert "Scripts Executed OK   : 104" in out
+    assert f"Scripts Executed OK   : {N_TECHNIQUES}" in out
     assert "All tests and demonstrations completed!" in out
     assert "Cleanup complete!" in out
     # cleanup.sh removed the leaked key and generated policy files, and
@@ -157,9 +160,9 @@ def test_orchestrate_end_to_end(repo_copy):
     assert proc.returncode == 0, proc.stderr
     summary = json.loads((repo_copy / "summary.json").read_text())
     assert summary["status"] == "Success"
-    assert summary["metrics"]["total"] == 104 and summary["metrics"]["errors"] == 0
+    assert summary["metrics"]["total"] == N_TECHNIQUES and summary["metrics"]["errors"] == 0
     assert summary["controls"] == {"total": 25, "passed": 25, "failed": 0, "blocked_attacks": 10}
-    assert summary["attack_coverage"]["coverage_percent"] == 100.0
+    assert summary["attack_coverage"]["detected"] == N_TECHNIQUES
 
 
 def test_orchestrate_reports_failing_scenario(repo_copy):

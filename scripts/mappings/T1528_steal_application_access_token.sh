@@ -3,7 +3,6 @@ source "$(dirname "$0")/../common.sh"
 # MITRE ATT&CK Mapping Script
 # Technique: T1528 - Steal Application Access Token
 # Tactics: credential-access
-# Platform: Google Cloud Platform (GCP)
 # 
 # Description:
 # Adversaries can steal application access tokens as a means of acquiring credentials to access remote systems and resources.
@@ -30,9 +29,8 @@ else
 fi
 
 # 3. Telemetry / Cloud Audit Logs
-echo "[*] Simulating Cloud Logging query for telemetry..."
-# Look for service account token creation or usage from unusual sources
-run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.v1.IAMPolicy.SetIamPolicy\"" --limit=5 --project "${PROJECT_ID}" --format="table(timestamp, protoPayload.methodName)"
+echo "[*] Telemetry: Cloud Audit Log entries the detections match..."
+query_technique_telemetry
 
 echo ""
 echo "====================================================================="
@@ -76,8 +74,9 @@ fi
 echo "[*] EXECUTION: Simulating token theft and usage..."
 
 # Simulation Part 1: Generating an access token for the service account
-# In a real attack, the adversary might steal this from a compromised instance's metadata server
-# or by finding a leaked key. Here we simulate the "acquisition" by generating one.
+# Attackers usually take a token from a compromised VM's metadata server or a
+# leaked key. This script mints one with the caller's own permissions, which
+# produces the same token-generation audit trail.
 echo "[*] Generating an OAuth2 access token for the Service Account..."
 MAX_RETRIES=6
 RETRY_COUNT=0

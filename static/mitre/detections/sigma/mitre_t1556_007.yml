@@ -23,5 +23,5 @@ detection:
     protoPayload.methodName: "google.iam.v1.WorkloadIdentityPools.CreateWorkloadIdentityPool"
   condition: "(selection_1 and selection_2) or (selection_1 and selection_3)"
 falsepositives:
-  - "Legitimate administrative activity; tune by principal, project or resource."
-level: "critical"
+  - "Routine administration: this rule matches every call to the technique's audited API methods. Use it for hunting, not alerting."
+level: "low"

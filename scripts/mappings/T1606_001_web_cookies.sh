@@ -3,7 +3,6 @@ source "$(dirname "$0")/../common.sh"
 # MITRE ATT&CK Active Simulation Script
 # Technique: T1606.001 - Web Cookies
 # Tactics: credential-access
-# Platform: Google Cloud Platform (GCP)
 # 
 # Description:
 # Adversaries may forge web cookies or use stolen session cookies to gain access to web applications 
@@ -89,6 +88,10 @@ run_cmd curl -s -H "Authorization: Bearer ${ACCESS_TOKEN}" \
 
 # 2. Validation / Telemetry
 echo "[*] Phase 2: Validation - Checking Cloud Audit Logs for 'stolen' credential usage..."
+echo "[*] Detection: Security Command Center..."
+query_scc_findings
+echo "[*] Telemetry: Cloud Audit Log entries the detections match..."
+query_technique_telemetry
 # Wait for logs to propagate
 echo "[*] Waiting for telemetry to propagate (20s)..."
 sim_sleep 20

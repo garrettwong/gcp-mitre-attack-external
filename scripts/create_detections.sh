@@ -102,15 +102,23 @@ gcloud logging metrics create mitre_t1098_004 --project="${PROJECT_ID}" \
 gcloud logging metrics create mitre_t1110 --project="${PROJECT_ID}" \
     --description='MITRE ATT&CK T1110 Brute Force (credential-access)' \
     --log-filter='(logName:"cloudaudit.googleapis.com%2Fdata_access" AND protoPayload.methodName="google.login.LoginService.loginFailure")'
+gcloud logging metrics create mitre_t1110_signin_failure_burst --project="${PROJECT_ID}" \
+    --config-from-file="${METRIC_DIR}/mitre_t1110_signin_failure_burst.json"
 gcloud logging metrics create mitre_t1110_001 --project="${PROJECT_ID}" \
     --description='MITRE ATT&CK T1110.001 Password Guessing (credential-access)' \
     --log-filter='(logName:"cloudaudit.googleapis.com%2Fdata_access" AND protoPayload.methodName="google.login.LoginService.loginFailure")'
+gcloud logging metrics create mitre_t1110_001_signin_failure_burst --project="${PROJECT_ID}" \
+    --config-from-file="${METRIC_DIR}/mitre_t1110_001_signin_failure_burst.json"
 gcloud logging metrics create mitre_t1110_003 --project="${PROJECT_ID}" \
     --description='MITRE ATT&CK T1110.003 Password Spraying (credential-access)' \
     --log-filter='(logName:"cloudaudit.googleapis.com%2Fdata_access" AND protoPayload.methodName="google.login.LoginService.loginFailure")'
+gcloud logging metrics create mitre_t1110_003_signin_failures_from_one_ip --project="${PROJECT_ID}" \
+    --config-from-file="${METRIC_DIR}/mitre_t1110_003_signin_failures_from_one_ip.json"
 gcloud logging metrics create mitre_t1110_004 --project="${PROJECT_ID}" \
     --description='MITRE ATT&CK T1110.004 Credential Stuffing (credential-access)' \
     --log-filter='(logName:"cloudaudit.googleapis.com%2Fdata_access" AND protoPayload.methodName="google.login.LoginService.loginFailure")'
+gcloud logging metrics create mitre_t1110_004_signin_failures_from_one_ip --project="${PROJECT_ID}" \
+    --config-from-file="${METRIC_DIR}/mitre_t1110_004_signin_failures_from_one_ip.json"
 gcloud logging metrics create mitre_t1119 --project="${PROJECT_ID}" \
     --description='MITRE ATT&CK T1119 Automated Collection (collection)' \
     --log-filter='(logName:"cloudaudit.googleapis.com%2Fdata_access" AND protoPayload.methodName="storage.objects.list") OR (logName:"cloudaudit.googleapis.com%2Fdata_access" AND protoPayload.methodName="storage.objects.create")'
@@ -366,7 +374,7 @@ gcloud logging metrics create mitre_t1680_storage_enumeration --project="${PROJE
     --config-from-file="${METRIC_DIR}/mitre_t1680_storage_enumeration.json"
 gcloud logging metrics create mitre_t1685 --project="${PROJECT_ID}" \
     --description='MITRE ATT&CK T1685 Disable or Modify Tools (defense-impairment)' \
-    --log-filter='(logName:"cloudaudit.googleapis.com%2Factivity" AND protoPayload.methodName="gcloud.asset.feeds.delete") OR (logName:"cloudaudit.googleapis.com%2Factivity" AND protoPayload.methodName="gcloud.asset.feeds.update")'
+    --log-filter='(logName:"cloudaudit.googleapis.com%2Factivity" AND protoPayload.methodName="google.cloud.asset.v1.AssetService.DeleteFeed") OR (logName:"cloudaudit.googleapis.com%2Factivity" AND protoPayload.methodName="google.cloud.asset.v1.AssetService.UpdateFeed")'
 gcloud logging metrics create mitre_t1685_002 --project="${PROJECT_ID}" \
     --description='MITRE ATT&CK T1685.002 Disable or Modify Cloud Log (defense-impairment)' \
     --log-filter='(logName:"cloudaudit.googleapis.com%2Factivity" AND protoPayload.methodName="SetIamPolicy")'

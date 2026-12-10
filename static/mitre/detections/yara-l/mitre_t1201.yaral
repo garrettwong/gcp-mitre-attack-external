@@ -5,7 +5,8 @@ rule mitre_t1201 {
     reference = "https://attack.mitre.org/techniques/T1201/"
     mitre_attack_tactic = "discovery"
     mitre_attack_technique = "T1201"
-    severity = "Medium"
+    severity = "Informational"
+    purpose = "hunting"
     source = "static/mitre/gcp-coverage-manifest.json"
 
   events:

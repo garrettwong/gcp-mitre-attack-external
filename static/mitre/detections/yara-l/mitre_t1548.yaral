@@ -5,7 +5,8 @@ rule mitre_t1548 {
     reference = "https://attack.mitre.org/techniques/T1548/"
     mitre_attack_tactic = "privilege-escalation"
     mitre_attack_technique = "T1548"
-    severity = "High"
+    severity = "Informational"
+    purpose = "hunting"
     source = "static/mitre/gcp-coverage-manifest.json"
 
   events:

@@ -1,0 +1,46 @@
+name: "mitre_t1110_signin_failure_burst"
+title: "GCP T1110 Burst of failed sign-ins for one account (events)"
+id: "790df580-cd40-58f4-ab7b-5f9247ec9675"
+status: "experimental"
+description: "Detects activity for MITRE ATT&CK T1110 Brute Force: Burst of failed sign-ins for one account (credential-access)."
+references:
+  - "https://attack.mitre.org/techniques/T1110/"
+author: "gcp-mitre-attack"
+date: 2026-12-10
+tags:
+  - "attack.credential-access"
+  - "attack.t1110"
+logsource:
+  product: "gcp"
+  service: "gcp.audit"
+detection:
+  selection_1:
+    protoPayload.methodName: "google.login.LoginService.loginFailure"
+  condition: "selection_1"
+falsepositives:
+  - "Legitimate administrative activity; tune by principal, project or resource."
+level: "informational"
+---
+title: "GCP T1110 Burst of failed sign-ins for one account"
+id: "02c071a1-8f23-5f4d-b927-5c68b2eaafeb"
+status: "experimental"
+description: "Detects MITRE ATT&CK T1110 Brute Force: Burst of failed sign-ins for one account (credential-access): at least 10 events per protoPayload.authenticationInfo.principalEmail within 10m."
+references:
+  - "https://attack.mitre.org/techniques/T1110/"
+author: "gcp-mitre-attack"
+date: 2026-12-10
+tags:
+  - "attack.credential-access"
+  - "attack.t1110"
+correlation:
+  type: "event_count"
+  rules:
+    - "mitre_t1110_signin_failure_burst"
+  group-by:
+    - "protoPayload.authenticationInfo.principalEmail"
+  timespan: "10m"
+  condition:
+    gte: 10
+falsepositives:
+  - "Legitimate administrative activity; tune by principal, project or resource."
+level: "high"

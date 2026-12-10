@@ -3,7 +3,6 @@ source "$(dirname "$0")/../common.sh"
 # MITRE ATT&CK Mapping Script
 # Technique: T1020.001 - Traffic Duplication
 # Tactics: exfiltration
-# Platform: Google Cloud Platform (GCP)
 #
 # Description:
 # Adversaries may leverage traffic mirroring in order to automate data
@@ -88,6 +87,10 @@ run_gcloud compute packet-mirrorings create "${POLICY}" --region="${REGION}" \
 
 # --- VALIDATION ---
 echo "[*] VALIDATION: the mirroring policy exists and was audit-logged..."
+echo "[*] Detection: Security Command Center..."
+query_scc_findings
+echo "[*] Telemetry: Cloud Audit Log entries the detections match..."
+query_technique_telemetry
 POLICY_NAME=$(run_gcloud compute packet-mirrorings describe "${POLICY}" --region="${REGION}" \
     --project "${PROJECT_ID}" --format="value(name)")
 if [ "${POLICY_NAME}" != "${POLICY}" ]; then

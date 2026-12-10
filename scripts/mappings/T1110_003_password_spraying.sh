@@ -3,69 +3,38 @@ source "$(dirname "$0")/../common.sh"
 # MITRE ATT&CK Mapping Script
 # Technique: T1110.003 - Password Spraying
 # Tactics: credential-access
-# Platform: Google Cloud Platform (GCP)
-# 
-# Description:
-# Adversaries may use a single or small list of commonly used passwords against many different accounts 
-# to attempt to acquire valid account credentials. Password spraying uses one password against many 
-# accounts to avoid account lockouts that can occur when many passwords are attempted against a single account.
 #
-# This script simulates a password spraying attempt against multiple service accounts
-# to demonstrate coverage, telemetry, and detection capabilities.
+# One or a few common passwords tried against many accounts, from one source.
+#
+# What this script does NOT do: it does not attempt sign-ins. Password
+# attacks target Google sign-in (Cloud Identity / Google Workspace), which
+# no gcloud command exercises, and scripting failed sign-ins against real
+# accounts would lock them out. Service account keys are not a substitute:
+# activating a key is local to gcloud and leaves no audit log.
+#
+# What it does: checks the preventive control that keeps API access from
+# bypassing sign-in (no user-managed service account keys), queries the
+# mapped Security Command Center detector, and reads the sign-in failure
+# audit log its custom detection counts. That log only exists in Cloud
+# Logging if Workspace / Cloud Identity data sharing with Google Cloud is
+# enabled.
 
 PROJECT_ID="${PROJECT_SECURE:-mitre-secure}"
 
 echo "====================================================================="
-echo "Evaluating GCP Coverage for T1110.003 (Password Spraying)..."
-echo "Tactics: credential-access"
+echo "Coverage check for T1110.003 (Password Spraying) - no sign-in attempts are made"
 echo "====================================================================="
 
-# --- 1. Setup ---
-echo "[*] Setting up simulation environment..."
-# Define a list of target service accounts for the spray
-TEST_SAS=(
-    "admin-test@${PROJECT_ID}.iam.gserviceaccount.com"
-    "dev-test@${PROJECT_ID}.iam.gserviceaccount.com"
-    "backup-test@${PROJECT_ID}.iam.gserviceaccount.com"
-    "operator-test@${PROJECT_ID}.iam.gserviceaccount.com"
-    "viewer-test@${PROJECT_ID}.iam.gserviceaccount.com"
-)
+echo "[*] Prevention: user-managed service account keys (which bypass 2-Step Verification)..."
+run_gcloud org-policies describe iam.disableServiceAccountKeyCreation --effective --project="${PROJECT_ID}" \
+    || echo "[!] No policy is set on the project, or it could not be read."
+echo "[*] Prevention that cannot be checked from gcloud: 2-Step Verification enforcement and"
+echo "    login challenges are Cloud Identity / Workspace admin settings."
 
-# --- 2. Execution (Simulation) ---
-echo "[*] Executing Password Spraying simulation..."
-# We simulate trying a "common password" (represented here by a dummy key) 
-# against multiple service accounts.
-COMMON_DUMMY_KEY=$(mktemp /tmp/common_dummy_key.XXXXXXXX.json)
-echo '{"type": "service_account", "project_id": "'"${PROJECT_ID}"'", "private_key": "invalid"}' > "${COMMON_DUMMY_KEY}"
+echo "[*] Detection: Security Command Center..."
+query_scc_findings
 
-for SA in "${TEST_SAS[@]}"; do
-    echo "[!] Spraying: Attempting to authenticate as ${SA} with common dummy key..."
-    # In reality, this would generate "Identity attempt" or "Login" logs.
-    # We use run_gcloud to simulate the telemetry.
-    run_gcloud auth activate-service-account "${SA}" --key-file="${COMMON_DUMMY_KEY}" 2>/dev/null || true
-done
+echo "[*] Telemetry: Cloud Identity / Workspace sign-in failures..."
+query_technique_telemetry
 
-# --- 3. Prevention / Organization Policies ---
-echo "[*] Checking associated Organization Policies..."
-# Org policies that help mitigate impacts or restrict account creation
-run_gcloud org-policies describe constraints/iam.disableServiceAccountKeyCreation --project "${PROJECT_ID}" || echo "Policy not found or error."
-
-# --- 4. Detection / Security Command Center (SCC) ---
-echo "[*] Querying Security Command Center for related findings..."
-if [ -n "${ORG_ID}" ]; then
-  query_scc_findings
-else
-  echo "ORG_ID not set, skipping SCC query."
-fi
-
-# --- 5. Telemetry / Cloud Audit Logs (Validation) ---
-echo "[*] Simulating Cloud Logging query for telemetry..."
-# Query for failed authentication attempts across multiple identities
-# In a real spray, we'd see multiple failed auths from the same IP across different principals.
-run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Fpolicy\" AND protoPayload.methodName=\"google.iam.admin.v1.CreateServiceAccountKey\"" --limit=5 --project "${PROJECT_ID}"
-
-# --- 6. Teardown ---
-echo "[*] Cleaning up simulation environment..."
-rm -f "${COMMON_DUMMY_KEY}"
-
-echo "[+] Coverage mapping and simulation complete for T1110.003."
+echo "[+] T1110.003 coverage check complete."

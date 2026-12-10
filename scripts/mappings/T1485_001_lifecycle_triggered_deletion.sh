@@ -4,7 +4,6 @@ source "$(dirname "$0")/../common.sh"
 # MITRE ATT&CK Mapping Script
 # Technique: T1485.001 - Lifecycle-Triggered Deletion
 # Tactics: Impact
-# Platform: Google Cloud Platform (GCP)
 #
 # Description:
 # Adversaries may modify the lifecycle policies of a cloud storage bucket to destroy all objects stored within.
@@ -36,6 +35,10 @@ EOF
 
 # --- 2. Execution ---
 echo "[*] Phase 2: Execution - Applying aggressive lifecycle policy to trigger data deletion..."
+echo "[*] Detection: Security Command Center..."
+query_scc_findings
+echo "[*] Telemetry: Cloud Audit Log entries the detections match..."
+query_technique_telemetry
 # Capture output and error
 EXEC_STATUS=0
 EXEC_OUTPUT=$(run_gcloud storage buckets update "gs://${BUCKET_NAME}" \

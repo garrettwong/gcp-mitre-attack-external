@@ -1,8 +1,8 @@
-# 🎭 Simulation & Testing Guide
+# Simulation and testing
 
 Every script in this repository can run **offline** in simulation mode: no
 Google Cloud project, credentials or network access is needed. This is how
-the test suite (and CI) exercises all 104 MITRE ATT&CK IaaS techniques on
+the test suite (and CI) exercises every MITRE ATT&CK IaaS technique on
 every commit.
 
 ## Enabling simulation mode
@@ -63,6 +63,11 @@ always succeeds:
 2. Follow the phases: prevention check (`run_gcloud org-policies describe …`),
    detection (`query_scc_findings`, which reads the technique's SCC categories
    from the manifest), then **setup → execution → validation → teardown**.
+   In validation, call `query_technique_telemetry`: it reads the audit log
+   entries the technique's detections match, with the filter taken from the
+   manifest, so the query can't drift from the detections. If the attack
+   can't be executed from the CLI, say so in the script and don't fake it
+   (see `T1110_brute_force.sh`).
 3. Call cloud tools only through `run_gcloud` / `run_gsutil` / `run_cmd`, wait
    with `sim_sleep`, and build unique names with `random_suffix` (never
    `tr </dev/urandom | head`, which dies with SIGPIPE under `pipefail`).
@@ -82,7 +87,10 @@ always succeeds:
    `engine` is `log_match` (alert on every matching entry) or `log_threshold`.
    Filters use the subset in `scripts/logging_filter.py` (`=`, `:`, `=~`,
    numeric comparisons, `AND`/`OR`/`NOT`). The tests require the filter to
-   match what your simulation logs. `gcloud compute ssh --command=…` logs the
+   match what your simulation logs. If the logs it reads can't be produced
+   from the CLI, mark the detection `"simulated": false` and the telemetry
+   `"reproducible": false` (with a `note`), and add sample log entries to
+   `tests/test_detection_exports.py`. `gcloud compute ssh --command=…` logs the
    command as a guest `auditd` entry, for guest-level detections.
 
 ## Control validation (default vs. secure)
@@ -101,7 +109,7 @@ Results go to `logs/control_results.json` and appear on the dashboard.
 
 ```bash
 python -m pip install -r requirements-dev.txt
-make test            # pytest: 570+ tests, coverage gate, runs in parallel
+make test            # pytest with a coverage gate, runs in parallel
 make lint            # bash -n + shellcheck
 make validate        # coverage manifest checks
 make verify-telemetry  # every simulation emits the telemetry its detection needs

@@ -3,7 +3,6 @@ source "$(dirname "$0")/../../common.sh"
 # MITRE ATT&CK Mapping Script
 # Technique: T1562.008 - Disable or Modify Cloud Logs
 # Tactics: defense-evasion
-# Platform: Google Cloud Platform (GCP)
 # 
 # Description:
 # Adversaries may modify and/or disable cloud logging capabilities to avoid detection. 

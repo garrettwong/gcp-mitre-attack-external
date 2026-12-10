@@ -6,6 +6,7 @@ rule mitre_t1040_guest_packet_capture {
     mitre_attack_tactic = "credential-access, discovery"
     mitre_attack_technique = "T1040"
     severity = "High"
+    purpose = "alert"
     source = "static/mitre/gcp-coverage-manifest.json"
 
   events:

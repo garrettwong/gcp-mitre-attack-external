@@ -3,7 +3,6 @@ source "$(dirname "$0")/../common.sh"
 # MITRE ATT&CK Mapping Script
 # Technique: T1614 - System Location Discovery
 # Tactics: discovery
-# Platform: Google Cloud Platform (GCP)
 # 
 # Description:
 # Adversaries may gather information in an attempt to calculate the geographical location of a victim host. 
@@ -33,8 +32,8 @@ else
 fi
 
 # 3. Telemetry / Cloud Audit Logs
-echo "[*] Simulating Cloud Logging query for telemetry..."
-run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND (protoPayload.methodName:\"compute.zones.list\" OR protoPayload.methodName:\"compute.regions.list\" OR protoPayload.methodName:\"compute.projects.get\")" --limit=5 --project "${PROJECT_ID}"
+echo "[*] Telemetry: Cloud Audit Log entries the detections match..."
+query_technique_telemetry
 
 echo ""
 echo "====================================================================="
@@ -57,8 +56,9 @@ run_gcloud compute zones list --project "${PROJECT_ID}" --limit 5 --quiet
 echo "Listing compute regions (Simulates enumeration of possible locations)..."
 run_gcloud compute regions list --project "${PROJECT_ID}" --limit 5 --quiet
 
-# Note: In a real scenario on a VM, an adversary would run:
-# curl -H "Metadata-Flavor: Google" http://metadata.google.internal/computeMetadata/v1/instance/zone
+# From a VM, an adversary can also read the zone from the metadata server
+# (curl -H "Metadata-Flavor: Google" .../computeMetadata/v1/instance/zone).
+# Metadata server reads are not audit-logged, so this script uses the API.
 echo "[*] (Note: IMDS queries are typically performed from within a GCE instance and do not always generate Cloud Audit Logs by default)"
 
 # --- VALIDATION ---

@@ -3,7 +3,6 @@ source "$(dirname "$0")/../common.sh"
 # MITRE ATT&CK Mapping Script
 # Technique: T1666 - Modify Cloud Resource Hierarchy
 # Tactics: defense-impairment
-# Platform: Google Cloud Platform (GCP)
 # 
 # Description:
 # Adversaries may attempt to modify hierarchical structures in infrastructure-as-a-service (IaaS) 
@@ -37,9 +36,8 @@ echo "[*] Querying Security Command Center for related findings..."
 query_scc_findings
 
 # 3. Telemetry / Cloud Audit Logs
-echo "[*] Simulating Cloud Logging query for telemetry..."
-# Search for folder creation or movement in the organization's activity logs
-run_gcloud logging read "logName=\"organizations/${ORG_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND (protoPayload.methodName:\"Folders.CreateFolder\" OR protoPayload.methodName:\"Folders.MoveFolder\")" --limit=5
+echo "[*] Telemetry: Cloud Audit Log entries the detections match..."
+query_technique_telemetry
 
 echo ""
 echo "====================================================================="
