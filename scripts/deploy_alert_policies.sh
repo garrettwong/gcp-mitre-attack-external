@@ -44,26 +44,37 @@ fi
 WORK_DIR="$(mktemp -d "${TMPDIR:-/tmp}/alert-policies.XXXXXX")"
 trap 'rm -rf "$WORK_DIR"' EXIT
 
-created=0
-updated=0
 for file in "${files[@]}"; do
     if [ ! -f "$file" ]; then
         echo "ERROR: no alert policy ${file}" >&2
         exit 1
     fi
+done
+
+# Attach the notification channels (kept out of the committed JSON, which
+# is project-independent) to every policy in one pass.
+python3 - "$WORK_DIR" "$NOTIFICATION_CHANNELS" "${files[@]}" <<'PY'
+import json, os, sys
+out, channels, files = sys.argv[1], sys.argv[2], sys.argv[3:]
+chans = [c.strip() for c in channels.split(",") if c.strip()]
+for src in files:
+    policy = json.load(open(src))
+    policy["notificationChannels"] = chans
+    json.dump(policy, open(os.path.join(out, os.path.basename(src)), "w"), indent=2)
+PY
+
+# Policies this repository already manages: "<rule name> <policy name>"
+# per line, fetched once instead of once per policy.
+existing_policies="$(run_gcloud alpha monitoring policies list --project="$PROJECT_ID" \
+    --filter='userLabels.managed_by="gcp-mitre-attack"' \
+    --format="value(userLabels.mitre_technique,name)")"
+
+created=0
+updated=0
+for file in "${files[@]}"; do
     name="$(basename "$file" .json)"
     policy="${WORK_DIR}/${name}.json"
-    # Attach the notification channels (kept out of the committed JSON,
-    # which is project-independent).
-    python3 - "$file" "$policy" "$NOTIFICATION_CHANNELS" <<'PY'
-import json, sys
-src, dst, channels = sys.argv[1:4]
-policy = json.load(open(src))
-policy["notificationChannels"] = [c.strip() for c in channels.split(",") if c.strip()]
-json.dump(policy, open(dst, "w"), indent=2)
-PY
-    existing="$(run_gcloud alpha monitoring policies list --project="$PROJECT_ID" \
-        --filter="userLabels.mitre_technique=\"${name}\"" --format="value(name)" | head -n 1)"
+    existing="$(awk -v n="$name" '$1 == n { print $2; exit }' <<<"$existing_policies")"
     if [ -n "$existing" ]; then
         echo "[*] Updating alert policy ${name} (${existing})"
         run_gcloud alpha monitoring policies update "$existing" --project="$PROJECT_ID" \

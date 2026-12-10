@@ -15,7 +15,7 @@ import yaml
 import gcp_simulator
 import logging_filter as lf
 import mitre_coverage as mc
-from conftest import ROOT, SCRIPTS, read_jsonl, run_bash, sim_env
+from conftest import ROOT, SCRIPTS, bash_snippet, read_jsonl, run_bash, sim_env
 
 MANIFEST = mc.load_manifest()
 RULES = mc.detection_rules(MANIFEST)
@@ -293,14 +293,53 @@ def test_deploy_creates_then_updates(tmp_path):
     assert methods.count("gcloud.monitoring.policies.update") == 1
 
 
+SAMPLE_RULES = ["mitre_t1098_004", "mitre_t1490", "mitre_t1530"]
+
+
+def _policy_dir(tmp_path, names=SAMPLE_RULES):
+    """A small POLICY_DIR, so the deploy-everything path stays fast. (Every
+    committed policy is validated in-process by test_alert_policies.)"""
+    d = tmp_path / "policies"
+    d.mkdir()
+    for name in names:
+        (d / f"{name}.json").write_text(EXPORTS[f"cloud-monitoring/{name}.json"])
+    return d
+
+
 def test_deploy_all_without_channels(tmp_path):
-    proc = run_bash(DEPLOY, tmp_path, sim_env(tmp_path))
+    env = sim_env(tmp_path, POLICY_DIR=str(_policy_dir(tmp_path)))
+    proc = run_bash(DEPLOY, tmp_path, env)
     assert proc.returncode == 0, proc.stderr
-    assert f"{len(RULES)} created, 0 updated" in proc.stdout
+    assert f"{len(SAMPLE_RULES)} created, 0 updated" in proc.stdout
     policies = _policies(tmp_path)
-    assert len(policies) == len(RULES)
+    assert len(policies) == len(SAMPLE_RULES)
     assert all(p["notificationChannels"] == [] for p in policies.values())
-    assert {p["userLabels"]["mitre_technique"] for p in policies.values()} == set(BY_NAME)
+    assert {p["userLabels"]["mitre_technique"] for p in policies.values()} == set(SAMPLE_RULES)
+
+
+def test_deploy_lists_existing_policies_once(tmp_path):
+    env = sim_env(tmp_path, POLICY_DIR=str(_policy_dir(tmp_path)))
+    for _ in range(2):
+        assert run_bash(DEPLOY, tmp_path, env).returncode == 0
+    methods = [e["method"] for e in read_jsonl(tmp_path / "audit_logs.json")]
+    assert methods.count("gcloud.monitoring.policies.list") == 2
+    assert methods.count("gcloud.monitoring.policies.create") == len(SAMPLE_RULES)
+    assert methods.count("gcloud.monitoring.policies.update") == len(SAMPLE_RULES)
+
+
+def test_deploy_ignores_policies_it_does_not_manage(tmp_path):
+    """Another team's policy reusing the mitre_technique label is left alone."""
+    foreign = tmp_path / "foreign.json"
+    foreign.write_text(json.dumps({"displayName": "theirs",
+                                   "userLabels": {"managed_by": "someone-else", "mitre_technique": "mitre_t1490"}}))
+    env = sim_env(tmp_path, POLICY_DIR=str(_policy_dir(tmp_path, ["mitre_t1490"])))
+    assert bash_snippet(f'run_gcloud alpha monitoring policies create --policy-from-file="{foreign}"',
+                        tmp_path, env).returncode == 0
+    proc = run_bash(DEPLOY, tmp_path, env)
+    assert proc.returncode == 0, proc.stderr
+    assert "1 created, 0 updated" in proc.stdout
+    names = sorted(p["displayName"] for p in _policies(tmp_path).values())
+    assert names == ["MITRE ATT&CK T1490 Inhibit System Recovery", "theirs"]
 
 
 def test_deploy_unknown_rule_fails(tmp_path):
