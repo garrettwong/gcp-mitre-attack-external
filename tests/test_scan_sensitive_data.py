@@ -6,6 +6,7 @@ committed (and GitHub push protection never sees one)."""
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 from pathlib import Path
 
@@ -63,7 +64,14 @@ def test_allowlist_file_is_valid_and_only_lists_existing_paths():
 def test_workflow_makes_scan_a_prerequisite():
     tests = (ROOT / ".github/workflows/tests.yml").read_text()
     assert "uses: ./.github/workflows/sensitive-data-scan.yml" in tests
-    assert tests.count("needs: sensitive-data") == 2
+    # Every other job waits for the scan (however many jobs there are).
+    jobs_section = tests.split("\njobs:\n", 1)[1]
+    jobs = re.split(r"^  ([A-Za-z0-9_-]+):\n", jobs_section, flags=re.M)[1:]
+    jobs = dict(zip(jobs[::2], jobs[1::2]))
+    assert "sensitive-data" in jobs and len(jobs) >= 3
+    ungated = [name for name, body in jobs.items()
+               if name != "sensitive-data" and not re.search(r"^    needs: .*sensitive-data", body, re.M)]
+    assert not ungated, f"jobs that do not wait for the sensitive-data scan: {ungated}"
     scan_wf = (ROOT / ".github/workflows/sensitive-data-scan.yml").read_text()
     assert "workflow_call" in scan_wf and "scripts/scan_sensitive_data.py" in scan_wf
     assert "sha256sum --check" in scan_wf and "--config .gitleaks.toml" in scan_wf
