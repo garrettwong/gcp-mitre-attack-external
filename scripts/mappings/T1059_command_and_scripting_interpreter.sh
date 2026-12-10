@@ -3,7 +3,6 @@ source "$(dirname "$0")/../common.sh"
 # MITRE ATT&CK Active Simulation Script
 # Technique: T1059 - Command and Scripting Interpreter (simulated via sub-technique T1059.004 Unix Shell)
 # Tactics: execution
-# Platform: Google Cloud Platform (GCP)
 # 
 # Description:
 # Adversaries may abuse Unix shell interpreters to execute commands, scripts, or binaries. 
@@ -58,8 +57,12 @@ fi
 
 # 2. Validation / Telemetry
 echo "[*] Phase 2: Validation - Checking Cloud Audit Logs for discovery actions..."
-# Since the script ran run_gcloud commands, we look for those specific API calls in the logs.
-# Note: In a real environment, we'd also look for shell execution telemetry if available (e.g. from GCE OS Config or EDR).
+echo "[*] Detection: Security Command Center..."
+query_scc_findings
+echo "[*] Telemetry: Cloud Audit Log entries the detections match..."
+query_technique_telemetry
+# These are the API calls the script made. Shell execution inside a VM is not
+# in Cloud Audit Logs; it needs guest telemetry (Ops Agent auditd) or an EDR.
 LOG_QUERY="logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND (protoPayload.methodName=\"v1.compute.instances.list\" OR protoPayload.methodName=\"v1.compute.networks.list\")"
 
 echo "[*] Querying Cloud Logging for reconnaissance activity..."

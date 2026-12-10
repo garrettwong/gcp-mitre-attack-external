@@ -3,7 +3,6 @@ source "$(dirname "$0")/../common.sh"
 # MITRE ATT&CK Mapping Script
 # Technique: T1555 - Credentials from Password Stores
 # Tactics: credential-access
-# Platform: Google Cloud Platform (GCP)
 # 
 # Description:
 # Adversaries may search for common password storage locations to obtain user credentials.
@@ -30,8 +29,8 @@ else
 fi
 
 # 3. Telemetry / Cloud Audit Logs
-echo "[*] Simulating Cloud Logging query for telemetry..."
-run_gcloud logging read "protoPayload.methodName:\"google.cloud.secretmanager.v1.SecretManagerService.AccessSecretVersion\" OR protoPayload.methodName:\"oslogin.loginProfile.get\"" --limit=5 --project "${PROJECT_ID}"
+echo "[*] Telemetry: Cloud Audit Log entries the detections match..."
+query_technique_telemetry
 
 echo ""
 echo "====================================================================="

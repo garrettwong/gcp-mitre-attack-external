@@ -3,7 +3,6 @@ source "$(dirname "$0")/../../common.sh"
 # MITRE ATT&CK Mapping Script
 # Technique: T1081 - Credentials in Files
 # Tactics: credential-access
-# Platform: Google Cloud Platform (GCP)
 # 
 # Description:
 # Adversaries may search local file systems and remote file shares for files containing passwords. 

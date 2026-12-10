@@ -4,7 +4,6 @@ source "$(dirname "$0")/../common.sh"
 # MITRE ATT&CK Mapping Script
 # Technique: T1654 - Log Enumeration
 # Tactics: discovery
-# Platform: Google Cloud Platform (GCP)
 # 
 # Description:
 # Adversaries may enumerate system and service logs to find useful data. These logs may highlight various types of valuable insights for an adversary, such as user authentication records (Account Discovery), sensitive configuration data, or indicators of security software.
@@ -31,8 +30,8 @@ else
 fi
 
 # 3. Telemetry / Cloud Audit Logs
-echo "[*] Simulating Cloud Logging query for telemetry..."
-run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND (protoPayload.methodName=\"google.logging.v2.ConfigServiceV2.ListSinks\" OR protoPayload.methodName=\"google.logging.v2.LoggingServiceV2.ListLogs\")" --limit=5 --project ${PROJECT_ID}
+echo "[*] Telemetry: Cloud Audit Log entries the detections match..."
+query_technique_telemetry
 
 echo ""
 echo "====================================================================="

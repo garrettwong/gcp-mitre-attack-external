@@ -3,7 +3,6 @@ source "$(dirname "$0")/../common.sh"
 # MITRE ATT&CK Active Simulation Script
 # Technique: T1021 - Remote Services
 # Tactics: lateral-movement
-# Platform: Google Cloud Platform (GCP)
 # 
 # Description:
 # Adversaries may use [Valid Accounts](https://attack.mitre.org/techniques/T1078) 
@@ -80,6 +79,10 @@ sim_sleep 10
 
 # 2. Validation / Telemetry
 echo "[*] Phase 2: Validation - Checking Cloud Audit Logs for SSH-related events..."
+echo "[*] Detection: Security Command Center..."
+query_scc_findings
+echo "[*] Telemetry: Cloud Audit Log entries the detections match..."
+query_technique_telemetry
 # SSH via run_gcloud typically involves setting metadata (SSH keys) or OS Login.
 # We also include instance creation as a fallback indicator of remote service staging.
 LOG_QUERY="logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND \

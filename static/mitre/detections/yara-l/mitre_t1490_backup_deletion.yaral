@@ -6,6 +6,7 @@ rule mitre_t1490_backup_deletion {
     mitre_attack_tactic = "impact"
     mitre_attack_technique = "T1490"
     severity = "Critical"
+    purpose = "alert"
     source = "static/mitre/gcp-coverage-manifest.json"
 
   events:

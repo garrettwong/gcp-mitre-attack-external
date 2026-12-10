@@ -6,6 +6,7 @@ rule mitre_t1621_mfa_request_flood {
     mitre_attack_tactic = "credential-access"
     mitre_attack_technique = "T1621"
     severity = "High"
+    purpose = "alert"
     source = "static/mitre/gcp-coverage-manifest.json"
 
   events:

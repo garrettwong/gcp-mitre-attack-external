@@ -5,7 +5,6 @@ source "$(dirname "$0")/../common.sh"
 # MITRE ATT&CK Mapping Script
 # Technique: T1499 - Endpoint Denial of Service
 # Tactics: impact
-# Platform: Google Cloud Platform (GCP)
 # 
 # Description:
 # Adversaries may perform Endpoint Denial of Service (DoS) attacks to degrade or block the availability of services to users. 
@@ -40,8 +39,8 @@ else
 fi
 
 # 3. Telemetry / Cloud Audit Logs
-echo "[*] Simulating Cloud Logging query for telemetry..."
-run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.insert\"" --limit=5 --project "${PROJECT_ID}"
+echo "[*] Telemetry: Cloud Audit Log entries the detections match..."
+query_technique_telemetry
 
 echo ""
 echo "====================================================================="

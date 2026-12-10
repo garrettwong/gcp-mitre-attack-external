@@ -3,7 +3,6 @@ source "$(dirname "$0")/../common.sh"
 # MITRE ATT&CK Mapping Script
 # Technique: T1619 - Cloud Storage Object Discovery
 # Tactics: discovery
-# Platform: Google Cloud Platform (GCP)
 # 
 # Description:
 # Adversaries may enumerate objects in cloud storage infrastructure. Adversaries may use this information during automated discovery to shape follow-on behaviors, including requesting all or specific objects.
@@ -28,8 +27,8 @@ else
 fi
 
 # 3. Telemetry / Cloud Audit Logs
-echo "[*] Simulating Cloud Logging query for telemetry..."
-run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"storage.objects.list\"" --limit=5 --project "${PROJECT_ID}" 2>/dev/null || echo "No storage.objects.list data access logs found."
+echo "[*] Telemetry: Cloud Audit Log entries the detections match..."
+query_technique_telemetry
 
 echo ""
 echo "====================================================================="

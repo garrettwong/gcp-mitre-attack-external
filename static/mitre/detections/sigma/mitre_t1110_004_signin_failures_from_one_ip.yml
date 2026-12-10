@@ -1,0 +1,46 @@
+name: "mitre_t1110_004_signin_failures_from_one_ip"
+title: "GCP T1110.004 Failed sign-ins across accounts from one IP address (events)"
+id: "8630359c-5141-57a8-bd2f-769f8e1e92f7"
+status: "experimental"
+description: "Detects activity for MITRE ATT&CK T1110.004 Credential Stuffing: Failed sign-ins across accounts from one IP address (credential-access)."
+references:
+  - "https://attack.mitre.org/techniques/T1110/004/"
+author: "gcp-mitre-attack"
+date: 2026-12-10
+tags:
+  - "attack.credential-access"
+  - "attack.t1110.004"
+logsource:
+  product: "gcp"
+  service: "gcp.audit"
+detection:
+  selection_1:
+    protoPayload.methodName: "google.login.LoginService.loginFailure"
+  condition: "selection_1"
+falsepositives:
+  - "Legitimate administrative activity; tune by principal, project or resource."
+level: "informational"
+---
+title: "GCP T1110.004 Failed sign-ins across accounts from one IP address"
+id: "92ca5148-16a1-54fe-b92d-13b31ca66fc1"
+status: "experimental"
+description: "Detects MITRE ATT&CK T1110.004 Credential Stuffing: Failed sign-ins across accounts from one IP address (credential-access): at least 20 events per protoPayload.requestMetadata.callerIp within 10m."
+references:
+  - "https://attack.mitre.org/techniques/T1110/004/"
+author: "gcp-mitre-attack"
+date: 2026-12-10
+tags:
+  - "attack.credential-access"
+  - "attack.t1110.004"
+correlation:
+  type: "event_count"
+  rules:
+    - "mitre_t1110_004_signin_failures_from_one_ip"
+  group-by:
+    - "protoPayload.requestMetadata.callerIp"
+  timespan: "10m"
+  condition:
+    gte: 20
+falsepositives:
+  - "Legitimate administrative activity; tune by principal, project or resource."
+level: "high"

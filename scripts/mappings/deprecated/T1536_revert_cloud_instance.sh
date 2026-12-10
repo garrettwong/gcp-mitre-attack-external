@@ -4,7 +4,6 @@ source "$(dirname "$0")/../../common.sh"
 # MITRE ATT&CK Active Simulation Script
 # Technique: T1536 - Revert Cloud Instance
 # Tactics: stealth
-# Platform: Google Cloud Platform (GCP)
 # 
 # Description:
 # An adversary may revert changes made to a cloud instance after they have 

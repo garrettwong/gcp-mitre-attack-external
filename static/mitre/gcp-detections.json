@@ -9,7 +9,9 @@
     ],
     "severity": "CRITICAL",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.packetMirrorings.insert\")"
   },
   {
@@ -22,7 +24,9 @@
     ],
     "severity": "CRITICAL",
     "source": "custom",
+    "purpose": "alert",
     "kind": "log_match",
+    "simulated": true,
     "filter": "protoPayload.methodName=~\"compute.packetMirrorings.(insert|patch)$\""
   },
   {
@@ -35,7 +39,9 @@
     ],
     "severity": "ERROR",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.insert\")"
   },
   {
@@ -48,7 +54,9 @@
     ],
     "severity": "ERROR",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.projects.setCommonInstanceMetadata\")"
   },
   {
@@ -61,7 +69,9 @@
     ],
     "severity": "ERROR",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.firewalls.insert\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"v1.compute.instances.get\")"
   },
   {
@@ -74,7 +84,9 @@
     ],
     "severity": "ERROR",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.admin.v1.CreateServiceAccount\")"
   },
   {
@@ -88,7 +100,9 @@
     ],
     "severity": "ERROR",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"v1.compute.instances.get\")"
   },
   {
@@ -102,7 +116,9 @@
     ],
     "severity": "ERROR",
     "source": "custom",
+    "purpose": "alert",
     "kind": "log_match",
+    "simulated": true,
     "filter": "logName:\"/logs/auditd\" AND textPayload=~\"(tcpdump|tshark|dumpcap|ngrep|tcpflow)\""
   },
   {
@@ -115,7 +131,9 @@
     ],
     "severity": "WARNING",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"v1.compute.instances.get\")"
   },
   {
@@ -128,7 +146,9 @@
     ],
     "severity": "CRITICAL",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.firewalls.insert\")"
   },
   {
@@ -141,7 +161,9 @@
     ],
     "severity": "WARNING",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"v1.compute.firewalls.list\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"v1.compute.networks.list\")"
   },
   {
@@ -154,7 +176,9 @@
     ],
     "severity": "WARNING",
     "source": "custom",
+    "purpose": "alert",
     "kind": "log_match",
+    "simulated": true,
     "filter": "logName:\"/logs/auditd\" AND textPayload=~\"(netstat|lsof -i|ss -[a-z]*[tu])\""
   },
   {
@@ -167,7 +191,9 @@
     ],
     "severity": "ERROR",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"v1.compute.instances.list\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"v1.compute.networks.list\")"
   },
   {
@@ -180,7 +206,9 @@
     ],
     "severity": "ERROR",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.admin.v1.CreateServiceAccountKey\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.admin.v1.CreateServiceAccount\")"
   },
   {
@@ -193,7 +221,9 @@
     ],
     "severity": "WARNING",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"GetIamPolicy\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"google.iam.admin.v1.ListRoles\")"
   },
   {
@@ -206,7 +236,9 @@
     ],
     "severity": "WARNING",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"GetIamPolicy\")"
   },
   {
@@ -219,7 +251,9 @@
     ],
     "severity": "WARNING",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"storage.buckets.create\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"storage.objects.create\")"
   },
   {
@@ -232,7 +266,9 @@
     ],
     "severity": "WARNING",
     "source": "custom",
+    "purpose": "alert",
     "kind": "log_match",
+    "simulated": true,
     "filter": "protoPayload.methodName=\"storage.buckets.create\" AND NOT protoPayload.authenticationInfo.principalEmail:\"gserviceaccount.com\""
   },
   {
@@ -245,7 +281,9 @@
     ],
     "severity": "WARNING",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"storage.buckets.create\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"storage.objects.create\")"
   },
   {
@@ -258,7 +296,9 @@
     ],
     "severity": "WARNING",
     "source": "custom",
+    "purpose": "alert",
     "kind": "log_threshold",
+    "simulated": true,
     "filter": "protoPayload.methodName=\"storage.objects.create\"",
     "threshold": {
       "count": 50,
@@ -279,7 +319,9 @@
     ],
     "severity": "ERROR",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.admin.v1.CreateServiceAccount\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"SetIamPolicy\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"storage.buckets.list\")"
   },
   {
@@ -295,7 +337,9 @@
     ],
     "severity": "ERROR",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"google.iam.admin.v1.ListServiceAccountKeys\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"GetIamPolicy\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"storage.buckets.create\")"
   },
   {
@@ -311,7 +355,9 @@
     ],
     "severity": "ERROR",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.admin.v1.CreateServiceAccount\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"SetIamPolicy\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.admin.v1.SetIAMPolicy\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"storage.buckets.list\")"
   },
   {
@@ -324,7 +370,9 @@
     ],
     "severity": "WARNING",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"v1.compute.instances.list\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"v1.compute.zones.list\")"
   },
   {
@@ -337,7 +385,9 @@
     ],
     "severity": "WARNING",
     "source": "custom",
+    "purpose": "alert",
     "kind": "log_threshold",
+    "simulated": true,
     "filter": "protoPayload.methodName=~\"^v1.compute.(instances|zones|regions|machineTypes).(list|aggregatedList)$\"",
     "threshold": {
       "count": 20,
@@ -355,7 +405,9 @@
     ],
     "severity": "WARNING",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"google.iam.admin.v1.ListServiceAccounts\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"GetIamPolicy\")"
   },
   {
@@ -368,7 +420,9 @@
     ],
     "severity": "WARNING",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"google.iam.admin.v1.ListServiceAccounts\")"
   },
   {
@@ -382,7 +436,9 @@
     ],
     "severity": "ERROR",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.admin.v1.SetIAMPolicy\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.admin.v1.CreateServiceAccount\")"
   },
   {
@@ -396,7 +452,9 @@
     ],
     "severity": "ERROR",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.admin.v1.CreateServiceAccountKey\")"
   },
   {
@@ -410,7 +468,9 @@
     ],
     "severity": "ERROR",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"SetIamPolicy\")"
   },
   {
@@ -424,7 +484,9 @@
     ],
     "severity": "ERROR",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.setMetadata\")"
   },
   {
@@ -437,8 +499,30 @@
     ],
     "severity": "ERROR",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": false,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"google.login.LoginService.loginFailure\")"
+  },
+  {
+    "technique": "T1110",
+    "name": "mitre_t1110_signin_failure_burst",
+    "title": "T1110 Burst of failed sign-ins for one account",
+    "description": "MITRE ATT&CK T1110 Brute Force: Burst of failed sign-ins for one account (credential-access)",
+    "tactics": [
+      "credential-access"
+    ],
+    "severity": "ERROR",
+    "source": "custom",
+    "purpose": "alert",
+    "kind": "log_threshold",
+    "simulated": false,
+    "filter": "protoPayload.methodName=\"google.login.LoginService.loginFailure\"",
+    "threshold": {
+      "count": 10,
+      "window_seconds": 600,
+      "group_by": "protoPayload.authenticationInfo.principalEmail"
+    }
   },
   {
     "technique": "T1110.001",
@@ -450,8 +534,30 @@
     ],
     "severity": "ERROR",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": false,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"google.login.LoginService.loginFailure\")"
+  },
+  {
+    "technique": "T1110.001",
+    "name": "mitre_t1110_001_signin_failure_burst",
+    "title": "T1110.001 Burst of failed sign-ins for one account",
+    "description": "MITRE ATT&CK T1110.001 Password Guessing: Burst of failed sign-ins for one account (credential-access)",
+    "tactics": [
+      "credential-access"
+    ],
+    "severity": "ERROR",
+    "source": "custom",
+    "purpose": "alert",
+    "kind": "log_threshold",
+    "simulated": false,
+    "filter": "protoPayload.methodName=\"google.login.LoginService.loginFailure\"",
+    "threshold": {
+      "count": 10,
+      "window_seconds": 600,
+      "group_by": "protoPayload.authenticationInfo.principalEmail"
+    }
   },
   {
     "technique": "T1110.003",
@@ -463,8 +569,30 @@
     ],
     "severity": "ERROR",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": false,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"google.login.LoginService.loginFailure\")"
+  },
+  {
+    "technique": "T1110.003",
+    "name": "mitre_t1110_003_signin_failures_from_one_ip",
+    "title": "T1110.003 Failed sign-ins across accounts from one IP address",
+    "description": "MITRE ATT&CK T1110.003 Password Spraying: Failed sign-ins across accounts from one IP address (credential-access)",
+    "tactics": [
+      "credential-access"
+    ],
+    "severity": "ERROR",
+    "source": "custom",
+    "purpose": "alert",
+    "kind": "log_threshold",
+    "simulated": false,
+    "filter": "protoPayload.methodName=\"google.login.LoginService.loginFailure\"",
+    "threshold": {
+      "count": 20,
+      "window_seconds": 600,
+      "group_by": "protoPayload.requestMetadata.callerIp"
+    }
   },
   {
     "technique": "T1110.004",
@@ -476,8 +604,30 @@
     ],
     "severity": "ERROR",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": false,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"google.login.LoginService.loginFailure\")"
+  },
+  {
+    "technique": "T1110.004",
+    "name": "mitre_t1110_004_signin_failures_from_one_ip",
+    "title": "T1110.004 Failed sign-ins across accounts from one IP address",
+    "description": "MITRE ATT&CK T1110.004 Credential Stuffing: Failed sign-ins across accounts from one IP address (credential-access)",
+    "tactics": [
+      "credential-access"
+    ],
+    "severity": "ERROR",
+    "source": "custom",
+    "purpose": "alert",
+    "kind": "log_threshold",
+    "simulated": false,
+    "filter": "protoPayload.methodName=\"google.login.LoginService.loginFailure\"",
+    "threshold": {
+      "count": 20,
+      "window_seconds": 600,
+      "group_by": "protoPayload.requestMetadata.callerIp"
+    }
   },
   {
     "technique": "T1119",
@@ -489,7 +639,9 @@
     ],
     "severity": "WARNING",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"storage.objects.list\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"storage.objects.create\")"
   },
   {
@@ -502,7 +654,9 @@
     ],
     "severity": "WARNING",
     "source": "custom",
+    "purpose": "alert",
     "kind": "log_threshold",
+    "simulated": true,
     "filter": "protoPayload.methodName=~\"^storage.objects.(list|get)$\"",
     "threshold": {
       "count": 100,
@@ -520,7 +674,9 @@
     ],
     "severity": "ERROR",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.setMetadata\")"
   },
   {
@@ -533,7 +689,9 @@
     ],
     "severity": "ERROR",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.admin.v1.CreateServiceAccount\")"
   },
   {
@@ -546,7 +704,9 @@
     ],
     "severity": "ERROR",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.cloud.run.v2.Services.CreateService\")"
   },
   {
@@ -559,7 +719,9 @@
     ],
     "severity": "ERROR",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"SetIamPolicy\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.admin.v1.CreateServiceAccount\")"
   },
   {
@@ -572,7 +734,9 @@
     ],
     "severity": "WARNING",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"google.cloud.orgpolicy.v2.OrgPolicy.ListPolicies\")"
   },
   {
@@ -585,7 +749,9 @@
     ],
     "severity": "WARNING",
     "source": "custom",
+    "purpose": "alert",
     "kind": "log_threshold",
+    "simulated": true,
     "filter": "protoPayload.methodName=~\"OrgPolicy.(ListPolicies|ListConstraints|GetEffectivePolicy)$\"",
     "threshold": {
       "count": 10,
@@ -603,7 +769,9 @@
     ],
     "severity": "ERROR",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.insert\")"
   },
   {
@@ -616,7 +784,9 @@
     ],
     "severity": "ERROR",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.insert\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"v1.compute.instances.list\")"
   },
   {
@@ -629,7 +799,9 @@
     ],
     "severity": "ERROR",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.setMetadata\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.insert\")"
   },
   {
@@ -642,7 +814,9 @@
     ],
     "severity": "WARNING",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"google.devtools.artifactregistry.v1.ArtifactRegistry.ListPackages\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"google.devtools.artifactregistry.v1.ArtifactRegistry.ListRepositories\")"
   },
   {
@@ -655,7 +829,9 @@
     ],
     "severity": "WARNING",
     "source": "custom",
+    "purpose": "alert",
     "kind": "log_threshold",
+    "simulated": true,
     "filter": "protoPayload.methodName=~\"ArtifactRegistry.(ListRepositories|ListPackages|ListVersions|ListDockerImages|ListFiles)$\"",
     "threshold": {
       "count": 20,
@@ -673,7 +849,9 @@
     ],
     "severity": "WARNING",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"google.cloud.bigquery.v2.JobService.InsertJob\")"
   },
   {
@@ -686,7 +864,9 @@
     ],
     "severity": "CRITICAL",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"storage.buckets.delete\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"storage.objects.delete\")"
   },
   {
@@ -699,7 +879,9 @@
     ],
     "severity": "CRITICAL",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"storage.buckets.update\")"
   },
   {
@@ -712,7 +894,9 @@
     ],
     "severity": "CRITICAL",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"storage.objects.create\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"storage.objects.delete\")"
   },
   {
@@ -725,7 +909,9 @@
     ],
     "severity": "CRITICAL",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.stop\")"
   },
   {
@@ -738,7 +924,9 @@
     ],
     "severity": "CRITICAL",
     "source": "custom",
+    "purpose": "alert",
     "kind": "log_threshold",
+    "simulated": true,
     "filter": "protoPayload.methodName=~\"(v1.compute.instances.(stop|suspend)|ServiceUsage.DisableService|Services.DeleteService|FunctionService.DeleteFunction)$\"",
     "threshold": {
       "count": 5,
@@ -756,7 +944,9 @@
     ],
     "severity": "CRITICAL",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.snapshots.delete\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.disks.createSnapshot\")"
   },
   {
@@ -769,7 +959,9 @@
     ],
     "severity": "CRITICAL",
     "source": "custom",
+    "purpose": "alert",
     "kind": "log_match",
+    "simulated": true,
     "filter": "protoPayload.methodName=~\"^(v1.compute.snapshots.delete|v1.compute.resourcePolicies.delete|v1.compute.disks.removeResourcePolicies|cloudsql.backupRuns.delete)$\" AND NOT protoPayload.authenticationInfo.principalEmail:\"compute-system.iam.gserviceaccount.com\""
   },
   {
@@ -782,7 +974,9 @@
     ],
     "severity": "CRITICAL",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"storage.objects.create\")"
   },
   {
@@ -795,7 +989,9 @@
     ],
     "severity": "CRITICAL",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"storage.objects.create\")"
   },
   {
@@ -808,7 +1004,9 @@
     ],
     "severity": "CRITICAL",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.insert\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.setMetadata\")"
   },
   {
@@ -821,7 +1019,9 @@
     ],
     "severity": "CRITICAL",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.insert\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.setMetadata\")"
   },
   {
@@ -834,7 +1034,9 @@
     ],
     "severity": "CRITICAL",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.insert\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"storage.setIamPermissions\")"
   },
   {
@@ -847,7 +1049,9 @@
     ],
     "severity": "CRITICAL",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.insert\")"
   },
   {
@@ -860,7 +1064,9 @@
     ],
     "severity": "CRITICAL",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.insert\")"
   },
   {
@@ -873,7 +1079,9 @@
     ],
     "severity": "CRITICAL",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.insert\")"
   },
   {
@@ -886,7 +1094,9 @@
     ],
     "severity": "CRITICAL",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.insert\")"
   },
   {
@@ -899,7 +1109,9 @@
     ],
     "severity": "CRITICAL",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.insert\")"
   },
   {
@@ -912,7 +1124,9 @@
     ],
     "severity": "CRITICAL",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.firewalls.insert\")"
   },
   {
@@ -925,7 +1139,9 @@
     ],
     "severity": "CRITICAL",
     "source": "custom",
+    "purpose": "alert",
     "kind": "log_threshold",
+    "simulated": true,
     "filter": "logName:\"/logs/requests\" AND (httpRequest.status=429 OR httpRequest.status>=500)",
     "threshold": {
       "count": 500,
@@ -943,7 +1159,9 @@
     ],
     "severity": "CRITICAL",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.insert\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.firewalls.insert\")"
   },
   {
@@ -956,7 +1174,9 @@
     ],
     "severity": "WARNING",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"google.api.serviceusage.v1.ServiceUsage.ListServices\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"google.devtools.artifactregistry.v1.ArtifactRegistry.ListRepositories\")"
   },
   {
@@ -969,7 +1189,9 @@
     ],
     "severity": "WARNING",
     "source": "custom",
+    "purpose": "alert",
     "kind": "log_threshold",
+    "simulated": true,
     "filter": "protoPayload.methodName=~\"(ServiceUsage.ListServices|ArtifactRegistry.ListRepositories|ArtifactRegistry.ListPackages|FunctionService.ListFunctions)$\"",
     "threshold": {
       "count": 10,
@@ -987,7 +1209,9 @@
     ],
     "severity": "WARNING",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"v1.compute.firewalls.list\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.securityPolicies.delete\")"
   },
   {
@@ -1000,7 +1224,9 @@
     ],
     "severity": "WARNING",
     "source": "custom",
+    "purpose": "alert",
     "kind": "log_threshold",
+    "simulated": true,
     "filter": "protoPayload.methodName=~\"(SecurityCenter.List[A-Za-z]+|v1.compute.securityPolicies.(list|get)|v1.compute.firewalls.list|ConfigServiceV2.ListSinks|AccessContextManager.ListServicePerimeters)$\"",
     "threshold": {
       "count": 5,
@@ -1018,7 +1244,9 @@
     ],
     "severity": "ERROR",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.images.insert\")"
   },
   {
@@ -1031,7 +1259,9 @@
     ],
     "severity": "WARNING",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"google.api.serviceusage.v1.ServiceUsage.ListServices\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"storage.buckets.list\")"
   },
   {
@@ -1044,7 +1274,9 @@
     ],
     "severity": "WARNING",
     "source": "custom",
+    "purpose": "alert",
     "kind": "log_threshold",
+    "simulated": true,
     "filter": "protoPayload.methodName=~\"(ServiceUsage.ListServices|storage.buckets.list|FunctionService.ListFunctions|v1.compute.instances.aggregatedList|Services.ListServices)$\"",
     "threshold": {
       "count": 15,
@@ -1062,7 +1294,9 @@
     ],
     "severity": "ERROR",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"GenerateAccessToken\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.admin.v1.SetIAMPolicy\")"
   },
   {
@@ -1075,7 +1309,9 @@
     ],
     "severity": "WARNING",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"storage.objects.list\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"storage.objects.create\")"
   },
   {
@@ -1088,7 +1324,9 @@
     ],
     "severity": "CRITICAL",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.admin.v1.DeleteServiceAccount\")"
   },
   {
@@ -1101,7 +1339,9 @@
     ],
     "severity": "ERROR",
     "source": "custom",
+    "purpose": "alert",
     "kind": "log_match",
+    "simulated": true,
     "filter": "protoPayload.methodName=~\"google.iam.admin.v1.(DeleteServiceAccount|DisableServiceAccount)$\" AND NOT protoPayload.authenticationInfo.principalEmail:\"gserviceaccount.com\""
   },
   {
@@ -1114,7 +1354,9 @@
     ],
     "severity": "ERROR",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.insert\")"
   },
   {
@@ -1127,7 +1369,9 @@
     ],
     "severity": "CRITICAL",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"storage.objects.create\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"storage.buckets.create\")"
   },
   {
@@ -1140,7 +1384,9 @@
     ],
     "severity": "WARNING",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"GetIamPolicy\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"google.api.serviceusage.v1.ServiceUsage.ListServices\")"
   },
   {
@@ -1154,7 +1400,9 @@
     ],
     "severity": "ERROR",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"storage.notifications.insert\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.pubsub.v1.Publisher.CreateTopic\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.pubsub.v1.Subscriber.CreateSubscription\")"
   },
   {
@@ -1167,7 +1415,9 @@
     ],
     "severity": "ERROR",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.admin.v1.SetIAMPolicy\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"SetIamPolicy\")"
   },
   {
@@ -1180,7 +1430,9 @@
     ],
     "severity": "ERROR",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"GenerateAccessToken\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.admin.v1.SetIAMPolicy\")"
   },
   {
@@ -1193,7 +1445,9 @@
     ],
     "severity": "ERROR",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.admin.v1.CreateServiceAccountKey\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"GenerateAccessToken\")"
   },
   {
@@ -1206,7 +1460,9 @@
     ],
     "severity": "ERROR",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"GenerateAccessToken\")"
   },
   {
@@ -1219,7 +1475,9 @@
     ],
     "severity": "ERROR",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"GenerateIdToken\")"
   },
   {
@@ -1232,7 +1490,9 @@
     ],
     "severity": "ERROR",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"storage.objects.get\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"storage.objects.list\")"
   },
   {
@@ -1245,7 +1505,9 @@
     ],
     "severity": "ERROR",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"storage.objects.get\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"storage.objects.list\")"
   },
   {
@@ -1258,7 +1520,9 @@
     ],
     "severity": "ERROR",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.insert\")"
   },
   {
@@ -1271,7 +1535,9 @@
     ],
     "severity": "ERROR",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"google.cloud.secretmanager.v1.SecretManagerService.AccessSecretVersion\")"
   },
   {
@@ -1284,7 +1550,9 @@
     ],
     "severity": "WARNING",
     "source": "custom",
+    "purpose": "alert",
     "kind": "log_match",
+    "simulated": true,
     "filter": "protoPayload.methodName=\"google.cloud.secretmanager.v1.SecretManagerService.AccessSecretVersion\" AND NOT protoPayload.authenticationInfo.principalEmail:\"gserviceaccount.com\""
   },
   {
@@ -1297,7 +1565,9 @@
     ],
     "severity": "ERROR",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"google.cloud.secretmanager.v1.SecretManagerService.AccessSecretVersion\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"google.cloud.secretmanager.v1.SecretManagerService.ListSecrets\")"
   },
   {
@@ -1310,7 +1580,9 @@
     ],
     "severity": "ERROR",
     "source": "custom",
+    "purpose": "alert",
     "kind": "log_threshold",
+    "simulated": true,
     "filter": "protoPayload.methodName=~\"SecretManagerService.(AccessSecretVersion|ListSecrets|ListSecretVersions)$\"",
     "threshold": {
       "count": 10,
@@ -1330,7 +1602,9 @@
     ],
     "severity": "CRITICAL",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.setMetadata\")"
   },
   {
@@ -1345,7 +1619,9 @@
     ],
     "severity": "CRITICAL",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"SetIamPolicy\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.admin.v1.CreateServiceAccount\")"
   },
   {
@@ -1360,7 +1636,9 @@
     ],
     "severity": "CRITICAL",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.v1.WorkloadIdentityPools.CreateWorkloadIdentityPoolProvider\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.v1.WorkloadIdentityPools.CreateWorkloadIdentityPool\")"
   },
   {
@@ -1375,7 +1653,9 @@
     ],
     "severity": "CRITICAL",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.identity.accesscontextmanager.v1.AccessContextManager.UpdateAccessLevel\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.identity.accesscontextmanager.v1.AccessContextManager.CreateAccessLevel\")"
   },
   {
@@ -1388,7 +1668,9 @@
     ],
     "severity": "CRITICAL",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.insert\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.setMetadata\")"
   },
   {
@@ -1401,7 +1683,9 @@
     ],
     "severity": "CRITICAL",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.disks.createSnapshot\")"
   },
   {
@@ -1414,7 +1698,9 @@
     ],
     "severity": "CRITICAL",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.insert\")"
   },
   {
@@ -1427,7 +1713,9 @@
     ],
     "severity": "CRITICAL",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.delete\")"
   },
   {
@@ -1440,7 +1728,9 @@
     ],
     "severity": "CRITICAL",
     "source": "custom",
+    "purpose": "alert",
     "kind": "log_threshold",
+    "simulated": true,
     "filter": "protoPayload.methodName=~\"^(v1|beta).compute.instances.delete$\" AND NOT protoPayload.authenticationInfo.principalEmail:\"cloudservices.gserviceaccount.com\"",
     "threshold": {
       "count": 3,
@@ -1458,7 +1748,9 @@
     ],
     "severity": "CRITICAL",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.attachDisk\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.disks.createSnapshot\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.stop\")"
   },
   {
@@ -1471,7 +1763,9 @@
     ],
     "severity": "CRITICAL",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.setMetadata\")"
   },
   {
@@ -1484,7 +1778,9 @@
     ],
     "severity": "WARNING",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"v1.compute.instances.list\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"v1.compute.networks.list\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"v1.compute.firewalls.list\")"
   },
   {
@@ -1497,7 +1793,9 @@
     ],
     "severity": "WARNING",
     "source": "custom",
+    "purpose": "alert",
     "kind": "log_threshold",
+    "simulated": true,
     "filter": "protoPayload.methodName=~\"^v1.compute.(instances|networks|subnetworks|firewalls|disks|snapshots|routes).(list|aggregatedList)$\"",
     "threshold": {
       "count": 30,
@@ -1515,7 +1813,9 @@
     ],
     "severity": "ERROR",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"GenerateIdToken\")"
   },
   {
@@ -1528,7 +1828,9 @@
     ],
     "severity": "ERROR",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"GenerateAccessToken\")"
   },
   {
@@ -1541,7 +1843,9 @@
     ],
     "severity": "ERROR",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.v1.WorkloadIdentityPools.CreateWorkloadIdentityPoolProvider\")"
   },
   {
@@ -1554,7 +1858,9 @@
     ],
     "severity": "WARNING",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"v1.compute.zones.list\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"v1.compute.regions.list\")"
   },
   {
@@ -1567,7 +1873,9 @@
     ],
     "severity": "WARNING",
     "source": "custom",
+    "purpose": "alert",
     "kind": "log_threshold",
+    "simulated": true,
     "filter": "protoPayload.methodName=~\"^v1.compute.(zones|regions).(list|get)$\"",
     "threshold": {
       "count": 20,
@@ -1585,7 +1893,9 @@
     ],
     "severity": "WARNING",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"storage.objects.list\")"
   },
   {
@@ -1598,7 +1908,9 @@
     ],
     "severity": "ERROR",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.cloud.identitytoolkit.v1.AuthenticationService.SendVerificationCode\")"
   },
   {
@@ -1611,7 +1923,9 @@
     ],
     "severity": "ERROR",
     "source": "custom",
+    "purpose": "alert",
     "kind": "log_threshold",
+    "simulated": true,
     "filter": "protoPayload.methodName=\"google.cloud.identitytoolkit.v1.AuthenticationService.SendVerificationCode\"",
     "threshold": {
       "count": 5,
@@ -1629,7 +1943,9 @@
     ],
     "severity": "ERROR",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.cloud.functions.v2.FunctionService.CreateFunction\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"SetIamPolicy\")"
   },
   {
@@ -1642,7 +1958,9 @@
     ],
     "severity": "ERROR",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.setMetadata\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.instances.insert\")"
   },
   {
@@ -1655,7 +1973,9 @@
     ],
     "severity": "WARNING",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.logging.v2.ConfigServiceV2.CreateSink\") OR (logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"google.logging.v2.ConfigServiceV2.ListSinks\")"
   },
   {
@@ -1668,7 +1988,9 @@
     ],
     "severity": "CRITICAL",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"MoveFolder\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"CreateFolder\")"
   },
   {
@@ -1681,7 +2003,9 @@
     ],
     "severity": "CRITICAL",
     "source": "custom",
+    "purpose": "alert",
     "kind": "log_match",
+    "simulated": true,
     "filter": "protoPayload.methodName=~\"(^|[.])(MoveFolder|MoveProject)$\""
   },
   {
@@ -1694,7 +2018,9 @@
     ],
     "severity": "WARNING",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Fdata_access\" AND protoPayload.methodName=\"v1.compute.disks.list\")"
   },
   {
@@ -1707,7 +2033,9 @@
     ],
     "severity": "WARNING",
     "source": "custom",
+    "purpose": "alert",
     "kind": "log_threshold",
+    "simulated": true,
     "filter": "protoPayload.methodName=~\"^v1.compute.(disks|snapshots|images).(list|aggregatedList)$\"",
     "threshold": {
       "count": 10,
@@ -1725,8 +2053,10 @@
     ],
     "severity": "CRITICAL",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
-    "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"gcloud.asset.feeds.delete\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"gcloud.asset.feeds.update\")"
+    "simulated": true,
+    "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.cloud.asset.v1.AssetService.DeleteFeed\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.cloud.asset.v1.AssetService.UpdateFeed\")"
   },
   {
     "technique": "T1685.002",
@@ -1738,7 +2068,9 @@
     ],
     "severity": "CRITICAL",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"SetIamPolicy\")"
   },
   {
@@ -1751,7 +2083,9 @@
     ],
     "severity": "CRITICAL",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.firewalls.insert\") OR (logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.firewalls.delete\")"
   },
   {
@@ -1764,7 +2098,9 @@
     ],
     "severity": "CRITICAL",
     "source": "telemetry",
+    "purpose": "hunting",
     "kind": "log_match",
+    "simulated": true,
     "filter": "(logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"v1.compute.firewalls.patch\")"
   }
 ]

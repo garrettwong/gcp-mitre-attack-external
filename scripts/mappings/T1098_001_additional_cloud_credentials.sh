@@ -4,7 +4,6 @@ source "$(dirname "$0")/../common.sh"
 # MITRE ATT&CK Mapping Script
 # Technique: T1098.001 - Additional Cloud Credentials
 # Tactics: Persistence, Privilege Escalation
-# Platform: Google Cloud Platform (GCP)
 
 PROJECT_ID="${PROJECT_SECURE:-mitre-secure}"
 SERVICE_ACCOUNT_NAME="ttp-sa-$(date +%s)"
@@ -26,6 +25,10 @@ sim_sleep 10
 
 # --- 2. Execution ---
 echo "[*] Phase 2: Execution - Adding additional credentials (Service Account Key)..."
+echo "[*] Detection: Security Command Center..."
+query_scc_findings
+echo "[*] Telemetry: Cloud Audit Log entries the detections match..."
+query_technique_telemetry
 # Capture output and error
 EXEC_STATUS=0
 EXEC_OUTPUT=$(run_gcloud iam service-accounts keys create "${KEY_FILE}" \

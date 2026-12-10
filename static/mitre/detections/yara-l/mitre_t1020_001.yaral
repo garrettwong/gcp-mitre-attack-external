@@ -5,7 +5,8 @@ rule mitre_t1020_001 {
     reference = "https://attack.mitre.org/techniques/T1020/001/"
     mitre_attack_tactic = "exfiltration"
     mitre_attack_technique = "T1020.001"
-    severity = "Critical"
+    severity = "Informational"
+    purpose = "hunting"
     source = "static/mitre/gcp-coverage-manifest.json"
 
   events:

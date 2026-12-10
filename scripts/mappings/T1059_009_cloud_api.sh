@@ -3,7 +3,6 @@ source "$(dirname "$0")/../common.sh"
 # MITRE ATT&CK Active Simulation Script
 # Technique: T1059.009 - Command and Scripting Interpreter: Cloud API
 # Tactics: execution
-# Platform: Google Cloud Platform (GCP)
 # 
 # Description:
 # Adversaries may abuse cloud APIs to execute malicious commands. APIs available in 
@@ -56,6 +55,10 @@ sim_sleep 15
 
 # 2. Validation / Telemetry
 echo "[*] Phase 2: Validation - Checking Cloud Audit Logs for API execution event..."
+echo "[*] Detection: Security Command Center..."
+query_scc_findings
+echo "[*] Telemetry: Cloud Audit Log entries the detections match..."
+query_technique_telemetry
 # Query looks for the API call. Since Org Policy blocks it, we check for the attempt regardless of status.
 LOG_QUERY="logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.iam.admin.v1.CreateServiceAccountKey\""
 

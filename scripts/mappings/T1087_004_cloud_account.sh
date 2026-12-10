@@ -4,7 +4,6 @@ source "$(dirname "$0")/../common.sh"
 # MITRE ATT&CK Mapping Script
 # Technique: T1087.004 - Cloud Account (Discovery)
 # Tactics: discovery
-# Platform: Google Cloud Platform (GCP)
 
 # Description:
 # Adversaries may attempt to get a listing of cloud accounts. Cloud accounts are those 
@@ -56,6 +55,10 @@ run_gcloud iam service-accounts describe "${SA_EMAIL}" --project "${PROJECT_ID}"
 
 # --- VALIDATION ---
 echo "[*] VALIDATION: Verifying telemetry in Cloud Audit Logs..."
+echo "[*] Detection: Security Command Center..."
+query_scc_findings
+echo "[*] Telemetry: Cloud Audit Log entries the detections match..."
+query_technique_telemetry
 echo "[*] Waiting 30 seconds for logs to propagate..."
 sim_sleep 30
 

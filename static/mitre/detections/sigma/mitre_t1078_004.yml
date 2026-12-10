@@ -30,5 +30,5 @@ detection:
     protoPayload.methodName: "storage.buckets.list"
   condition: "(selection_1 and selection_2) or (selection_1 and selection_3) or (selection_1 and selection_4) or (selection_5 and selection_6)"
 falsepositives:
-  - "Legitimate administrative activity; tune by principal, project or resource."
-level: "high"
+  - "Routine administration: this rule matches every call to the technique's audited API methods. Use it for hunting, not alerting."
+level: "low"

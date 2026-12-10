@@ -4,7 +4,6 @@ source "$(dirname "$0")/../common.sh"
 # MITRE ATT&CK Mapping Script
 # Technique: T1087 - Account Discovery
 # Tactics: discovery
-# Platform: Google Cloud Platform (GCP)
 # 
 # Description:
 # Adversaries may attempt to get a listing of valid accounts, usernames, or email addresses on a system or within a compromised environment. This information can help adversaries determine which accounts exist to aid in follow-on behavior.
@@ -29,8 +28,8 @@ else
 fi
 
 # 3. Telemetry / Cloud Audit Logs
-echo "[*] Simulating Cloud Logging query for telemetry..."
-run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND (protoPayload.methodName=\"google.iam.v1.IAMPolicy.GetIamPolicy\" OR protoPayload.methodName=\"google.iam.admin.v1.ListServiceAccounts\")" --limit=5 --project "${PROJECT_ID}"
+echo "[*] Telemetry: Cloud Audit Log entries the detections match..."
+query_technique_telemetry
 
 echo ""
 echo "====================================================================="

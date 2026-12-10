@@ -5,7 +5,6 @@ source "$(dirname "$0")/../common.sh"
 # MITRE ATT&CK Mapping Script
 # Technique: T1499.003 - Application Exhaustion Flood
 # Tactics: impact
-# Platform: Google Cloud Platform (GCP)
 # 
 # Description:
 # Adversaries may target resource intensive features of applications to cause a denial of service (DoS), 
@@ -161,5 +160,8 @@ echo -e "${YELLOW}[*] Querying SCC for potential DoS detections...${NC}"
 if [ -n "${ORG_ID}" ]; then
   query_scc_findings
 fi
+
+echo "[*] Telemetry: Cloud Audit Log entries the detections match..."
+query_technique_telemetry
 
 echo -e "${GREEN}[+] T1499.003 Active Simulation Complete.${NC}"

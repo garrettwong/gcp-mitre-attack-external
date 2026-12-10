@@ -155,6 +155,22 @@ run_cmd() {
 # (default: the calling script's technique). The categories live in one
 # place (static/mitre/gcp-coverage-manifest.json) instead of being
 # hard-coded, so every script queries real SCC finding categories.
+# query_technique_telemetry [technique] — read the Cloud Audit Log entries
+# the technique's detections match. The filter (each audit method and the
+# audit log it is written to) comes from the coverage manifest, so this
+# query cannot drift from what the detections look for.
+query_technique_telemetry() {
+    local tid="${1:-$MITRE_TECHNIQUE}" filter
+    filter=$(python3 "${PROJECT_ROOT}/scripts/mitre_coverage.py" telemetry-filter "$tid") || {
+        echo "[!] ${tid} is not in the coverage manifest; cannot resolve its telemetry." >&2
+        return 1
+    }
+    echo "[*] Audit telemetry for ${tid}: ${filter}"
+    run_gcloud logging read "$filter" --project="${PROJECT_ID:-${PROJECT_SECURE}}" --freshness=1h --limit=10 \
+        --format="table(timestamp, protoPayload.methodName, protoPayload.authenticationInfo.principalEmail)" \
+        || echo "[!] Could not read audit logs (needs logging.privateLogEntries.list for Data Access logs)."
+}
+
 query_scc_findings() {
     local tid="${1:-$MITRE_TECHNIQUE}" filter
     if [ -z "${ORG_ID}" ]; then
@@ -166,8 +182,8 @@ query_scc_findings() {
         return 1
     }
     if [ -z "$filter" ]; then
-        echo "[*] No built-in SCC detector maps to ${tid}; detection relies on its log-based alert"
-        echo "    (generate with: scripts/mitre_coverage.py detections --format gcloud)."
+        echo "[*] No built-in SCC detector maps to ${tid}; it has a custom detection instead"
+        echo "    (static/mitre/detections/, deploy with scripts/deploy_alert_policies.sh)."
         return 0
     fi
     echo "[*] SCC detectors for ${tid}: ${filter}"

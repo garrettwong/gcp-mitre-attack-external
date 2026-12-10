@@ -3,7 +3,6 @@ source "$(dirname "$0")/../../common.sh"
 # MITRE ATT&CK Mapping Script
 # Technique: T1522 - Cloud Instance Metadata API (Deprecated in favor of T1552.005)
 # Tactics: credential-access
-# Platform: Google Cloud Platform (GCP)
 # 
 # Description:
 # Adversaries may attempt to access the Cloud Instance Metadata API to collect credentials and other sensitive data.

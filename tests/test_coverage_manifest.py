@@ -25,22 +25,55 @@ def test_manifest_validates_cleanly(manifest):
     assert mc.validate(manifest, ATTACK) == []
 
 
-def test_every_active_iaas_technique_is_covered(manifest):
-    assert len(ATTACK) == 104
+def test_every_active_iaas_technique_is_mapped_and_detected(manifest):
     assert set(manifest["techniques"]) == set(ATTACK)
     summary = mc.summarize(manifest)
-    assert summary["total"] == 104
-    assert summary["covered"] == 104
-    assert summary["coverage_percent"] == 100.0
-    assert summary["prevent_and_detect"] == 104
+    total = len(ATTACK)
+    assert summary["total"] == total
+    assert summary["detected"] == total
+    assert summary["detected_percent"] == 100.0
+    # Prevention is counted honestly: the three groups partition the techniques.
+    assert summary["prevention_enforced"] + summary["prevention_practice_only"] + summary["prevention_none"] == total
+    assert summary["prevention_enforced"] == sum(
+        1 for e in manifest["techniques"].values() if mc.prevention_strength(e) == "enforced")
+    assert summary["levels"].get("prevent+detect", 0) == summary["prevention_enforced"]
 
 
-def test_every_tactic_is_fully_covered(manifest):
+def test_every_tactic_has_detections(manifest):
     by_tactic = mc.summarize(manifest)["by_tactic"]
     assert set(by_tactic) == set(mc.TACTIC_ORDER)
     for tactic, bucket in by_tactic.items():
         assert bucket["total"] > 0, tactic
-        assert bucket["covered"] == bucket["total"], tactic
+        assert bucket["detected"] == bucket["total"], tactic
+
+
+@pytest.mark.parametrize("tid", ["T1518", "T1578.001", "T1614"])
+def test_techniques_without_a_real_preventive_control_list_none(manifest, tid):
+    """Discovery-style techniques no control actually stops are left empty
+    rather than mapped to a constraint that does not block them."""
+    assert manifest["techniques"][tid]["prevention"] == []
+    assert mc.prevention_strength(manifest["techniques"][tid]) == "none"
+
+
+@pytest.mark.parametrize("tid,constraint", [
+    ("T1614", "gcp.resourceLocations"),               # limits where resources go, not discovery
+    ("T1074", "storage.publicAccessPrevention"),       # staging needs no public access
+    ("T1518", "gcp.restrictServiceUsage"),             # restricts enabling services, not listing
+    ("T1685.002", "gcp.detailedAuditLoggingMode"),     # Cloud Storage log detail, not tampering
+])
+def test_stretched_preventions_stay_removed(manifest, tid, constraint):
+    used = [p.get("constraint", "") for p in manifest["techniques"][tid]["prevention"]]
+    assert f"constraints/{constraint}" not in used
+
+
+@pytest.mark.parametrize("prevention,strength", [
+    ([{"type": "org_policy"}], "enforced"),
+    ([{"type": "iam"}, {"type": "vpc_service_controls"}], "enforced"),
+    ([{"type": "iam"}, {"type": "configuration"}], "practice"),
+    ([], "none"),
+])
+def test_prevention_strength(prevention, strength):
+    assert mc.prevention_strength({"prevention": prevention}) == strength
 
 
 def test_revoked_and_deprecated_techniques_are_tracked(manifest):
@@ -98,12 +131,17 @@ def test_scc_filter_empty_without_detectors(manifest):
 # Coverage levels
 # ---------------------------------------------------------------------------
 
+ENFORCED = [{"type": "org_policy"}]
+GUIDANCE = [{"type": "iam"}]
+
+
 @pytest.mark.parametrize("entry,level", [
-    ({"prevention": [1], "detection": [1], "telemetry": []}, "prevent+detect"),
-    ({"prevention": [1], "detection": [], "telemetry": [{"method": "m"}]}, "prevent+detect"),
+    ({"prevention": ENFORCED, "detection": [1], "telemetry": []}, "prevent+detect"),
+    ({"prevention": GUIDANCE, "detection": [1], "telemetry": []}, "detect"),
     ({"prevention": [], "detection": [1], "telemetry": []}, "detect"),
-    ({"prevention": [1], "detection": [], "telemetry": [{"log": "guest"}]}, "prevent"),
-    ({"prevention": [], "detection": [], "telemetry": [{"log": "guest"}]}, "visibility"),
+    # Audit telemetry alone is not detection.
+    ({"prevention": ENFORCED, "detection": [], "telemetry": [{"method": "m"}]}, "prevent"),
+    ({"prevention": GUIDANCE, "detection": [], "telemetry": [{"method": "m"}]}, "visibility"),
     ({"prevention": [], "detection": [], "telemetry": []}, "none"),
 ])
 def test_coverage_level(entry, level):
@@ -120,6 +158,12 @@ def _broken(manifest, mutate):
     return mc.validate(m, ATTACK)
 
 
+def test_validate_allows_techniques_without_prevention(manifest):
+    m = copy.deepcopy(manifest)
+    m["techniques"]["T1530"]["prevention"] = []
+    assert mc.validate(m, ATTACK) == []
+
+
 @pytest.mark.parametrize("mutate,expected", [
     (lambda m: m["techniques"].pop("T1530"), "T1530: active ATT&CK IaaS technique missing"),
     (lambda m: m["techniques"].__setitem__("T9999", m["techniques"]["T1530"]), "T9999: in manifest but not an active"),
@@ -130,7 +174,6 @@ def _broken(manifest, mutate):
     (lambda m: m["techniques"]["T1530"].__setitem__("script", "scripts/mappings/T1530_nope.sh"), "does not exist"),
     (lambda m: m["techniques"]["T1530"].__setitem__("script", "scripts/mappings/README.md"), "is not executable"),
     (lambda m: m["techniques"]["T1530"].__setitem__("script", m["techniques"]["T1537"]["script"]), "is named for T1537"),
-    (lambda m: m["techniques"]["T1530"].__setitem__("prevention", []), "no preventive control"),
     (lambda m: m["techniques"]["T1530"]["prevention"].append({"type": "magic"}), "unknown prevention type 'magic'"),
     (lambda m: m["techniques"]["T1530"]["prevention"].append({"type": "org_policy", "constraint": "constraints/compute.madeUp"}),
      "unknown org policy constraint"),
@@ -149,8 +192,15 @@ def _broken(manifest, mutate):
     (lambda m: m["techniques"]["T1530"]["telemetry"].append({"log": "carrier_pigeon"}), "unknown telemetry log"),
     (lambda m: m["techniques"]["T1530"].__setitem__("telemetry", [{"log": "guest", "description": "x"}]),
      "no Cloud Audit Log method"),
-    (lambda m: m["techniques"]["T1530"].update(detection=[], telemetry=[{"log": "guest", "description": "x"}]),
-     "coverage level 'prevent' is below 'detect'"),
+    (lambda m: m["techniques"]["T1530"].update(detection=[]), "T1530: no SCC or custom detection"),
+    (lambda m: m["techniques"]["T1530"]["telemetry"].append({"log": "admin_activity", "method": "gcloud.storage.cp"}),
+     "'gcloud.storage.cp' is a simulator placeholder"),
+    (lambda m: m["techniques"]["T1530"]["telemetry"].append(
+        {"log": "admin_activity", "method": "storage.objects.get", "reproducible": True}),
+     "'reproducible' may only be false"),
+    (lambda m: m["techniques"]["T1530"]["telemetry"].append(
+        {"log": "admin_activity", "method": "storage.objects.get", "reproducible": False}),
+     "'reproducible' may only be false, with a note"),
     (lambda m: m["deprecated"].__setitem__("T1530", {"replaced_by": None, "script": m["techniques"]["T1530"]["script"]}),
      "T1530: listed as deprecated and as active"),
     (lambda m: m["deprecated"]["T1081"].__setitem__("replaced_by", "T0000"), "replaced_by T0000"),
@@ -167,8 +217,14 @@ def test_validate_rejects(manifest, mutate, expected):
 # ---------------------------------------------------------------------------
 
 def test_report(manifest):
-    report = mc.render_report(manifest)
-    assert "**104 / 104 (100.0%)**" in report
+    report = mc.render_report(manifest, live={})
+    s = mc.summarize(manifest)
+    assert f"* With an alerting detection: **{s['detected']} / {s['total']}**" in report
+    assert f"**{s['prevention_enforced']} / {s['total']}**" in report
+    assert f"* With no known preventive control: **{s['prevention_none']}**" in report
+    assert f"* Confirmed against a real Google Cloud project: **0 / {s['total']}**" in report
+    assert "| T1614 | System Location Discovery | none known |" in report
+    assert "`google.login.LoginService.loginFailure` (not reproducible from the CLI)" in report
     for tac in mc.TACTIC_ORDER:
         assert f"## {tac}" in report
     for tid in manifest["techniques"]:
@@ -198,15 +254,19 @@ def test_navigator_layer(manifest):
     assert ids == set(manifest["techniques"])
     pairs = {(t["techniqueID"], t["tactic"]) for t in layer["techniques"]}
     assert len(pairs) == sum(len(e["tactics"]) for e in manifest["techniques"].values())
-    assert all(t["score"] == 100 for t in layer["techniques"])
+    by_tid = {t["techniqueID"]: t for t in layer["techniques"]}
+    for tid, e in manifest["techniques"].items():
+        assert by_tid[tid]["score"] == mc.LEVEL_SCORES[mc.coverage_level(e)]
+    assert by_tid["T1614"]["score"] == mc.LEVEL_SCORES["detect"] < mc.LEVEL_SCORES["prevent+detect"]
 
 
 def test_detection_rules(manifest):
     rules = mc.detection_rules(manifest)
     telemetry = [r for r in rules if r["source"] == "telemetry"]
     custom = [r for r in rules if r["source"] == "custom"]
-    assert len(telemetry) == 104
-    assert len(custom) == sum(len(mc.custom_detections(e)) for e in manifest["techniques"].values()) == 24
+    assert len(telemetry) == len(manifest["techniques"])
+    assert len(custom) == sum(len(mc.custom_detections(e)) for e in manifest["techniques"].values())
+    assert {r["purpose"] for r in telemetry} == {"hunting"} and {r["purpose"] for r in custom} == {"alert"}
     assert len({r["name"] for r in rules}) == len(rules)
     by_tid = {r["technique"]: r for r in telemetry}
     rule = by_tid["T1098.004"]
@@ -253,7 +313,9 @@ def test_load_attack_skips_objects_without_attack_id(tmp_path):
 
 def test_cli_validate(capsys):
     assert mc.main(["validate"]) == 0
-    assert "104 techniques, 104 detected (100.0%), 0 error(s)" in capsys.readouterr().out
+    s = mc.summarize(mc.load_manifest())
+    assert (f"{s['total']} techniques, {s['detected']} detected, {s['prevention_enforced']} with "
+            f"enforceable prevention, 0 error(s)") in capsys.readouterr().out
 
 
 def test_cli_validate_failure(tmp_path, manifest, capsys):
@@ -274,7 +336,10 @@ def test_cli_outputs(tmp_path, capsys):
     assert mc.main(["detections"]) == 0
     assert json.loads(capsys.readouterr().out)[0]["technique"] == "T1020.001"
     assert mc.main(["summary"]) == 0
-    assert json.loads(capsys.readouterr().out)["coverage_percent"] == 100.0
+    assert json.loads(capsys.readouterr().out)["detected_percent"] == 100.0
+    assert mc.main(["telemetry-filter", "T1201"]) == 0
+    assert 'protoPayload.methodName="google.cloud.orgpolicy.v2.OrgPolicy.ListPolicies"' in capsys.readouterr().out
+    assert mc.main(["telemetry-filter", "T0000"]) == 2
     assert mc.main(["report"]) == 0
     assert "# GCP Coverage" in capsys.readouterr().out
 
@@ -313,14 +378,14 @@ def test_every_technique_has_an_scc_or_custom_detection(manifest):
         if not mc.scc_detections(e):
             assert mc.custom_detections(e), f"{tid} has neither an SCC detector nor a custom detection"
     s = mc.summarize(manifest)
-    assert s["scc_detected"] == 80
-    assert s["custom_detected"] == 24
+    assert s["scc_detected"] == sum(1 for e in manifest["techniques"].values() if mc.scc_detections(e))
+    assert s["custom_detected"] == sum(1 for e in manifest["techniques"].values() if mc.custom_detections(e))
     assert s["scc_detected"] + s["custom_detected"] >= s["total"]
 
 
 def test_report_lists_custom_detections(manifest):
     report = mc.render_report(manifest)
-    assert "* With a custom log-based detection (no built-in detector exists): **24**" in report
+    assert f"a custom log-based detection for {mc.summarize(manifest)['custom_detected']}" in report
     assert "Packet mirroring policy created or changed (custom, log match)" in report
     assert "Burst of Compute Engine inventory calls (custom, ≥20 per principal in 10 min)" in report
     assert "log-based alert" not in report
@@ -362,3 +427,38 @@ def _threshold(m):
 def test_validate_rejects_bad_custom_detections(manifest, mutate, expected):
     errors = _broken(manifest, mutate)
     assert any(expected in e for e in errors), errors
+
+
+# ---------------------------------------------------------------------------
+# Live validation record
+# ---------------------------------------------------------------------------
+
+def test_live_validation_record_is_valid_and_honest(manifest):
+    records = mc.load_live_validation()
+    assert mc.validate_live_validation(manifest, records) == []
+    report = mc.render_report(manifest)
+    assert f"**{len(records)} / {len(manifest['techniques'])}**" in report
+
+
+def test_live_validation_shows_in_the_report(manifest):
+    report = mc.render_report(manifest, live={"T1530": {"date": "2027-01-15"}})
+    assert "* Confirmed against a real Google Cloud project: **1 /" in report
+    assert "| 2027-01-15 |" in report
+
+
+@pytest.mark.parametrize("records,expected", [
+    ({"T9999": {"date": "2027-01-15"}}, "T9999 is not an active technique"),
+    ({"T1530": {"date": "Jan 15"}}, "T1530 needs a date"),
+    ({"T1530": "yes"}, "T1530 needs a date"),
+    ({"T1530": {"date": "2027-01-15", "project": "x"}}, "unknown keys ['project']"),
+])
+def test_live_validation_rejects(manifest, records, expected):
+    errors = mc.validate_live_validation(manifest, records)
+    assert any(expected in e for e in errors), errors
+
+
+def test_live_validation_file_is_optional(tmp_path):
+    assert mc.load_live_validation(tmp_path / "missing.json") == {}
+    path = tmp_path / "lv.json"
+    path.write_text(json.dumps({"techniques": {"T1530": {"date": "2027-01-15"}}}))
+    assert mc.load_live_validation(path) == {"T1530": {"date": "2027-01-15"}}

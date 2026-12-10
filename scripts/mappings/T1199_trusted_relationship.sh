@@ -4,7 +4,6 @@ source "$(dirname "$0")/../common.sh"
 # MITRE ATT&CK Mapping Script
 # Technique: T1199 - Trusted Relationship
 # Tactics: initial-access
-# Platform: Google Cloud Platform (GCP)
 
 # Description:
 # Adversaries may breach or otherwise leverage organizations who have access to intended victims. 
@@ -159,6 +158,9 @@ if [ -n "${ORG_ID}" ]; then
     echo "[*] Checking SCC for related findings..."
     query_scc_findings
 fi
+
+echo "[*] Telemetry: Cloud Audit Log entries the detections match..."
+query_technique_telemetry
 
 # --- TEARDOWN ---
 echo "[*] TEARDOWN: Cleaning up..."

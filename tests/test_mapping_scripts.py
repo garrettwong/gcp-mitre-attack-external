@@ -58,7 +58,9 @@ def test_technique_simulation(tid, entry, tmp_path):
         assert set(e) >= {"timestamp", "tool", "technique", "command", "method", "principal", "status"}
         assert e["status"].startswith(("SUCCESS", "DENIED"))
     emitted = {e["method"] for e in own}
-    missing = [m for m in mc.audit_methods(entry) if m not in emitted]
+    # Telemetry marked "reproducible": false (Workspace sign-in logs) is real
+    # but no CLI call produces it, so the simulation must not claim it.
+    missing = [m for m in mc.reproducible_methods(entry) if m not in emitted]
     assert not missing, f"{tid} never called {missing}; emitted {sorted(emitted)}"
 
     # The technique's exported detection must fire on what the simulation
@@ -141,13 +143,46 @@ def test_no_network_tools_run_in_simulation(tmp_path):
 
 
 def test_coverage_runner(tmp_path):
-    """run_coverage_tests.sh executes all 104 techniques and reports 100%."""
+    """run_coverage_tests.sh executes every technique simulation and reports 100%."""
     env = sim_env(tmp_path)
     proc = subprocess.run(["bash", str(MAPPINGS / "run_coverage_tests.sh")], cwd=tmp_path, env=env,
                           capture_output=True, text=True, timeout=900)
     out = re.sub(r"\x1b\[[0-9;]*m", "", proc.stdout)
     assert proc.returncode == 0, out[-3000:] + proc.stderr[-2000:]
-    assert "Total TTPs Evaluated  : 104" in out
-    assert "Scripts Executed OK   : 104" in out
+    assert f"Total TTPs Evaluated  : {len(TECHNIQUES)}" in out
+    assert f"Scripts Executed OK   : {len(TECHNIQUES)}" in out
     assert "Execution Errors      : 0" in out
-    assert "Actual Covered TTPs    : 100.0% (Target Achieved!)" in out
+    n = len(TECHNIQUES)
+    assert f"Techniques detected    : {n}/{n} (SCC finding or custom detection)" in out
+    s = mc.summarize(MANIFEST)
+    assert f"Enforceable prevention : {s['prevention_enforced']}/{n}" in out
+    assert "Target Achieved" not in out
+
+
+@pytest.mark.parametrize("tid,entry", TECHNIQUES, ids=[t for t, _ in TECHNIQUES])
+def test_scripts_query_detection_and_telemetry_from_the_manifest(tid, entry):
+    """Every simulation reads its SCC detectors and its audit telemetry
+    through the manifest-driven helpers, so neither query can drift from
+    the detections (hand-written log queries did, in 21 scripts)."""
+    text = (ROOT / entry["script"]).read_text()
+    assert re.search(r"^\s*query_scc_findings\b", text, re.M), entry["script"]
+    assert re.search(r"^\s*query_technique_telemetry\b", text, re.M), entry["script"]
+
+
+# Narration that describes an attack the code does not perform.
+PRETEND = re.compile(r"in a real (scenario|attack|environment|world)|in reality|would be used|"
+                     r"non[-_ ]?existent[-_ ]?key", re.I)
+
+
+@pytest.mark.parametrize("script", ALL_SHELL, ids=[str(p.relative_to(ROOT)) for p in ALL_SHELL])
+def test_scripts_do_not_pretend(script):
+    for n, line in enumerate(script.read_text().splitlines(), 1):
+        assert not PRETEND.search(line), f"{script.relative_to(ROOT)}:{n}: {line.strip()}"
+
+
+def test_key_activation_is_never_used_as_attack_telemetry():
+    """`gcloud auth activate-service-account` is local to gcloud and leaves
+    no audit log, so it cannot stand in for a sign-in attempt."""
+    for path in sorted(MAPPINGS.rglob("T*.sh")):
+        text = path.read_text()
+        assert not re.search(r"activate-service-account[^\n]*(guess|non|fake|invalid|/tmp/)", text), path.name

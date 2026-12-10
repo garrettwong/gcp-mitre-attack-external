@@ -10,12 +10,12 @@ run "minimal" {
   command = plan
 
   assert {
-    condition     = length(output.applied_org_policies) == 23
-    error_message = "expected the 23 default org policies"
+    condition     = length(output.applied_org_policies) == length([for p in jsondecode(file("../../baseline/org-policies.json")) : p if p.input == null && !p.optional])
+    error_message = "expected every default org policy"
   }
   assert {
-    condition     = length(output.detections) == 128
-    error_message = "expected every detection"
+    condition     = length(output.detections) == length([for r in jsondecode(file("../../baseline/detections.json")) : r if r.purpose == "alert"])
+    error_message = "expected the alert detections only"
   }
   assert {
     condition     = output.perimeter == null && output.sink_writer_identity == null
@@ -38,15 +38,15 @@ run "full" {
   }
 
   assert {
-    condition     = length(output.applied_org_policies) == 26
-    error_message = "expected 23 defaults + 2 inputs + 1 optional"
+    condition     = length(output.applied_org_policies) == length([for p in jsondecode(file("../../baseline/org-policies.json")) : p if p.input == null && !p.optional]) + 2 + 1
+    error_message = "expected the defaults + 2 inputs + 1 optional"
   }
   assert {
     condition     = output.perimeter == "accessPolicies/000000000002/servicePerimeters/mitre_secure"
     error_message = "perimeter must be created when access_policy is set"
   }
   assert {
-    condition     = length(output.detections) < 128
+    condition     = length(output.detections) < length([for r in jsondecode(file("../../baseline/detections.json")) : r if r.purpose == "alert"])
     error_message = "minimum severity must filter detections"
   }
 }

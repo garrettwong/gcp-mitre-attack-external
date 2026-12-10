@@ -3,7 +3,6 @@ source "$(dirname "$0")/../common.sh"
 # MITRE ATT&CK Mapping Script
 # Technique: T1537 - Transfer Data to Cloud Account
 # Tactics: exfiltration
-# Platform: Google Cloud Platform (GCP)
 # 
 # Description:
 # Adversaries may exfiltrate data by transferring the data, including through 
@@ -32,9 +31,8 @@ else
 fi
 
 # 3. Telemetry / Cloud Audit Logs
-echo "[*] Simulating Cloud Logging query for telemetry..."
-# Look for cross-project or cross-bucket copies
-run_gcloud logging read "resource.type=\"gcs_bucket\" AND protoPayload.methodName=\"storage.objects.copy\"" --limit=5 --project "${PROJECT_ID}"
+echo "[*] Telemetry: Cloud Audit Log entries the detections match..."
+query_technique_telemetry
 
 echo ""
 echo "====================================================================="

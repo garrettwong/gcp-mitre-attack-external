@@ -11,8 +11,8 @@ truth:
 
 | File | Contents |
 |---|---|
-| [`baseline/org-policies.json`](baseline/org-policies.json) | How to set each of the 32 Organization Policy constraints the manifest uses, plus the techniques each one prevents |
-| [`baseline/detections.json`](baseline/detections.json) | All 128 detections (104 telemetry + 24 custom), the same content as `static/mitre/detections/cloud-monitoring/` |
+| [`baseline/org-policies.json`](baseline/org-policies.json) | How to set each Organization Policy constraint the manifest uses, plus the techniques each one prevents |
+| [`baseline/detections.json`](baseline/detections.json) | Every detection with its `purpose`: `alert` (custom detections) or `hunting` (per-technique telemetry rules), the same content as `static/mitre/detections/cloud-monitoring*/` |
 
 ## Modules
 
@@ -21,7 +21,7 @@ truth:
 | [`modules/org-policies`](modules/org-policies) | `google_org_policy_policy` for every baseline constraint on an organization, folder or project |
 | [`modules/audit-logging`](modules/audit-logging) | Data Access audit logs (`ADMIN_READ`, `DATA_READ`, `DATA_WRITE`; off by default in Google Cloud, and many detections need them) and an optional aggregated log sink |
 | [`modules/vpc-service-controls`](modules/vpc-service-controls) | A service perimeter around the secure projects (dry-run by default) |
-| [`modules/detections`](modules/detections) | One Cloud Monitoring alert policy per detection: log-based for single-event rules, a labelled log-based metric plus PromQL for threshold rules |
+| [`modules/detections`](modules/detections) | Cloud Monitoring alert policies for the custom detections: log-based for single-event rules, a labelled log-based metric plus PromQL for threshold rules. The per-technique hunting rules match routine administration too and are deployed only with `include_hunting = true` |
 
 [`examples/secure-org`](examples/secure-org) wires all four together.
 
@@ -39,7 +39,7 @@ Each constraint in `baseline/org-policies.json` is one of:
 * **optional**: disruptive enough to need an explicit opt-in through `enable_optional`
   (`iam.disableServiceAccountCreation`).
 
-By default 23 of the 32 constraints are applied. Pilot on a folder (`policy_parent = "folders/ID"`)
+Constraints that are enforced, deny-all or have a safe default are applied by default; the `skipped_constraints` output lists the rest and what each needs. Pilot on a folder (`policy_parent = "folders/ID"`)
 before you apply to the whole organization.
 
 ## Usage

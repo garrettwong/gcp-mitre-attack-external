@@ -230,10 +230,11 @@ class TestGcloudBasics:
         assert run("gcloud auth activate-service-account --key-file=junk.json")[0] == 1
         assert run("gcloud iam service-accounts keys create real.json --iam-account=sa@p")[0] == 0
         assert run("gcloud auth activate-service-account --key-file=real.json")[0] == 0
-        methods = [e["method"] for e in audit(tmp_path)]
-        assert methods.count("google.login.LoginService.loginFailure") == 3
-        assert methods.count("google.login.LoginService.loginSuccess") == 1
         assert run("gcloud auth activate-service-account sa@x")[0] == 0
+        # Key activation is local to gcloud: no Google API call, no audit log.
+        methods = [e["method"] for e in audit(tmp_path)]
+        assert not any("auth activate-service-account" in e["command"] for e in audit(tmp_path))
+        assert not any(m.startswith("google.login.") for m in methods)
 
     def test_impersonation_of_deleted_account_fails(self, run):
         run("gcloud iam service-accounts create gone")

@@ -3,7 +3,6 @@ source "$(dirname "$0")/../common.sh"
 # MITRE ATT&CK Mapping Script
 # Technique: T1498 - Network Denial of Service
 # Tactics: impact
-# Platform: Google Cloud Platform (GCP)
 # 
 # Description:
 # Adversaries may perform Network Denial of Service (DoS) attacks to degrade or block the availability of targeted resources to users. 
@@ -139,6 +138,9 @@ if [ -n "${ORG_ID}" ]; then
 else
   echo "ORG_ID not set, skipping SCC query."
 fi
+
+echo "[*] Telemetry: Cloud Audit Log entries the detections match..."
+query_technique_telemetry
 
 # 2c. Telemetry Check (VPC Flow Logs)
 echo "[*] Simulating VPC Flow Logs query for telemetry..."

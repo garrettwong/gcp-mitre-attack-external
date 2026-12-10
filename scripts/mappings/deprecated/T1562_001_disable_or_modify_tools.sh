@@ -3,7 +3,6 @@ source "$(dirname "$0")/../../common.sh"
 # MITRE ATT&CK Mapping Script
 # Technique: T1562.001 - Disable or Modify Tools
 # Tactics: defense-evasion
-# Platform: Google Cloud Platform (GCP)
 # 
 # Description:
 # Adversaries may modify and/or disable security tools to avoid possible detection of their malware/tools and activities. 

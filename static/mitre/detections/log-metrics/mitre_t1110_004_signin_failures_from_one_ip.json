@@ -1,0 +1,20 @@
+{
+  "name": "mitre_t1110_004_signin_failures_from_one_ip",
+  "description": "MITRE ATT&CK T1110.004 Credential Stuffing: Failed sign-ins across accounts from one IP address (credential-access)",
+  "filter": "protoPayload.methodName=\"google.login.LoginService.loginFailure\"",
+  "metricDescriptor": {
+    "metricKind": "DELTA",
+    "valueType": "INT64",
+    "unit": "1",
+    "labels": [
+      {
+        "key": "caller_ip",
+        "valueType": "STRING",
+        "description": "Value of protoPayload.requestMetadata.callerIp"
+      }
+    ]
+  },
+  "labelExtractors": {
+    "caller_ip": "EXTRACT(protoPayload.requestMetadata.callerIp)"
+  }
+}

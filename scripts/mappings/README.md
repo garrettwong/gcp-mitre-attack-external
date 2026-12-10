@@ -1,13 +1,19 @@
 # MITRE ATT&CK GCP Technique Simulations
 
-One executable script per **active** MITRE ATT&CK (v19.1) IaaS technique:
-**104 scripts covering all 104 techniques**. Each script:
+One script per active MITRE ATT&CK (v19.1) IaaS technique. Each script:
 
-1. **Prevention:** checks the Organization Policy constraint(s) that block the technique.
-2. **Detection:** queries Security Command Center for the finding categories
-   mapped to the technique (`query_scc_findings`, sourced from the manifest).
-3. **Active simulation:** setup → execution → validation (including the Cloud
-   Audit Log query a detection would use) → teardown.
+1. **Prevention:** checks the controls the manifest maps to the technique, if any.
+2. **Detection:** queries Security Command Center for the mapped finding
+   categories (`query_scc_findings`, from the manifest).
+3. **Simulation:** setup → execution → validation → teardown. Validation reads
+   the audit log entries the detections match (`query_technique_telemetry`,
+   from the manifest).
+
+Some techniques can't be executed from the CLI. The password attacks
+(T1110.x), for example, target Google sign-in. Those scripts say so and only
+check controls and telemetry. Every simulation has been run against the
+offline simulator; real-project runs are recorded in
+[`live-validation.json`](../../static/mitre/live-validation.json).
 
 The mapping of each technique to its controls lives in
 [`static/mitre/gcp-coverage-manifest.json`](../../static/mitre/gcp-coverage-manifest.json);

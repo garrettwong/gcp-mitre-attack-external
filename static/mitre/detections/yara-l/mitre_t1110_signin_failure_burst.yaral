@@ -1,0 +1,24 @@
+rule mitre_t1110_signin_failure_burst {
+  meta:
+    author = "gcp-mitre-attack"
+    description = "MITRE ATT&CK T1110 Brute Force: Burst of failed sign-ins for one account (credential-access)"
+    reference = "https://attack.mitre.org/techniques/T1110/"
+    mitre_attack_tactic = "credential-access"
+    mitre_attack_technique = "T1110"
+    severity = "High"
+    purpose = "alert"
+    source = "static/mitre/gcp-coverage-manifest.json"
+
+  events:
+    $e.metadata.product_event_type = "google.login.LoginService.loginFailure"
+    $group = $e.principal.user.email_addresses
+
+  match:
+    $group over 10m
+
+  outcome:
+    $event_count = count_distinct($e.metadata.id)
+
+  condition:
+    #e >= 10
+}

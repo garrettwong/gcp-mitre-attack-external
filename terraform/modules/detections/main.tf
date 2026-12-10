@@ -5,6 +5,9 @@
 #   log_match      log-based alert policy (fires on every matching entry,
 #                  at most once per 5 minutes per label set)
 #   log_threshold  labelled log-based metric + PromQL alert policy
+#
+# Only the "alert" detections are deployed by default; the per-technique
+# "hunting" rules match routine administration too (include_hunting).
 
 locals {
   detections_file = coalesce(var.detections_file, "${path.module}/../../baseline/detections.json")
@@ -12,7 +15,8 @@ locals {
 
   rules = {
     for r in jsondecode(file(local.detections_file)) : r.name => r
-    if local.severity_rank[r.severity] >= local.severity_rank[var.minimum_severity]
+    if(r.purpose == "alert" || var.include_hunting)
+    && local.severity_rank[r.severity] >= local.severity_rank[var.minimum_severity]
     && (length(var.techniques) == 0 || contains(var.techniques, r.technique))
     && !contains(var.exclude_rules, r.name)
   }

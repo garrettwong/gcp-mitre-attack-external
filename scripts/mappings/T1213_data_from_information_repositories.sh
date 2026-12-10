@@ -3,7 +3,6 @@ source "$(dirname "$0")/../common.sh"
 # MITRE ATT&CK Mapping Script
 # Technique: T1213 - Data from Information Repositories
 # Tactics: collection
-# Platform: Google Cloud Platform (GCP)
 # 
 # Description:
 # Adversaries may leverage information repositories to mine valuable information. Information repositories are tools that allow for storage of information, typically to facilitate collaboration or information sharing between users. In GCP, this includes services like Artifact Registry, Cloud Source Repositories, and BigQuery.
@@ -29,9 +28,8 @@ else
 fi
 
 # 3. Telemetry / Cloud Audit Logs
-echo "[*] Simulating Cloud Logging query for telemetry..."
-# Query for listing repositories in Artifact Registry
-run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.devtools.artifactregistry.v1.ArtifactRegistry.ListRepositories\"" --limit=5 --project "${PROJECT_ID}"
+echo "[*] Telemetry: Cloud Audit Log entries the detections match..."
+query_technique_telemetry
 
 echo ""
 echo "====================================================================="

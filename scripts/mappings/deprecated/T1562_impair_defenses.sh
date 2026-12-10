@@ -3,7 +3,6 @@ source "$(dirname "$0")/../../common.sh"
 # MITRE ATT&CK Mapping Script
 # Technique: T1562 - Impair Defenses
 # Tactics: defense-evasion
-# Platform: Google Cloud Platform (GCP)
 # 
 # Description:
 # Adversaries may maliciously modify components of a victim environment in order to hinder or disable defensive mechanisms. 

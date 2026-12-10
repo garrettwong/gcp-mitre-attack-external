@@ -3,7 +3,6 @@ source "$(dirname "$0")/../common.sh"
 # MITRE ATT&CK Mapping Script
 # Technique: T1546 - Event Triggered Execution
 # Tactics: privilege-escalation, persistence
-# Platform: Google Cloud Platform (GCP)
 
 PROJECT_ID="${PROJECT_SECURE:-$(run_gcloud config get-value project)}"
 PROJECT_NUMBER=$(run_gcloud projects describe "${PROJECT_ID}" --format='value(projectNumber)')
@@ -26,8 +25,8 @@ else
 fi
 
 # 3. Telemetry / Cloud Audit Logs
-echo "[*] Simulating Cloud Logging query for telemetry..."
-run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND (protoPayload.methodName:\"storage.buckets.update\" OR protoPayload.methodName:\"pubsub.topics.create\")" --limit=5 --project "${PROJECT_ID}"
+echo "[*] Telemetry: Cloud Audit Log entries the detections match..."
+query_technique_telemetry
 
 echo ""
 echo "====================================================================="

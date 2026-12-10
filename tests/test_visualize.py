@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pytest
 
+import mitre_coverage
 import visualize
 
 SCORECARD = """\x1b[32m========\x1b[0m
@@ -15,7 +16,7 @@ Total TTPs Evaluated  : 104
 Scripts Executed OK   : 103
 Execution Errors      : 1
 Execution Success Rate : \x1b[31m99%\x1b[0m (failed: T1530_x.sh)
-Actual Covered TTPs    : \x1b[32m100.0%\x1b[0m (Target Achieved!)
+Techniques detected    : 104/104 (SCC finding or custom detection)
 """
 
 
@@ -27,7 +28,7 @@ def test_parse_coverage(tmp_path):
     log = tmp_path / "c.log"
     log.write_text(SCORECARD)
     assert visualize.parse_coverage(str(log)) == {
-        "total": 104, "ok": 103, "errors": 1, "success_rate": "99", "coverage": "100.0"}
+        "total": 104, "ok": 103, "errors": 1, "success_rate": "99"}
 
 
 def test_parse_coverage_missing_or_partial(tmp_path):
@@ -35,7 +36,7 @@ def test_parse_coverage_missing_or_partial(tmp_path):
     log = tmp_path / "p.log"
     log.write_text("Total TTPs Evaluated  : 7\n")
     stats = visualize.parse_coverage(str(log))
-    assert stats["total"] == 7 and stats["ok"] == 0 and stats["coverage"] == "0"
+    assert stats["total"] == 7 and stats["ok"] == 0
 
 
 def test_parse_audit(tmp_path):
@@ -72,26 +73,27 @@ def test_parse_controls(tmp_path):
 def test_generate_svg_is_well_formed(tmp_path):
     out = tmp_path / "d.svg"
     svg = visualize.generate_svg(
-        {"total": 104, "ok": 104, "errors": 0, "success_rate": "100", "coverage": "100"},
+        {"total": 104, "ok": 104, "errors": 0, "success_rate": "100"},
         {"gcloud": 10, "gsutil": 3, "curl": 1, "ssh": 1, "bq": 1},
         {"Default (Vulnerable)": 4, "Secure (Hardened)": 12},
         {"total": 25, "passed": 25, "blocked_attacks": 9},
-        {"total": 104, "covered": 104, "coverage_percent": 100.0},
+        {"total": 104, "detected": 104, "prevention_enforced": 63},
         str(out))
     root = ET.fromstring(out.read_text())
     assert root.tag.endswith("svg")
     assert svg == out.read_text()
-    assert "25/25" in svg and "100.0%" in svg and "9 attack steps blocked" in svg
+    assert "25/25" in svg and "63/104" in svg and "9 attack steps blocked" in svg
+    assert "ENFORCED PREVENTION" in svg and "104/104 ATT&amp;CK IaaS techniques with an alerting detection" in svg
     assert svg.count('fill="#fbbc05" rx="4"') == 4  # top four tools only
 
 
 def test_generate_svg_defaults_and_failures(tmp_path):
     out = tmp_path / "d.svg"
-    svg = visualize.generate_svg({"total": 0, "ok": 0, "errors": 0, "success_rate": "0", "coverage": "0"},
+    svg = visualize.generate_svg({"total": 0, "ok": 0, "errors": 0, "success_rate": "0"},
                                  {}, {"Default (Vulnerable)": 0, "Secure (Hardened)": 0}, out_path=str(out))
     ET.fromstring(svg)
     assert "0/0" in svg
-    svg = visualize.generate_svg({"total": 1, "ok": 0, "errors": 1, "success_rate": "0", "coverage": "0"},
+    svg = visualize.generate_svg({"total": 1, "ok": 0, "errors": 1, "success_rate": "0"},
                                  {"<tool&>": 1}, {"Default (Vulnerable)": 1, "Secure (Hardened)": 0},
                                  {"total": 2, "passed": 1, "blocked_attacks": 0}, out_path=str(out))
     ET.fromstring(svg)  # tool names are escaped
@@ -111,5 +113,8 @@ def test_main(tmp_path, monkeypatch, errors, failed, status):
     summary = visualize.main()
     assert summary["status"] == status
     assert json.loads((tmp_path / "summary.json").read_text()) == summary
-    assert summary["attack_coverage"]["total"] == 104
+    manifest = mitre_coverage.load_manifest()
+    assert summary["attack_coverage"] == {k: v for k, v in mitre_coverage.summarize(manifest).items()
+                                          if k in summary["attack_coverage"]}
+    assert summary["attack_coverage"]["total"] == len(manifest["techniques"])
     assert (tmp_path / "visual_results.svg").exists()

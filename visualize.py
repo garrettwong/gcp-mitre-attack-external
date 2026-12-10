@@ -33,7 +33,7 @@ COVERAGE_FIELDS = {
 
 def parse_coverage(log_path: str = "logs/coverage_tests.log") -> Dict[str, object]:
     """Parse the run_coverage_tests.sh scorecard. Missing values default to 0."""
-    stats: Dict[str, object] = {"total": 0, "ok": 0, "errors": 0, "success_rate": "0", "coverage": "0"}
+    stats: Dict[str, object] = {"total": 0, "ok": 0, "errors": 0, "success_rate": "0"}
     if not os.path.exists(log_path):
         return stats
     with open(log_path) as fh:
@@ -45,9 +45,6 @@ def parse_coverage(log_path: str = "logs/coverage_tests.log") -> Dict[str, objec
     m = re.search(r"Execution Success Rate\s*:\s*([\d.]+)", content)
     if m:
         stats["success_rate"] = m.group(1)
-    m = re.search(r"Actual Covered TTPs\s*:\s*([\d.]+)", content)
-    if m:
-        stats["coverage"] = m.group(1)
     return stats
 
 
@@ -100,7 +97,7 @@ def generate_svg(coverage: Dict[str, object], audit_tools: Dict[str, int], audit
     BLUE, GREEN, YELLOW, RED = "#4285F4", "#34a853", "#fbbc05", "#ea4335"
     TEXT, MUTED, CARD_BG = "#202124", "#5f6368", "#f8f9fa"
     controls = controls or {"total": 0, "passed": 0, "blocked_attacks": 0}
-    manifest_summary = manifest_summary or {"total": 0, "covered": 0, "coverage_percent": 0}
+    manifest_summary = manifest_summary or {"total": 0, "detected": 0, "prevention_enforced": 0}
 
     def card(x: int, title: str, value: str, color: str) -> str:
         return (f'<g transform="translate({x}, 80)"><rect width="180" height="100" fill="{CARD_BG}" rx="8" stroke="#e0e0e0"/>'
@@ -115,7 +112,7 @@ def generate_svg(coverage: Dict[str, object], audit_tools: Dict[str, int], audit
         '<text x="780" y="40" font-family="Arial, sans-serif" font-size="14" fill="white" text-anchor="end">Status: Simulated</text>',
         card(20, "SCRIPTS RUN", str(coverage["total"]), TEXT),
         card(215, "SUCCESS RATE", f"{coverage['success_rate']}%", GREEN),
-        card(410, "ATT&CK COVERAGE", f"{manifest_summary['coverage_percent']}%", BLUE),
+        card(410, "ENFORCED PREVENTION", f"{manifest_summary['prevention_enforced']}/{manifest_summary['total']}", BLUE),
         card(605, "CONTROLS PASSED", f"{controls['passed']}/{controls['total']}",
              GREEN if controls["passed"] == controls["total"] else RED),
         '<g transform="translate(20, 210)">',
@@ -148,7 +145,7 @@ def generate_svg(coverage: Dict[str, object], audit_tools: Dict[str, int], audit
     parts += [
         '</g>',
         f'<text x="400" y="540" font-family="Arial" font-size="12" fill="{MUTED}" text-anchor="middle">'
-        f'{manifest_summary["covered"]}/{manifest_summary["total"]} ATT&amp;CK IaaS techniques detected; '
+        f'{manifest_summary["detected"]}/{manifest_summary["total"]} ATT&amp;CK IaaS techniques with an alerting detection (offline model); '
         f'{controls["blocked_attacks"]} attack steps blocked by preventive controls</text>',
         '</svg>',
     ]
@@ -168,8 +165,9 @@ def main(out_svg: str = "visual_results.svg", out_summary: str = "summary.json")
     summary = {
         "status": "Success" if cov["errors"] == 0 and controls["failed"] == 0 else "Failures",
         "metrics": cov,
-        "attack_coverage": {k: manifest_summary[k] for k in ("total", "covered", "coverage_percent",
-                                                             "prevent_and_detect", "scc_detected", "with_org_policy")},
+        "attack_coverage": {k: manifest_summary[k] for k in (
+            "total", "detected", "scc_detected", "custom_detected", "prevention_enforced",
+            "prevention_practice_only", "prevention_none", "with_org_policy")},
         "controls": {k: controls[k] for k in ("total", "passed", "failed", "blocked_attacks")},
         "projects_segmentation": audit_projects,
         "audit_summary": audit_tools,

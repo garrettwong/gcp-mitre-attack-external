@@ -3,7 +3,6 @@ source "$(dirname "$0")/../../common.sh"
 # MITRE ATT&CK Mapping Script
 # Technique: T1108 - Redundant Access
 # Tactics: stealth, persistence
-# Platform: Google Cloud Platform (GCP)
 # 
 # Description:
 # Adversaries may maintain more than one way to gain access to a network or system 

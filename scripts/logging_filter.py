@@ -34,10 +34,17 @@ import re
 from typing import Any, Dict, Iterator, List, Optional, Tuple, Union
 
 # Field vocabulary and its per-back-end names. ``yaral`` is the Google
-# Security Operations UDM field the GCP_CLOUDAUDIT parser populates;
-# ``splunk`` assumes the Splunk Add-on for Google Cloud Platform (Pub/Sub
-# input), which nests the LogEntry under ``data``. Sigma rules keep the
-# native LogEntry field names (map them with a Sigma processing pipeline).
+# Security Operations UDM field we expect the GCP_CLOUDAUDIT (and AUDITD,
+# GCP_LOADBALANCING) parsers to populate; ``splunk`` assumes the Splunk
+# Add-on for Google Cloud Platform (Pub/Sub input), which nests the
+# LogEntry under ``data``. Sigma rules keep the native LogEntry field names
+# (map them with a Sigma processing pipeline).
+#
+# UNVERIFIED: these mappings were written from the parsers' documentation,
+# not checked against parsed events. methodName and principalEmail are the
+# most likely to be right; textPayload (auditd), httpRequest.* and callerIp
+# are the least. Check them against your own parsed logs before relying on
+# the YARA-L or Splunk exports.
 FIELDS: Dict[str, Dict[str, str]] = {
     "logName": {"yaral": "metadata.log_type", "splunk": "data.logName"},
     "protoPayload.methodName": {"yaral": "metadata.product_event_type",
@@ -49,6 +56,8 @@ FIELDS: Dict[str, Dict[str, str]] = {
     "protoPayload.authenticationInfo.principalEmail": {
         "yaral": "principal.user.email_addresses",
         "splunk": "data.protoPayload.authenticationInfo.principalEmail"},
+    "protoPayload.requestMetadata.callerIp": {"yaral": "principal.ip",
+                                              "splunk": "data.protoPayload.requestMetadata.callerIp"},
     # Guest telemetry (Ops Agent auditd records): the executed command line.
     "textPayload": {"yaral": "target.process.command_line", "splunk": "data.textPayload"},
     # External Application Load Balancer request logs.

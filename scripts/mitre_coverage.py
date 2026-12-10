@@ -26,6 +26,9 @@ Sub-commands::
                       telemetry the manifest promises
     scc-filter TID    SCC --filter expression for one technique (used by
                       common.sh's query_scc_findings)
+    telemetry-filter TID
+                      Cloud Logging filter for the technique's audit
+                      telemetry (used by common.sh's query_technique_telemetry)
 
 Only the Python standard library is used.
 """
@@ -52,6 +55,8 @@ ROOT = Path(__file__).resolve().parent.parent
 MANIFEST = ROOT / "static" / "mitre" / "gcp-coverage-manifest.json"
 TECHNIQUES = ROOT / "static" / "mitre" / "iaas-techniques-array.json"
 DETECTIONS_DIR = ROOT / "static" / "mitre" / "detections"
+LIVE_VALIDATION = ROOT / "static" / "mitre" / "live-validation.json"
+DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 # ATT&CK v19 tactic order for the IaaS matrix.
 TACTIC_ORDER = [
@@ -169,6 +174,7 @@ GROUP_LABELS = {
     "protoPayload.authenticationInfo.principalEmail": "principal",
     "protoPayload.resourceName": "resource",
     "httpRequest.remoteIp": "remote_ip",
+    "protoPayload.requestMetadata.callerIp": "caller_ip",
 }
 # Log sources the offline simulator emits. Detections over other sources
 # (load balancer request logs) are tested against sample entries instead.
@@ -217,6 +223,26 @@ def load_attack_techniques(path: Path = TECHNIQUES) -> Dict[str, Dict[str, Any]]
     return out
 
 
+def load_live_validation(path: Path = LIVE_VALIDATION) -> Dict[str, Dict[str, Any]]:
+    """Techniques confirmed against a real Google Cloud project."""
+    if not path.is_file():
+        return {}
+    with open(path) as fh:
+        return json.load(fh).get("techniques", {})
+
+
+def validate_live_validation(manifest: Dict[str, Any], records: Dict[str, Dict[str, Any]]) -> List[str]:
+    errors = []
+    for tid, rec in sorted(records.items()):
+        if tid not in manifest["techniques"]:
+            errors.append(f"live-validation: {tid} is not an active technique in the manifest")
+        if not isinstance(rec, dict) or not DATE_RE.match(str(rec.get("date", ""))):
+            errors.append(f"live-validation: {tid} needs a date (YYYY-MM-DD)")
+        elif set(rec) - {"date", "notes"}:
+            errors.append(f"live-validation: {tid} has unknown keys {sorted(set(rec) - {'date', 'notes'})}")
+    return errors
+
+
 def tid_sort_key(tid: str) -> Tuple[int, int]:
     base, _, sub = tid.partition(".")
     return int(base[1:]), int(sub or 0)
@@ -238,18 +264,51 @@ def audit_methods(entry: Dict[str, Any]) -> List[str]:
     return [t["method"] for t in entry.get("telemetry", []) if "method" in t]
 
 
+def reproducible_methods(entry: Dict[str, Any]) -> List[str]:
+    """Audit methods a gcloud-driven simulation can actually produce
+    (telemetry marked ``"reproducible": false``, such as Workspace sign-in
+    logs, is real but cannot be generated from the CLI)."""
+    return [t["method"] for t in entry.get("telemetry", [])
+            if "method" in t and t.get("reproducible", True)]
+
+
+# Method names the offline simulator falls back to for commands it does not
+# model. They are not real audit methods, so the manifest may not use them.
+INVENTED_METHOD_RE = re.compile(r"^(gcloud\.|network\.|http\.|ssh\.|guest\.)|GenericMethod$")
+
+
+# Preventive controls this repository can enforce or deploy. Everything
+# else in the manifest (IAM least privilege, configuration practice) is
+# guidance: worth doing, but not a control anything here enforces.
+ENFORCED_PREVENTION = frozenset({"org_policy", "vpc_service_controls", "binary_authorization",
+                                 "hierarchical_firewall", "cloud_armor"})
+
+
+def prevention_strength(entry: Dict[str, Any]) -> str:
+    """``enforced`` (an enforceable control), ``practice`` (guidance only)
+    or ``none``."""
+    types = {p.get("type") for p in entry.get("prevention", [])}
+    if types & ENFORCED_PREVENTION:
+        return "enforced"
+    return "practice" if types else "none"
+
+
 def coverage_level(entry: Dict[str, Any]) -> str:
     """Classify a technique's coverage.
 
-    * ``prevent+detect`` - a preventive control AND (an SCC detector or an
-      audit-log signal that a log-based alert can fire on)
-    * ``detect``         - detection only
-    * ``prevent``        - prevention only
-    * ``visibility``     - telemetry only, no alertable audit signal
+    Detection means an alerting detector: a Security Command Center finding
+    or a custom detection in the manifest. Audit telemetry alone is only
+    ``visibility`` (it is exported for hunting, but nothing alerts on it).
+    Prevention means an enforceable control (``ENFORCED_PREVENTION``).
+
+    * ``prevent+detect`` - enforceable prevention and an alerting detection
+    * ``detect``         - alerting detection; prevention is guidance or none
+    * ``prevent``        - enforceable prevention only
+    * ``visibility``     - telemetry only
     * ``none``
     """
-    prevent = bool(entry.get("prevention"))
-    detect = bool(entry.get("detection")) or bool(audit_methods(entry))
+    prevent = prevention_strength(entry) == "enforced"
+    detect = bool(entry.get("detection"))
     if prevent and detect:
         return "prevent+detect"
     if detect:
@@ -272,24 +331,28 @@ def custom_detections(entry: Dict[str, Any]) -> List[Dict[str, Any]]:
 def summarize(manifest: Dict[str, Any]) -> Dict[str, Any]:
     techniques = manifest["techniques"]
     levels: Dict[str, int] = {}
-    by_tactic: Dict[str, Dict[str, int]] = {t: {"total": 0, "covered": 0} for t in TACTIC_ORDER}
+    strengths = {"enforced": 0, "practice": 0, "none": 0}
+    by_tactic: Dict[str, Dict[str, int]] = {t: {"total": 0, "detected": 0} for t in TACTIC_ORDER}
     for entry in techniques.values():
         lvl = coverage_level(entry)
         levels[lvl] = levels.get(lvl, 0) + 1
+        strengths[prevention_strength(entry)] += 1
         for tac in entry["tactics"]:
-            bucket = by_tactic.setdefault(tac, {"total": 0, "covered": 0})
+            bucket = by_tactic.setdefault(tac, {"total": 0, "detected": 0})
             bucket["total"] += 1
-            if lvl in ("prevent+detect", "detect"):
-                bucket["covered"] += 1
+            if entry.get("detection"):
+                bucket["detected"] += 1
     total = len(techniques)
-    covered = levels.get("prevent+detect", 0) + levels.get("detect", 0)
+    detected = sum(1 for e in techniques.values() if e.get("detection"))
     return {
         "total": total,
-        "covered": covered,
-        "coverage_percent": round(100.0 * covered / total, 1) if total else 0.0,
-        "prevent_and_detect": levels.get("prevent+detect", 0),
+        "detected": detected,
+        "detected_percent": round(100.0 * detected / total, 1) if total else 0.0,
         "scc_detected": sum(1 for e in techniques.values() if scc_detections(e)),
         "custom_detected": sum(1 for e in techniques.values() if custom_detections(e)),
+        "prevention_enforced": strengths["enforced"],
+        "prevention_practice_only": strengths["practice"],
+        "prevention_none": strengths["none"],
         "with_org_policy": sum(1 for e in techniques.values()
                                if any(p["type"] == "org_policy" for p in e.get("prevention", []))),
         "levels": levels,
@@ -312,6 +375,8 @@ def validate_custom_detection(d: Dict[str, Any]) -> List[str]:
         errors.append(f"{label}: engine must be one of {sorted(CUSTOM_ENGINES)}, got {d.get('engine')!r}")
     if not d.get("title"):
         errors.append(f"{label}: needs a title")
+    if "simulated" in d and d["simulated"] is not False:
+        errors.append(f"{label}: 'simulated' may only be false (the default is true)")
     if d.get("severity") not in SEVERITIES:
         errors.append(f"{label}: severity must be one of {list(SEVERITIES)}, got {d.get('severity')!r}")
     try:
@@ -370,10 +435,9 @@ def validate(manifest: Dict[str, Any], attack: Dict[str, Dict[str, Any]],
             elif script_technique_id(script) != tid:
                 errors.append(f"{where}: script {script} is named for {script_technique_id(script)}")
 
-        prevention = entry.get("prevention", [])
-        if not prevention:
-            errors.append(f"{where}: no preventive control")
-        for p in prevention:
+        # A technique may have no preventive control: listing one that does
+        # not actually stop it would overstate coverage.
+        for p in entry.get("prevention", []):
             ptype = p.get("type")
             if ptype not in PREVENTION_TYPES:
                 errors.append(f"{where}: unknown prevention type {ptype!r}")
@@ -406,6 +470,10 @@ def validate(manifest: Dict[str, Any], attack: Dict[str, Dict[str, Any]],
             errors.append(f"{where}: no telemetry source")
         for tel in telemetry:
             log = tel.get("log")
+            if INVENTED_METHOD_RE.search(tel.get("method", "")):
+                errors.append(f"{where}: {tel['method']!r} is a simulator placeholder, not a real audit method")
+            if "reproducible" in tel and (tel["reproducible"] is not False or not tel.get("note")):
+                errors.append(f"{where}: telemetry 'reproducible' may only be false, with a note explaining why")
             if log in TELEMETRY_LOGS:
                 if not tel.get("method"):
                     errors.append(f"{where}: {log} telemetry needs a method")
@@ -416,8 +484,6 @@ def validate(manifest: Dict[str, Any], attack: Dict[str, Dict[str, Any]],
                 errors.append(f"{where}: unknown telemetry log {log!r}")
         if not audit_methods(entry):
             errors.append(f"{where}: no Cloud Audit Log method (nothing a log-based alert can match)")
-        if coverage_level(entry) not in ("prevent+detect", "detect"):
-            errors.append(f"{where}: coverage level {coverage_level(entry)!r} is below 'detect'")
 
     for tid, info in manifest.get("deprecated", {}).items():
         if tid in techniques:
@@ -438,6 +504,7 @@ def validate(manifest: Dict[str, Any], attack: Dict[str, Dict[str, Any]],
 
     if not errors:
         errors += validate_org_policy_baseline(manifest)
+        errors += validate_live_validation(manifest, load_live_validation(root / "static/mitre/live-validation.json"))
 
     mapped = {e.get("script") for e in techniques.values()}
     mapped |= {d.get("script") for d in manifest.get("deprecated", {}).values()}
@@ -457,8 +524,9 @@ def scc_filter(entry: Dict[str, Any]) -> str:
     return " OR ".join('category="{}"'.format(c.replace('"', '\\"')) for c in cats)
 
 
-def render_report(manifest: Dict[str, Any]) -> str:
+def render_report(manifest: Dict[str, Any], live: Optional[Dict[str, Dict[str, Any]]] = None) -> str:
     s = summarize(manifest)
+    live = load_live_validation() if live is None else live
     lines = [
         "# GCP Coverage of the MITRE ATT&CK IaaS Matrix",
         "",
@@ -467,36 +535,49 @@ def render_report(manifest: Dict[str, Any]) -> str:
         "",
         f"* ATT&CK: {manifest['attack']['domain']} v{manifest['attack']['version']} ({manifest['attack']['platform']})",
         f"* Active techniques: **{s['total']}**",
-        f"* Detected (SCC finding or alertable audit log): **{s['covered']} / {s['total']} ({s['coverage_percent']}%)**",
-        f"* Prevent **and** detect: **{s['prevent_and_detect']}**",
-        f"* With a built-in Security Command Center detector: **{s['scc_detected']}**",
-        f"* With a custom log-based detection (no built-in detector exists): **{s['custom_detected']}**",
-        f"* With an Organization Policy preventive control: **{s['with_org_policy']}**",
+        f"* With an alerting detection: **{s['detected']} / {s['total']}**: a built-in Security Command "
+        f"Center detector for {s['scc_detected']}, a custom log-based detection for {s['custom_detected']}",
+        f"* With an enforceable preventive control (Organization Policy, VPC Service Controls, Binary "
+        f"Authorization, Cloud Armor, hierarchical firewall): **{s['prevention_enforced']} / {s['total']}**",
+        f"* With prevention guidance only (IAM least privilege, configuration practice): "
+        f"**{s['prevention_practice_only']}**",
+        f"* With no known preventive control: **{s['prevention_none']}**",
+        "",
+        f"* Confirmed against a real Google Cloud project: **{len(live)} / {s['total']}** "
+        f"(recorded in `static/mitre/live-validation.json`; everything else has only been run against "
+        f"the offline simulator)",
+        "",
+        "Audit telemetry is listed for every technique and exported for hunting; on its own it does",
+        "not count as detection.",
         "",
         "| Tactic | Techniques | Detected |",
         "|---|---:|---:|",
     ]
     for tac in TACTIC_ORDER:
-        b = s["by_tactic"].get(tac, {"total": 0, "covered": 0})
-        lines.append(f"| {tac} | {b['total']} | {b['covered']} |")
+        b = s["by_tactic"].get(tac, {"total": 0, "detected": 0})
+        lines.append(f"| {tac} | {b['total']} | {b['detected']} |")
     lines.append("")
     for tac in TACTIC_ORDER:
         rows = [(tid, e) for tid, e in manifest["techniques"].items() if tac in e["tactics"]]
         if not rows:
             continue
-        lines += [f"## {tac}", "", "| ID | Technique | Prevention | Detection (SCC / custom) | Audit telemetry | Simulation |",
-                  "|---|---|---|---|---|---|"]
+        lines += [f"## {tac}", "", "| ID | Technique | Prevention | Detection (SCC / custom) | Audit telemetry | Simulation | Live-validated |",
+                  "|---|---|---|---|---|---|---|"]
         for tid, e in sorted(rows, key=lambda r: tid_sort_key(r[0])):
             prev = "<br>".join(
                 f"`{p['constraint']}`" if p["type"] == "org_policy" else f"{p['type']}: {p['description']}"
-                for p in e["prevention"])
+                for p in e["prevention"]) or "none known"
             det = "<br>".join(
                 f"{d['category']} ({_abbr(d['service'])})" if d["type"] == "scc"
                 else f"{d['title']} (custom, {_engine_label(d)})"
                 for d in e["detection"])
-            tel = "<br>".join(f"`{m}`" for m in audit_methods(e))
+            tel = "<br>".join(
+                f"`{t['method']}`" + ("" if t.get("reproducible", True) else " (not reproducible from the CLI)")
+                for t in e["telemetry"] if "method" in t)
             script = e["script"]
-            lines.append(f"| {tid} | {e['name']} | {prev} | {det} | {tel} | [{Path(script).name}](../../{script}) |")
+            validated = live.get(tid, {}).get("date", "no")
+            lines.append(f"| {tid} | {e['name']} | {prev} | {det} | {tel} | "
+                         f"[{Path(script).name}](../../{script}) | {validated} |")
         lines.append("")
     if manifest.get("deprecated"):
         lines += ["## Revoked / deprecated techniques", "", "| ID | Replaced by | Legacy script |", "|---|---|---|"]
@@ -587,6 +668,9 @@ def detection_rules(manifest: Dict[str, Any]) -> List[Dict[str, Any]]:
 
     Each technique gets one ``telemetry`` rule matching its audit methods,
     plus one rule per ``custom`` detection in the manifest. ``kind`` is
+    ``purpose`` is ``alert`` for custom detections and ``hunting`` for the
+    telemetry rules, which also match routine administration and are not
+    deployed as paging alerts by default. ``kind`` is
     ``log_match`` (alert on every matching entry) or ``log_threshold``
     (alert when ``threshold.count`` entries share a ``group_by`` value
     within ``threshold.window_seconds``)."""
@@ -605,7 +689,11 @@ def detection_rules(manifest: Dict[str, Any]) -> List[Dict[str, Any]]:
             "tactics": list(e["tactics"]),
             "severity": severity(e),
             "source": "telemetry",
+            # Matches routine API calls as well as attacks: for hunting and
+            # dashboards, not for paging.
+            "purpose": "hunting",
             "kind": "log_match",
+            "simulated": bool(reproducible_methods(e)),
             "filter": " OR ".join(clauses),
         })
         for d in custom_detections(e):
@@ -617,7 +705,9 @@ def detection_rules(manifest: Dict[str, Any]) -> List[Dict[str, Any]]:
                 "tactics": list(e["tactics"]),
                 "severity": d["severity"],
                 "source": "custom",
+                "purpose": "alert",
                 "kind": d["engine"],
+                "simulated": d.get("simulated", True),
                 "filter": d["filter"],
             }
             if d["engine"] == "log_threshold":
@@ -627,8 +717,11 @@ def detection_rules(manifest: Dict[str, Any]) -> List[Dict[str, Any]]:
 
 
 def is_simulated(rule: Dict[str, Any]) -> bool:
-    """Whether the offline simulator emits the logs this rule reads (every
-    logName it constrains is an audit or guest auditd log)."""
+    """Whether the offline simulator emits the logs this rule reads: the
+    rule is not marked unsimulated, and every logName it constrains is an
+    audit or guest auditd log."""
+    if not rule.get("simulated", True):
+        return False
     logs = [leaf[3] for leaf in logging_filter.leaves(logging_filter.parse(rule["filter"]))
             if leaf[1] == "logName"]
     return all(any(n in str(v) for n in SIMULATED_LOG_NEEDLES) for v in logs)
@@ -671,7 +764,12 @@ def _rule_doc(rule: Dict[str, Any]) -> str:
     if rule["kind"] == "log_threshold":
         t = rule["threshold"]
         text += (f"Fires when at least {t['count']} matching entries share one `{t['group_by']}` "
-                 f"within {_window(t['window_seconds'])}.\n\n")
+                 f"within {_window(t['window_seconds'])}. The threshold is a starting point, not a "
+                 f"measured value: tune it against your own baseline.\n\n")
+    if rule["purpose"] == "hunting":
+        text += ("Hunting rule: it matches every call to the technique's audited API methods, "
+                 "including routine administration. Deploy it as an alert only after scoping it "
+                 "(for example by principal or project).\n\n")
     return text + (f"Generated by gcp-mitre-attack from `static/mitre/gcp-coverage-manifest.json`. "
                    f"Matching log filter:\n\n```\n{rule['filter']}\n```")
 
@@ -806,8 +904,11 @@ def render_sigma(rule: Dict[str, Any]) -> str:
         "logsource": _logsource(rule),
         "detection": detection,
         "falsepositives": ["Legitimate administrative activity; tune by principal, project or resource."],
-        "level": SIGMA_LEVEL[rule["severity"]],
+        "level": SIGMA_LEVEL[rule["severity"]] if rule["purpose"] == "alert" else "low",
     }
+    if rule["purpose"] == "hunting":
+        doc["falsepositives"] = ["Routine administration: this rule matches every call to the "
+                                 "technique's audited API methods. Use it for hunting, not alerting."]
     docs = [doc]
     if threshold:
         doc = {"name": rule["name"], **doc}
@@ -846,7 +947,8 @@ def render_yaral(rule: Dict[str, Any]) -> str:
         ("reference", attack_url(rule["technique"])),
         ("mitre_attack_tactic", ", ".join(rule["tactics"])),
         ("mitre_attack_technique", rule["technique"]),
-        ("severity", YARAL_SEVERITY[rule["severity"]]),
+        ("severity", YARAL_SEVERITY[rule["severity"]] if rule["purpose"] == "alert" else "Informational"),
+        ("purpose", rule["purpose"]),
         ("source", "static/mitre/gcp-coverage-manifest.json"),
     ]
     lines = [f"rule {rule['name']} {{", "  meta:"]
@@ -892,7 +994,8 @@ def render_splunk(rules: Sequence[Dict[str, Any]]) -> str:
             search,
             *schedule,
             "dispatch.latest_time = now",
-            "enableSched = 1",
+            # Hunting searches are saved but not scheduled as alerts.
+            f"enableSched = {1 if r['purpose'] == 'alert' else 0}",
             "counttype = number of events",
             "relation = greater than",
             "quantity = 0",
@@ -907,7 +1010,8 @@ def render_detection_exports(rules: Sequence[Dict[str, Any]]) -> Dict[str, str]:
     """Every export file, keyed by its path relative to the export root."""
     files: Dict[str, str] = {}
     for r in rules:
-        files[f"cloud-monitoring/{r['name']}.json"] = json.dumps(render_alert_policy(r), indent=2) + "\n"
+        policy_dir = "cloud-monitoring" if r["purpose"] == "alert" else "cloud-monitoring-hunting"
+        files[f"{policy_dir}/{r['name']}.json"] = json.dumps(render_alert_policy(r), indent=2) + "\n"
         if r["kind"] == "log_threshold":
             files[f"log-metrics/{r['name']}.json"] = json.dumps(render_log_metric(r), indent=2) + "\n"
         files[f"sigma/{r['name']}.yml"] = render_sigma(r)
@@ -916,7 +1020,7 @@ def render_detection_exports(rules: Sequence[Dict[str, Any]]) -> Dict[str, str]:
     return files
 
 
-EXPORT_SUBDIRS = ("cloud-monitoring", "log-metrics", "sigma", "yara-l", "splunk")
+EXPORT_SUBDIRS = ("cloud-monitoring", "cloud-monitoring-hunting", "log-metrics", "sigma", "yara-l", "splunk")
 
 
 def write_detection_exports(rules: Sequence[Dict[str, Any]], outdir: Path) -> List[Path]:
@@ -988,23 +1092,17 @@ ORG_POLICY_BASELINE: Dict[str, Dict[str, Any]] = {
     "cloudfunctions.allowedIngressSettings": {"allowed_values": ["ALLOW_INTERNAL_ONLY", "ALLOW_INTERNAL_AND_GCLB"]},
     "cloudfunctions.requireVPCConnector": {"enforce": True},
     "compute.disableGlobalSerialPortAccess": {"enforce": True},
-    "compute.disableGuestAttributesAccess": {"enforce": True},
     "compute.disableSerialPortAccess": {"enforce": True},
     "compute.requireOsLogin": {"enforce": True},
     "compute.requireShieldedVm": {"enforce": True},
-    "compute.storageResourceUseRestrictions": {"input": "allowed_values",
-                                               "example": ["under:organizations/ORGANIZATION_ID"]},
     "compute.trustedImageProjects": {"allowed_values": ["projects/debian-cloud", "projects/cos-cloud",
                                                        "projects/ubuntu-os-cloud", "projects/rocky-linux-cloud"]},
     "compute.vmCanIpForward": {"deny_all": True},
     "compute.vmExternalIpAccess": {"deny_all": True},
-    "gcp.detailedAuditLoggingMode": {"enforce": True},
     "gcp.resourceLocations": {"input": "allowed_values", "example": ["in:us-locations"]},
     "gcp.restrictCmekCryptoKeyProjects": {"input": "allowed_values", "example": ["under:projects/KMS_PROJECT_ID"]},
-    "gcp.restrictNonCmekServices": {"input": "denied_values",
-                                    "example": ["storage.googleapis.com", "bigquery.googleapis.com"]},
-    "gcp.restrictServiceUsage": {"input": "denied_values", "example": ["deploymentmanager.googleapis.com"]},
     "iam.allowServiceAccountCredentialLifetimeExtension": {"deny_all": True},
+    "iam.disableAuditLoggingExemption": {"enforce": True},
     "iam.allowedPolicyMemberDomains": {"input": "allowed_values", "example": ["C0123abcd"]},
     "iam.automaticIamGrantsForDefaultServiceAccounts": {"enforce": True},
     "iam.disableServiceAccountCreation": {"enforce": True, "optional": True},
@@ -1097,6 +1195,7 @@ def render_terraform_detections(rules: Sequence[Dict[str, Any]]) -> List[Dict[st
             "description": r["description"],
             "documentation": policy["documentation"]["content"],
             "severity": r["severity"],
+            "purpose": r["purpose"],
             "kind": r["kind"],
             "condition_name": cond["displayName"],
             "filter": r["filter"],
@@ -1165,7 +1264,7 @@ def verify_telemetry(manifest: Dict[str, Any], only: Optional[Iterable[str]] = N
             continue
         own = [ev for ev in events if ev.get("technique") == tid]
         emitted = {ev["method"] for ev in own}
-        missing = [m for m in audit_methods(e) if m not in emitted]
+        missing = [m for m in reproducible_methods(e) if m not in emitted]
         if missing:
             errors.append(f"{tid}: simulation did not emit {missing}")
         entries = simulation_log_entries(own, manifest)
@@ -1197,6 +1296,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     tp.add_argument("-o", "--output", type=Path, default=TERRAFORM_BASELINE_DIR)
     vp = sub.add_parser("verify-telemetry")
     vp.add_argument("techniques", nargs="*")
+    tfp = sub.add_parser("telemetry-filter")
+    tfp.add_argument("technique")
     sp = sub.add_parser("scc-filter")
     sp.add_argument("technique")
     sub.add_parser("summary")
@@ -1216,7 +1317,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         for err in errors:
             print(f"ERROR: {err}", file=sys.stderr)
         s = summarize(manifest)
-        print(f"{s['total']} techniques, {s['covered']} detected ({s['coverage_percent']}%), "
+        print(f"{s['total']} techniques, {s['detected']} detected, "
+              f"{s['prevention_enforced']} with enforceable prevention, "
               f"{len(errors)} error(s)")
         return 1 if errors else 0
     if args.cmd == "report":
@@ -1247,6 +1349,14 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         checked = len(args.techniques) if args.techniques else len(manifest["techniques"])
         print(f"verified telemetry for {checked - len(errors)}/{checked} technique(s)")
         return 1 if errors else 0
+    if args.cmd == "telemetry-filter":
+        rule = next((r for r in detection_rules(manifest)
+                     if r["technique"] == args.technique and r["source"] == "telemetry"), None)
+        if rule is None:
+            print(f"unknown technique {args.technique}", file=sys.stderr)
+            return 2
+        print(rule["filter"])
+        return 0
     if args.cmd == "scc-filter":
         entry = manifest["techniques"].get(args.technique)
         if entry is None:

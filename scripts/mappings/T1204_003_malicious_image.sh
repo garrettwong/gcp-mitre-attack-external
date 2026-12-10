@@ -3,7 +3,6 @@ source "$(dirname "$0")/../common.sh"
 # MITRE ATT&CK Mapping Script
 # Technique: T1204.003 - Malicious Image
 # Tactics: execution
-# Platform: Google Cloud Platform (GCP)
 # 
 # Description:
 # Adversaries may rely on a user running a malicious image to facilitate execution. 
@@ -32,8 +31,8 @@ else
 fi
 
 # 3. Telemetry / Cloud Audit Logs
-echo "[*] Simulating Cloud Logging query for telemetry..."
-run_gcloud logging read "logName=\"projects/${PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName=\"google.compute.v1.Instances.Insert\"" --limit=5 --project "${PROJECT_ID}"
+echo "[*] Telemetry: Cloud Audit Log entries the detections match..."
+query_technique_telemetry
 
 echo ""
 echo "====================================================================="
@@ -49,8 +48,8 @@ echo "[*] SETUP: Preparing to launch a VM instance: ${INSTANCE_NAME}"
 
 # --- EXECUTION ---
 echo "[*] EXECUTION: Launching a Compute Engine instance (simulating malicious image deployment)..."
-# We use a standard image but the act of deployment is what we are simulating.
-# In a real attack, the source image would be malicious.
+# The image is a standard public one: this exercises the deployment path
+# and its audit trail, not a malicious payload.
 run_gcloud compute instances create "${INSTANCE_NAME}" \
     --project "${PROJECT_ID}" \
     --zone "${ZONE}" \

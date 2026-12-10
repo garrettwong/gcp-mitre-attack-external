@@ -1,0 +1,34 @@
+[
+  {
+    "constraint": "gcp.restrictServiceUsage",
+    "kind": "list",
+    "enforce": false,
+    "deny_all": false,
+    "allowed_values": null,
+    "denied_values": null,
+    "input": "denied_values",
+    "example": [
+      "x.googleapis.com"
+    ],
+    "optional": false,
+    "techniques": [
+      "T0000"
+    ]
+  },
+  {
+    "constraint": "gcp.restrictNonCmekServices",
+    "kind": "list",
+    "enforce": false,
+    "deny_all": false,
+    "allowed_values": null,
+    "denied_values": [
+      "storage.googleapis.com"
+    ],
+    "input": null,
+    "example": null,
+    "optional": false,
+    "techniques": [
+      "T0000"
+    ]
+  }
+]

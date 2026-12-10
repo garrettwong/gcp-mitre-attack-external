@@ -5,7 +5,8 @@ rule mitre_t1499_004 {
     reference = "https://attack.mitre.org/techniques/T1499/004/"
     mitre_attack_tactic = "impact"
     mitre_attack_technique = "T1499.004"
-    severity = "Critical"
+    severity = "Informational"
+    purpose = "hunting"
     source = "static/mitre/gcp-coverage-manifest.json"
 
   events:

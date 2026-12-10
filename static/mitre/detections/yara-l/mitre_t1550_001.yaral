@@ -5,7 +5,8 @@ rule mitre_t1550_001 {
     reference = "https://attack.mitre.org/techniques/T1550/001/"
     mitre_attack_tactic = "lateral-movement"
     mitre_attack_technique = "T1550.001"
-    severity = "High"
+    severity = "Informational"
+    purpose = "hunting"
     source = "static/mitre/gcp-coverage-manifest.json"
 
   events:

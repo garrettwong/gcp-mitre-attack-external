@@ -3,7 +3,6 @@ source "$(dirname "$0")/../common.sh"
 # MITRE ATT&CK Active Simulation Script
 # Technique: T1021.008 - Direct Cloud VM Connections
 # Tactics: lateral-movement
-# Platform: Google Cloud Platform (GCP)
 # 
 # Description:
 # Adversaries may attempt to connect directly to a cloud VM via services such as SSH or RDP.
@@ -85,6 +84,10 @@ sim_sleep 20
 
 # 2. Validation / Telemetry
 echo "[*] Phase 2: Validation - Checking Cloud Audit Logs for SSH activity..."
+echo "[*] Detection: Security Command Center..."
+query_scc_findings
+echo "[*] Telemetry: Cloud Audit Log entries the detections match..."
+query_technique_telemetry
 # Look for OS Login or Metadata events in both activity and data_access logs
 LOG_QUERY="(logName:\"cloudaudit.googleapis.com%2Factivity\" OR logName:\"cloudaudit.googleapis.com%2Fdata_access\") AND (protoPayload.methodName:\"osLogin\" OR protoPayload.methodName:\"SetMetadata\" OR protoPayload.serviceName:\"oslogin.googleapis.com\") AND (resource.labels.instance_id:\"${INSTANCE_NAME}\" OR protoPayload.resourceName:\"${INSTANCE_NAME}\")"
 

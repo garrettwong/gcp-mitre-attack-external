@@ -5,7 +5,8 @@ rule mitre_t1078_004 {
     reference = "https://attack.mitre.org/techniques/T1078/004/"
     mitre_attack_tactic = "stealth, persistence, privilege-escalation, initial-access"
     mitre_attack_technique = "T1078.004"
-    severity = "High"
+    severity = "Informational"
+    purpose = "hunting"
     source = "static/mitre/gcp-coverage-manifest.json"
 
   events:

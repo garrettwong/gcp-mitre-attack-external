@@ -3,7 +3,6 @@ source "$(dirname "$0")/../common.sh"
 # MITRE ATT&CK Active Simulation Script
 # Technique: T1046 - Network Service Discovery
 # Tactics: discovery
-# Platform: Google Cloud Platform (GCP)
 # 
 # Description:
 # Adversaries may attempt to get a listing of services running on remote hosts and 
@@ -118,6 +117,10 @@ sim_sleep 20
 
 # 2. Validation / Telemetry
 echo "[*] Phase 2: Validation - Checking Cloud Audit Logs for telemetry..."
+echo "[*] Detection: Security Command Center..."
+query_scc_findings
+echo "[*] Telemetry: Cloud Audit Log entries the detections match..."
+query_technique_telemetry
 
 # We look for SSH activity and potentially VPC Flow Logs if enabled (though usually not by default in this setup)
 # We can also check for SCC findings related to discovery if the scanner instance is flagged

@@ -3,7 +3,6 @@ source "$(dirname "$0")/../common.sh"
 # MITRE ATT&CK Mapping Script
 # Technique: T1606.002 - SAML Tokens
 # Tactics: credential-access
-# Platform: Google Cloud Platform (GCP)
 #
 # Description:
 # Adversaries may forge SAML tokens with any permissions claims and lifetimes if they possess a valid SAML token-signing certificate.
@@ -36,6 +35,9 @@ if [ -n "${ORG_ID}" ]; then
 else
   echo "ORG_ID not set, skipping SCC query."
 fi
+
+echo "[*] Telemetry: Cloud Audit Log entries the detections match..."
+query_technique_telemetry
 
 # 3. Telemetry / Cloud Audit Logs
 echo "[*] Simulating Cloud Logging query for telemetry (Identity Pool Activity)..."

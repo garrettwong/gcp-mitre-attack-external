@@ -5,7 +5,8 @@ rule mitre_t1199 {
     reference = "https://attack.mitre.org/techniques/T1199/"
     mitre_attack_tactic = "initial-access"
     mitre_attack_technique = "T1199"
-    severity = "High"
+    severity = "Informational"
+    purpose = "hunting"
     source = "static/mitre/gcp-coverage-manifest.json"
 
   events:

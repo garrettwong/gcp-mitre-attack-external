@@ -39,4 +39,5 @@ module "detections" {
   project_id            = var.monitoring_project_id
   notification_channels = var.notification_channels
   minimum_severity      = var.minimum_detection_severity
+  include_hunting       = var.deploy_hunting_rules
 }

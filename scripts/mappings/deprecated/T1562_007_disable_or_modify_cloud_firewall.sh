@@ -3,7 +3,6 @@ source "$(dirname "$0")/../../common.sh"
 # MITRE ATT&CK Mapping Script
 # Technique: T1562.007 - Disable or Modify Cloud Firewall
 # Tactics: defense-evasion
-# Platform: Google Cloud Platform (GCP)
 # 
 # Description:
 # Adversaries may disable or modify a firewall within a cloud environment to bypass 

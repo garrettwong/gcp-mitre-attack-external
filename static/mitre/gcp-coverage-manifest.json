@@ -265,10 +265,6 @@
         {
           "type": "network",
           "description": "Hierarchical firewall policies deny east-west scanning"
-        },
-        {
-          "type": "org_policy",
-          "constraint": "constraints/compute.requireOsLogin"
         }
       ],
       "detection": [
@@ -412,10 +408,6 @@
       "script": "scripts/mappings/T1059_009_cloud_api.sh",
       "prevention": [
         {
-          "type": "org_policy",
-          "constraint": "constraints/iam.disableServiceAccountKeyCreation"
-        },
-        {
           "type": "vpc_service_controls",
           "description": "VPC Service Controls restrict API use to trusted networks"
         }
@@ -509,10 +501,6 @@
         {
           "type": "vpc_service_controls",
           "description": "VPC Service Controls perimeter around the project"
-        },
-        {
-          "type": "org_policy",
-          "constraint": "constraints/storage.publicAccessPrevention"
         }
       ],
       "detection": [
@@ -546,10 +534,6 @@
         {
           "type": "vpc_service_controls",
           "description": "VPC Service Controls perimeter around the project"
-        },
-        {
-          "type": "org_policy",
-          "constraint": "constraints/storage.publicAccessPrevention"
         }
       ],
       "detection": [
@@ -750,10 +734,6 @@
       ],
       "script": "scripts/mappings/T1082_system_information_discovery.sh",
       "prevention": [
-        {
-          "type": "org_policy",
-          "constraint": "constraints/compute.disableGuestAttributesAccess"
-        },
         {
           "type": "iam",
           "description": "Restrict compute.*.list / get"
@@ -1023,13 +1003,29 @@
         {
           "type": "scc",
           "service": "Event Threat Detection",
-          "category": "Initial Access: Excessive Permission Denied Actions"
+          "category": "Brute Force: SSH"
+        },
+        {
+          "type": "custom",
+          "id": "signin_failure_burst",
+          "engine": "log_threshold",
+          "title": "Burst of failed sign-ins for one account",
+          "severity": "ERROR",
+          "filter": "protoPayload.methodName=\"google.login.LoginService.loginFailure\"",
+          "threshold": {
+            "count": 10,
+            "window_seconds": 600,
+            "group_by": "protoPayload.authenticationInfo.principalEmail"
+          },
+          "simulated": false
         }
       ],
       "telemetry": [
         {
           "log": "identity",
-          "method": "google.login.LoginService.loginFailure"
+          "method": "google.login.LoginService.loginFailure",
+          "reproducible": false,
+          "note": "Cloud Identity / Workspace sign-in audit log (shared to Cloud Logging). Produced by interactive sign-in attempts; no gcloud command can generate it, so the simulation cannot emit it."
         }
       ]
     },
@@ -1049,13 +1045,29 @@
         {
           "type": "scc",
           "service": "Event Threat Detection",
-          "category": "Initial Access: Excessive Permission Denied Actions"
+          "category": "Brute Force: SSH"
+        },
+        {
+          "type": "custom",
+          "id": "signin_failure_burst",
+          "engine": "log_threshold",
+          "title": "Burst of failed sign-ins for one account",
+          "severity": "ERROR",
+          "filter": "protoPayload.methodName=\"google.login.LoginService.loginFailure\"",
+          "threshold": {
+            "count": 10,
+            "window_seconds": 600,
+            "group_by": "protoPayload.authenticationInfo.principalEmail"
+          },
+          "simulated": false
         }
       ],
       "telemetry": [
         {
           "log": "identity",
-          "method": "google.login.LoginService.loginFailure"
+          "method": "google.login.LoginService.loginFailure",
+          "reproducible": false,
+          "note": "Cloud Identity / Workspace sign-in audit log (shared to Cloud Logging). Produced by interactive sign-in attempts; no gcloud command can generate it, so the simulation cannot emit it."
         }
       ]
     },
@@ -1073,15 +1085,26 @@
       ],
       "detection": [
         {
-          "type": "scc",
-          "service": "Event Threat Detection",
-          "category": "Initial Access: Excessive Permission Denied Actions"
+          "type": "custom",
+          "id": "signin_failures_from_one_ip",
+          "engine": "log_threshold",
+          "title": "Failed sign-ins across accounts from one IP address",
+          "severity": "ERROR",
+          "filter": "protoPayload.methodName=\"google.login.LoginService.loginFailure\"",
+          "threshold": {
+            "count": 20,
+            "window_seconds": 600,
+            "group_by": "protoPayload.requestMetadata.callerIp"
+          },
+          "simulated": false
         }
       ],
       "telemetry": [
         {
           "log": "identity",
-          "method": "google.login.LoginService.loginFailure"
+          "method": "google.login.LoginService.loginFailure",
+          "reproducible": false,
+          "note": "Cloud Identity / Workspace sign-in audit log (shared to Cloud Logging). Produced by interactive sign-in attempts; no gcloud command can generate it, so the simulation cannot emit it."
         }
       ]
     },
@@ -1099,15 +1122,26 @@
       ],
       "detection": [
         {
-          "type": "scc",
-          "service": "Event Threat Detection",
-          "category": "Initial Access: Excessive Permission Denied Actions"
+          "type": "custom",
+          "id": "signin_failures_from_one_ip",
+          "engine": "log_threshold",
+          "title": "Failed sign-ins across accounts from one IP address",
+          "severity": "ERROR",
+          "filter": "protoPayload.methodName=\"google.login.LoginService.loginFailure\"",
+          "threshold": {
+            "count": 20,
+            "window_seconds": 600,
+            "group_by": "protoPayload.requestMetadata.callerIp"
+          },
+          "simulated": false
         }
       ],
       "telemetry": [
         {
           "log": "identity",
-          "method": "google.login.LoginService.loginFailure"
+          "method": "google.login.LoginService.loginFailure",
+          "reproducible": false,
+          "note": "Cloud Identity / Workspace sign-in audit log (shared to Cloud Logging). Produced by interactive sign-in attempts; no gcloud command can generate it, so the simulation cannot emit it."
         }
       ]
     },
@@ -1121,10 +1155,6 @@
         {
           "type": "vpc_service_controls",
           "description": "VPC Service Controls perimeter around the project"
-        },
-        {
-          "type": "org_policy",
-          "constraint": "constraints/storage.uniformBucketLevelAccess"
         }
       ],
       "detection": [
@@ -1610,10 +1640,6 @@
       "prevention": [
         {
           "type": "org_policy",
-          "constraint": "constraints/gcp.restrictNonCmekServices"
-        },
-        {
-          "type": "org_policy",
           "constraint": "constraints/gcp.restrictCmekCryptoKeyProjects"
         },
         {
@@ -1723,10 +1749,6 @@
       "script": "scripts/mappings/T1491_defacement.sh",
       "prevention": [
         {
-          "type": "org_policy",
-          "constraint": "constraints/storage.publicAccessPrevention"
-        },
-        {
           "type": "configuration",
           "description": "Object versioning on website buckets"
         }
@@ -1752,10 +1774,6 @@
       ],
       "script": "scripts/mappings/T1491_002_external_defacement.sh",
       "prevention": [
-        {
-          "type": "org_policy",
-          "constraint": "constraints/storage.publicAccessPrevention"
-        },
         {
           "type": "cloud_armor",
           "description": "Cloud Armor in front of public websites"
@@ -1785,10 +1803,6 @@
         {
           "type": "configuration",
           "description": "Quotas and budget alerts"
-        },
-        {
-          "type": "org_policy",
-          "constraint": "constraints/compute.trustedImageProjects"
         }
       ],
       "detection": [
@@ -1829,10 +1843,6 @@
         {
           "type": "configuration",
           "description": "Compute quotas and budget alerts"
-        },
-        {
-          "type": "org_policy",
-          "constraint": "constraints/compute.trustedImageProjects"
         }
       ],
       "detection": [
@@ -2133,12 +2143,7 @@
         "discovery"
       ],
       "script": "scripts/mappings/T1518_software_discovery.sh",
-      "prevention": [
-        {
-          "type": "org_policy",
-          "constraint": "constraints/gcp.restrictServiceUsage"
-        }
-      ],
+      "prevention": [],
       "detection": [
         {
           "type": "custom",
@@ -2240,10 +2245,6 @@
       ],
       "script": "scripts/mappings/T1526_cloud_service_discovery.sh",
       "prevention": [
-        {
-          "type": "org_policy",
-          "constraint": "constraints/gcp.restrictServiceUsage"
-        },
         {
           "type": "vpc_service_controls",
           "description": "VPC Service Controls perimeter around the project"
@@ -2481,10 +2482,6 @@
         {
           "type": "iam",
           "description": "Restrict pubsub.topics.setIamPolicy and storage notification management"
-        },
-        {
-          "type": "org_policy",
-          "constraint": "constraints/cloudfunctions.allowedIngressSettings"
         }
       ],
       "detection": [
@@ -2519,10 +2516,6 @@
         {
           "type": "iam",
           "description": "Avoid granting iam.serviceAccountUser / TokenCreator at project level"
-        },
-        {
-          "type": "org_policy",
-          "constraint": "constraints/iam.disableServiceAccountKeyCreation"
         }
       ],
       "detection": [
@@ -2812,10 +2805,6 @@
         {
           "type": "iam",
           "description": "Least-privilege secretmanager.versions.access; per-secret IAM"
-        },
-        {
-          "type": "org_policy",
-          "constraint": "constraints/gcp.restrictNonCmekServices"
         }
       ],
       "detection": [
@@ -3039,10 +3028,6 @@
       "script": "scripts/mappings/T1578_modify_cloud_compute_infrastructure.sh",
       "prevention": [
         {
-          "type": "org_policy",
-          "constraint": "constraints/gcp.resourceLocations"
-        },
-        {
           "type": "iam",
           "description": "Restrict compute.instances.* admin roles"
         }
@@ -3071,16 +3056,7 @@
         "defense-impairment"
       ],
       "script": "scripts/mappings/T1578_001_create_snapshot.sh",
-      "prevention": [
-        {
-          "type": "org_policy",
-          "constraint": "constraints/compute.storageResourceUseRestrictions"
-        },
-        {
-          "type": "org_policy",
-          "constraint": "constraints/gcp.resourceLocations"
-        }
-      ],
+      "prevention": [],
       "detection": [
         {
           "type": "scc",
@@ -3294,10 +3270,6 @@
       "script": "scripts/mappings/T1606_forge_web_credentials.sh",
       "prevention": [
         {
-          "type": "org_policy",
-          "constraint": "constraints/iam.allowServiceAccountCredentialLifetimeExtension"
-        },
-        {
           "type": "iam",
           "description": "Restrict iam.serviceAccounts.getOpenIdToken"
         }
@@ -3378,12 +3350,7 @@
         "discovery"
       ],
       "script": "scripts/mappings/T1614_system_location_discovery.sh",
-      "prevention": [
-        {
-          "type": "org_policy",
-          "constraint": "constraints/gcp.resourceLocations"
-        }
-      ],
+      "prevention": [],
       "detection": [
         {
           "type": "custom",
@@ -3417,10 +3384,6 @@
       ],
       "script": "scripts/mappings/T1619_cloud_storage_object_discovery.sh",
       "prevention": [
-        {
-          "type": "org_policy",
-          "constraint": "constraints/storage.uniformBucketLevelAccess"
-        },
         {
           "type": "org_policy",
           "constraint": "constraints/storage.publicAccessPrevention"
@@ -3524,10 +3487,6 @@
       "script": "scripts/mappings/T1651_cloud_administration_command.sh",
       "prevention": [
         {
-          "type": "org_policy",
-          "constraint": "constraints/compute.requireOsLogin"
-        },
-        {
           "type": "iam",
           "description": "Restrict compute.instances.setMetadata and OS Config patch/exec permissions"
         }
@@ -3560,10 +3519,6 @@
         {
           "type": "iam",
           "description": "Restrict logging.privateLogEntries.list / logging.sinks.*"
-        },
-        {
-          "type": "org_policy",
-          "constraint": "constraints/gcp.detailedAuditLoggingMode"
         }
       ],
       "detection": [
@@ -3665,10 +3620,6 @@
         {
           "type": "iam",
           "description": "Restrict cloudasset.feeds.* and securitycenter admin roles"
-        },
-        {
-          "type": "org_policy",
-          "constraint": "constraints/gcp.restrictServiceUsage"
         }
       ],
       "detection": [
@@ -3681,11 +3632,11 @@
       "telemetry": [
         {
           "log": "admin_activity",
-          "method": "gcloud.asset.feeds.delete"
+          "method": "google.cloud.asset.v1.AssetService.DeleteFeed"
         },
         {
           "log": "admin_activity",
-          "method": "gcloud.asset.feeds.update"
+          "method": "google.cloud.asset.v1.AssetService.UpdateFeed"
         }
       ]
     },
@@ -3698,7 +3649,7 @@
       "prevention": [
         {
           "type": "org_policy",
-          "constraint": "constraints/gcp.detailedAuditLoggingMode"
+          "constraint": "constraints/iam.disableAuditLoggingExemption"
         },
         {
           "type": "iam",

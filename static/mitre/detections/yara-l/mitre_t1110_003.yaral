@@ -5,7 +5,8 @@ rule mitre_t1110_003 {
     reference = "https://attack.mitre.org/techniques/T1110/003/"
     mitre_attack_tactic = "credential-access"
     mitre_attack_technique = "T1110.003"
-    severity = "High"
+    severity = "Informational"
+    purpose = "hunting"
     source = "static/mitre/gcp-coverage-manifest.json"
 
   events:

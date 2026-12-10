@@ -6,6 +6,7 @@ rule mitre_t1666_resource_hierarchy_move {
     mitre_attack_tactic = "defense-impairment"
     mitre_attack_technique = "T1666"
     severity = "Critical"
+    purpose = "alert"
     source = "static/mitre/gcp-coverage-manifest.json"
 
   events:

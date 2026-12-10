@@ -158,6 +158,9 @@ AUDIT_METHODS: Tuple[Tuple[str, str], ...] = (
     ("projects move", "MoveProject"),
     ("organizations add-iam-policy-binding", "SetIamPolicy"),
     ("logging read", "google.logging.v2.LoggingServiceV2.ListLogEntries"),
+    ("asset feeds delete", "google.cloud.asset.v1.AssetService.DeleteFeed"),
+    ("asset feeds update", "google.cloud.asset.v1.AssetService.UpdateFeed"),
+    ("asset feeds create", "google.cloud.asset.v1.AssetService.CreateFeed"),
     ("logging sinks delete", "google.logging.v2.ConfigServiceV2.DeleteSink"),
     ("logging sinks update", "google.logging.v2.ConfigServiceV2.UpdateSink"),
     ("logging sinks create", "google.logging.v2.ConfigServiceV2.CreateSink"),
@@ -232,7 +235,6 @@ AUDIT_METHODS: Tuple[Tuple[str, str], ...] = (
     ("access-context-manager levels update", "google.identity.accesscontextmanager.v1.AccessContextManager.UpdateAccessLevel"),
     ("access-context-manager levels list", "google.identity.accesscontextmanager.v1.AccessContextManager.ListAccessLevels"),
     ("access-context-manager policies list", "google.identity.accesscontextmanager.v1.AccessContextManager.ListAccessPolicies"),
-    ("auth activate-service-account", "google.login.LoginService.loginEvent"),
     ("iam service-accounts list", "google.iam.admin.v1.ListServiceAccounts"),
     ("iam service-accounts keys list", "google.iam.admin.v1.ListServiceAccountKeys"),
     ("iam roles list", "google.iam.admin.v1.ListRoles"),
@@ -671,15 +673,16 @@ class Simulator:
         if tool != "gcloud":
             return False
         p = ParsedCommand(args)
-        return p.kind in ("config", "components", "info", "topic") or (p.kind == "auth" and p.verb == "list")
+        # ``auth activate-service-account`` only reads a key file and stores
+        # credentials locally; a bad key fails before any API call.
+        return p.kind in ("config", "components", "info", "topic") or (
+            p.kind == "auth" and p.verb in ("list", "activate-service-account"))
 
     def write_audit(self, tool: str, args: Sequence[str], status: str,
                     resource: str = "") -> None:
         if not self.audit_log or self.is_local_only(tool, args):
             return
         method = self.audit_method(tool, args)
-        if method == "google.login.LoginService.loginEvent":
-            method = "google.login.LoginService." + ("loginSuccess" if status.startswith("SUCCESS") else "loginFailure")
         entry = {
             "timestamp": _now(),
             "tool": tool,
@@ -863,8 +866,8 @@ class Simulator:
         if cmd == "auth list":
             return render([{"account": self.account, "status": "ACTIVE"}], fmt or "value(account)", single=False)
         if cmd == "auth activate-service-account":
-            # Authenticating with a key: the simulator records this as the
-            # identity-provider login event the real attempt produces, and
+            # Activating a key is local (gcloud reads the file and stores the
+            # credential), so it leaves no audit log. The simulator still
             # rejects anything that is not a key minted by `keys create`.
             key_file = p.flag("key-file")
             if key_file and not Path(key_file).exists():

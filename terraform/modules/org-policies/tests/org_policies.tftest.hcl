@@ -5,12 +5,15 @@ variables {
   parent = "organizations/123456789012"
 }
 
+# Expected counts come from the generated baseline, not hard-coded numbers.
+# (A tftest file cannot declare locals, so the expression is repeated.)
+
 run "defaults_skip_input_and_optional_constraints" {
   command = plan
 
   assert {
-    condition     = length(output.applied_constraints) == 23
-    error_message = "expected 23 constraints applied by default, got ${length(output.applied_constraints)}"
+    condition     = length(output.applied_constraints) == length([for p in jsondecode(file("../../baseline/org-policies.json")) : p if p.input == null && !p.optional])
+    error_message = "every enforced, deny-all or defaulted constraint must apply by default; got ${length(output.applied_constraints)}"
   }
   assert {
     condition     = google_org_policy_policy.baseline["compute.requireOsLogin"].spec[0].rules[0].enforce == "TRUE"
@@ -49,7 +52,7 @@ run "inputs_overrides_optional_and_exclusions" {
     parent = "folders/1234567890"
     list_values = {
       "iam.allowedPolicyMemberDomains" = ["C0123abcd"]
-      "gcp.restrictNonCmekServices"    = ["storage.googleapis.com"]
+      "storage.retentionPolicySeconds" = ["2592000"]
       "compute.vmExternalIpAccess"     = ["projects/example-project/zones/us-east1-b/instances/bastion"]
       "run.allowedIngress"             = ["internal"]
     }
@@ -58,7 +61,7 @@ run "inputs_overrides_optional_and_exclusions" {
   }
 
   assert {
-    condition     = length(output.applied_constraints) == 23 + 2 + 1 - 1
+    condition     = length(output.applied_constraints) == length([for p in jsondecode(file("../../baseline/org-policies.json")) : p if p.input == null && !p.optional]) + 2 + 1 - 1
     error_message = "unexpected number of applied constraints: ${length(output.applied_constraints)}"
   }
   assert {
@@ -66,8 +69,8 @@ run "inputs_overrides_optional_and_exclusions" {
     error_message = "input allowed_values must come from list_values"
   }
   assert {
-    condition     = google_org_policy_policy.baseline["gcp.restrictNonCmekServices"].spec[0].rules[0].values[0].denied_values == tolist(["storage.googleapis.com"])
-    error_message = "input denied_values must come from list_values"
+    condition     = google_org_policy_policy.baseline["storage.retentionPolicySeconds"].spec[0].rules[0].values[0].allowed_values == tolist(["2592000"])
+    error_message = "a second input constraint must also come from list_values"
   }
   assert {
     condition     = google_org_policy_policy.baseline["compute.vmExternalIpAccess"].spec[0].rules[0].values[0].allowed_values == tolist(["projects/example-project/zones/us-east1-b/instances/bastion"])
@@ -115,4 +118,24 @@ run "rejects_bad_parent" {
   }
 
   expect_failures = [var.parent]
+}
+
+# The current baseline has no denied-values constraint, so the denied path
+# is exercised with a small fixture baseline.
+run "denied_values_input_and_default" {
+  command = plan
+
+  variables {
+    baseline_file = "tests/denied-baseline.json"
+    list_values   = { "gcp.restrictServiceUsage" = ["deploymentmanager.googleapis.com"] }
+  }
+
+  assert {
+    condition     = google_org_policy_policy.baseline["gcp.restrictServiceUsage"].spec[0].rules[0].values[0].denied_values == tolist(["deploymentmanager.googleapis.com"])
+    error_message = "input denied_values must come from list_values"
+  }
+  assert {
+    condition     = google_org_policy_policy.baseline["gcp.restrictNonCmekServices"].spec[0].rules[0].values[0].denied_values == tolist(["storage.googleapis.com"])
+    error_message = "default denied_values must be applied"
+  }
 }

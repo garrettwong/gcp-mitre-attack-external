@@ -6,6 +6,7 @@ rule mitre_t1082_compute_inventory_burst {
     mitre_attack_tactic = "discovery"
     mitre_attack_technique = "T1082"
     severity = "Medium"
+    purpose = "alert"
     source = "static/mitre/gcp-coverage-manifest.json"
 
   events:

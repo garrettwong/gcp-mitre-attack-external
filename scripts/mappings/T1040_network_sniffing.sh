@@ -3,7 +3,6 @@ source "$(dirname "$0")/../common.sh"
 # MITRE ATT&CK Active Simulation Script
 # Technique: T1040 - Network Sniffing
 # Tactics: credential-access, discovery
-# Platform: Google Cloud Platform (GCP)
 # 
 # Description:
 # Adversaries may passively sniff network traffic to capture information about an environment, 
@@ -87,6 +86,10 @@ sim_sleep 20
 
 # 2. Validation / Telemetry
 echo "[*] Phase 2: Validation - Checking Cloud Audit Logs for telemetry..."
+echo "[*] Detection: Security Command Center..."
+query_scc_findings
+echo "[*] Telemetry: Cloud Audit Log entries the detections match..."
+query_technique_telemetry
 # We look for SSH activity and SetMetadata events that might indicate the command execution
 # Note: Real-time detection of 'tcpdump' inside an SSH session usually requires OS-level logging (e.g., auditd) 
 # or specialized security agents (e.g., Container Threat Detection / Event Threat Detection).

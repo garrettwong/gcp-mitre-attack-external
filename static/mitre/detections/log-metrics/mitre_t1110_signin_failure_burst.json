@@ -1,0 +1,20 @@
+{
+  "name": "mitre_t1110_signin_failure_burst",
+  "description": "MITRE ATT&CK T1110 Brute Force: Burst of failed sign-ins for one account (credential-access)",
+  "filter": "protoPayload.methodName=\"google.login.LoginService.loginFailure\"",
+  "metricDescriptor": {
+    "metricKind": "DELTA",
+    "valueType": "INT64",
+    "unit": "1",
+    "labels": [
+      {
+        "key": "principal",
+        "valueType": "STRING",
+        "description": "Value of protoPayload.authenticationInfo.principalEmail"
+      }
+    ]
+  },
+  "labelExtractors": {
+    "principal": "EXTRACT(protoPayload.authenticationInfo.principalEmail)"
+  }
+}

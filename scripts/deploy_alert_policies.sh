@@ -23,6 +23,10 @@
 #                          resource names attached to every policy
 #   POLICY_DIR             optional directory of AlertPolicy JSON files
 #   METRIC_DIR             optional directory of LogMetric JSON files
+#   INCLUDE_HUNTING        true to also deploy the per-technique hunting
+#                          rules (cloud-monitoring-hunting/). They match
+#                          routine administration too, so they are off by
+#                          default.
 #
 # Pass rule names (for example mitre_t1098_004) to deploy a subset.
 
@@ -32,6 +36,8 @@ PROJECT_ID="${PROJECT_ID:-${PROJECT_SECURE:?set PROJECT_ID or PROJECT_SECURE}}"
 NOTIFICATION_CHANNELS="${NOTIFICATION_CHANNELS:-}"
 POLICY_DIR="${POLICY_DIR:-${PROJECT_ROOT}/static/mitre/detections/cloud-monitoring}"
 METRIC_DIR="${METRIC_DIR:-${PROJECT_ROOT}/static/mitre/detections/log-metrics}"
+HUNTING_DIR="${HUNTING_DIR:-${PROJECT_ROOT}/static/mitre/detections/cloud-monitoring-hunting}"
+INCLUDE_HUNTING="${INCLUDE_HUNTING:-false}"
 
 if [ ! -d "$POLICY_DIR" ]; then
     echo "ERROR: ${POLICY_DIR} does not exist; run 'make artifacts' first." >&2
@@ -41,10 +47,17 @@ fi
 if [ "$#" -gt 0 ]; then
     files=()
     for name in "$@"; do
-        files+=("${POLICY_DIR}/${name}.json")
+        if [ -f "${HUNTING_DIR}/${name}.json" ]; then
+            files+=("${HUNTING_DIR}/${name}.json")
+        else
+            files+=("${POLICY_DIR}/${name}.json")
+        fi
     done
 else
     files=("${POLICY_DIR}"/*.json)
+    if [ "$INCLUDE_HUNTING" = "true" ]; then
+        files+=("${HUNTING_DIR}"/*.json)
+    fi
 fi
 
 WORK_DIR="$(mktemp -d "${TMPDIR:-/tmp}/alert-policies.XXXXXX")"
