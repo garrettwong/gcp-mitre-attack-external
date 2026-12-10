@@ -59,6 +59,7 @@ graph TD
     *   `gcp-coverage-manifest.json`: **source of truth** mapping each technique to prevention / detection / telemetry and its simulation.
     *   `coverage-matrix.md`, `gcp-aggregate-layer.json` (ATT&CK Navigator), `gcp-detections.json`: generated with `make artifacts`.
     *   `detections/`: generated detection exports (Cloud Monitoring alert policies, Sigma, YARA-L 2.0, Splunk). See [Detections & alerting](#-detections--alerting).
+*   `terraform/`: the secure baseline as code (org policies, Data Access audit logs, VPC Service Controls, detections), generated from the manifest. See [Terraform](#-terraform-secure-baseline).
 *   `gcp-audit-logs/`: Sample audit logs for reference and training.
 *   `tests/`: pytest suite (570+ tests) run by CI on every commit.
 
@@ -77,6 +78,7 @@ gitleaks and checks that the sample audit logs are sanitized. Exceptions for dem
 python -m pip install -r requirements-dev.txt
 make test       # full suite with a 95% coverage gate (currently ~98.6%)
 make lint       # bash -n + shellcheck on every script
+make terraform-test  # terraform fmt / validate / test (mocked provider)
 ```
 
 The suite runs **every** technique simulation offline and checks that it
@@ -168,9 +170,27 @@ Splunk translations are well-formed. Field mappings for the non-Google back ends
 
 ---
 
+## 🏗️ Terraform secure baseline
+
+[`terraform/`](terraform/README.md) deploys the hardened side of the comparison: every Organization
+Policy the manifest relies on, Data Access audit logging (with an optional aggregated sink), a VPC
+Service Controls perimeter (dry-run by default), and all 128 detections as Cloud Monitoring alert
+policies. The modules read `terraform/baseline/*.json`, which `make artifacts` generates from the
+manifest, so adding a technique or detection to the manifest flows through to Terraform without
+any HCL changes.
+
+```bash
+cd terraform/examples/secure-org && cp terraform.tfvars.example terraform.tfvars
+terraform init && terraform plan
+make terraform-test   # offline: fmt, validate and `terraform test` with a mocked provider
+```
+
+---
+
 ## 📘 Detailed Guides
 
 *   [**Setup Guide**](GUIDE_SETUP.md): Detailed project and IAM configuration.
 *   [**Simulation Guide**](GUIDE_SIMULATION.md): How the simulator works and how to add new TTP simulations.
 *   [**Coverage Matrix**](static/mitre/coverage-matrix.md): Every technique with its GCP controls (generated).
+*   [**Terraform**](terraform/README.md): Deploying the secure baseline as code.
 *   [**Coverage Context**](static/mitre/coverage-summary.md): The 27% → 100% coverage narrative.

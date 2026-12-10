@@ -123,6 +123,6 @@ def repo_copy(tmp_path: Path) -> Path:
     """A throwaway copy of the repository (for scripts that write into the
     repo root, such as orchestrate.sh and cleanup.sh)."""
     dst = tmp_path / "repo"
-    shutil.copytree(ROOT, dst, ignore=shutil.ignore_patterns(".git", "logs", "__pycache__", ".pytest_cache",
+    shutil.copytree(ROOT, dst, ignore=shutil.ignore_patterns(".git", ".terraform", "logs", "__pycache__", ".pytest_cache",
                                                               "htmlcov", ".coverage*", "coverage.xml"))
     return dst

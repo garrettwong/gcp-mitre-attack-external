@@ -20,6 +20,8 @@ Sub-commands::
     detections        log-based alert definitions derived from telemetry
     export-detections every detection as Cloud Monitoring alert policies,
                       Sigma, YARA-L 2.0 and Splunk saved searches
+    terraform         data files (org policies, detections) read by the
+                      Terraform modules under terraform/
     verify-telemetry  run every simulation offline and confirm it emits the
                       telemetry the manifest promises
     scc-filter TID    SCC --filter expression for one technique (used by
@@ -433,6 +435,9 @@ def validate(manifest: Dict[str, Any], attack: Dict[str, Dict[str, Any]],
                 logging_filter.to_yaral(ast)
             except logging_filter.FilterError as exc:
                 errors.append(f"{rule['technique']}: detection filter: {exc}")
+
+    if not errors:
+        errors += validate_org_policy_baseline(manifest)
 
     mapped = {e.get("script") for e in techniques.values()}
     mapped |= {d.get("script") for d in manifest.get("deprecated", {}).values()}
@@ -964,6 +969,159 @@ def firing_rules(rules: Sequence[Dict[str, Any]], entries: Sequence[Dict[str, An
 
 
 # ---------------------------------------------------------------------------
+# Terraform baseline (data consumed by the modules under terraform/)
+# ---------------------------------------------------------------------------
+
+TERRAFORM_BASELINE_DIR = ROOT / "terraform" / "baseline"
+
+# How the secure baseline sets every Organization Policy constraint the
+# manifest uses as a preventive control.
+#   enforce          boolean constraint, enforced
+#   deny_all         list constraint, every value denied
+#   allowed_values / denied_values
+#                    list constraint with a safe default
+#   input            list constraint with no safe universal default: the
+#                    module applies it only when the caller supplies values
+#                    (``example`` shows the expected form)
+#   optional         disruptive enough that callers opt in explicitly
+ORG_POLICY_BASELINE: Dict[str, Dict[str, Any]] = {
+    "cloudfunctions.allowedIngressSettings": {"allowed_values": ["ALLOW_INTERNAL_ONLY", "ALLOW_INTERNAL_AND_GCLB"]},
+    "cloudfunctions.requireVPCConnector": {"enforce": True},
+    "compute.disableGlobalSerialPortAccess": {"enforce": True},
+    "compute.disableGuestAttributesAccess": {"enforce": True},
+    "compute.disableSerialPortAccess": {"enforce": True},
+    "compute.requireOsLogin": {"enforce": True},
+    "compute.requireShieldedVm": {"enforce": True},
+    "compute.storageResourceUseRestrictions": {"input": "allowed_values",
+                                               "example": ["under:organizations/ORGANIZATION_ID"]},
+    "compute.trustedImageProjects": {"allowed_values": ["projects/debian-cloud", "projects/cos-cloud",
+                                                       "projects/ubuntu-os-cloud", "projects/rocky-linux-cloud"]},
+    "compute.vmCanIpForward": {"deny_all": True},
+    "compute.vmExternalIpAccess": {"deny_all": True},
+    "gcp.detailedAuditLoggingMode": {"enforce": True},
+    "gcp.resourceLocations": {"input": "allowed_values", "example": ["in:us-locations"]},
+    "gcp.restrictCmekCryptoKeyProjects": {"input": "allowed_values", "example": ["under:projects/KMS_PROJECT_ID"]},
+    "gcp.restrictNonCmekServices": {"input": "denied_values",
+                                    "example": ["storage.googleapis.com", "bigquery.googleapis.com"]},
+    "gcp.restrictServiceUsage": {"input": "denied_values", "example": ["deploymentmanager.googleapis.com"]},
+    "iam.allowServiceAccountCredentialLifetimeExtension": {"deny_all": True},
+    "iam.allowedPolicyMemberDomains": {"input": "allowed_values", "example": ["C0123abcd"]},
+    "iam.automaticIamGrantsForDefaultServiceAccounts": {"enforce": True},
+    "iam.disableServiceAccountCreation": {"enforce": True, "optional": True},
+    "iam.disableServiceAccountKeyCreation": {"enforce": True},
+    "iam.disableServiceAccountKeyUpload": {"enforce": True},
+    "iam.serviceAccountKeyExpiryHours": {"allowed_values": ["24h"]},
+    "iam.workloadIdentityPoolAwsAccounts": {"deny_all": True},
+    "iam.workloadIdentityPoolProviders": {"input": "allowed_values",
+                                          "example": ["https://token.actions.githubusercontent.com"]},
+    "run.allowedIngress": {"allowed_values": ["internal", "internal-and-cloud-load-balancing"]},
+    "sql.restrictAuthorizedNetworks": {"enforce": True},
+    "sql.restrictPublicIp": {"enforce": True},
+    "storage.publicAccessPrevention": {"enforce": True},
+    "storage.retentionPolicySeconds": {"input": "allowed_values", "example": ["2592000"]},
+    "storage.softDeletePolicySeconds": {"allowed_values": ["604800", "2592000", "7776000"]},
+    "storage.uniformBucketLevelAccess": {"enforce": True},
+}
+ORG_POLICY_SPEC_KEYS = frozenset({"enforce", "deny_all", "allowed_values", "denied_values", "input",
+                                  "example", "optional"})
+
+
+def manifest_constraints(manifest: Dict[str, Any]) -> Dict[str, List[str]]:
+    """Organization Policy constraint -> techniques it prevents."""
+    out: Dict[str, List[str]] = {}
+    for tid, e in sorted(manifest["techniques"].items(), key=lambda kv: tid_sort_key(kv[0])):
+        for p in e["prevention"]:
+            if p["type"] == "org_policy":
+                out.setdefault(p["constraint"].replace("constraints/", "", 1), []).append(tid)
+    return out
+
+
+def validate_org_policy_baseline(manifest: Dict[str, Any],
+                                 baseline: Optional[Dict[str, Dict[str, Any]]] = None) -> List[str]:
+    baseline = ORG_POLICY_BASELINE if baseline is None else baseline
+    errors = []
+    used = manifest_constraints(manifest)
+    for c in sorted(set(used) - set(baseline)):
+        errors.append(f"constraints/{c}: used by {', '.join(used[c])} but has no Terraform baseline setting")
+    for c in sorted(set(baseline) - set(used)):
+        errors.append(f"constraints/{c}: Terraform baseline setting for a constraint the manifest does not use")
+    for c, spec in sorted(baseline.items()):
+        extra = set(spec) - ORG_POLICY_SPEC_KEYS
+        if extra:
+            errors.append(f"constraints/{c}: unknown baseline keys {sorted(extra)}")
+        modes = [k for k in ("enforce", "deny_all", "allowed_values", "denied_values", "input") if k in spec]
+        if len(modes) != 1:
+            errors.append(f"constraints/{c}: baseline needs exactly one of enforce / deny_all / "
+                          f"allowed_values / denied_values / input, got {modes}")
+        if "input" in spec and (spec["input"] not in ("allowed_values", "denied_values") or not spec.get("example")):
+            errors.append(f"constraints/{c}: input must be allowed_values or denied_values, with an example")
+        for k in ("allowed_values", "denied_values"):
+            if k in spec and (not spec[k] or not all(isinstance(v, str) and v for v in spec[k])):
+                errors.append(f"constraints/{c}: {k} must be a non-empty list of strings")
+    return errors
+
+
+def render_org_policy_baseline(manifest: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """One uniformly shaped record per constraint (Terraform-friendly)."""
+    used = manifest_constraints(manifest)
+    out = []
+    for c in sorted(used):
+        spec = ORG_POLICY_BASELINE[c]
+        out.append({
+            "constraint": c,
+            "kind": "boolean" if "enforce" in spec else "list",
+            "enforce": bool(spec.get("enforce", False)),
+            "deny_all": bool(spec.get("deny_all", False)),
+            "allowed_values": spec.get("allowed_values"),
+            "denied_values": spec.get("denied_values"),
+            "input": spec.get("input"),
+            "example": spec.get("example"),
+            "optional": bool(spec.get("optional", False)),
+            "techniques": used[c],
+        })
+    return out
+
+
+def render_terraform_detections(rules: Sequence[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Detections flattened for google_logging_metric and
+    google_monitoring_alert_policy (same content as the Cloud Monitoring
+    exports)."""
+    out = []
+    for r in rules:
+        policy = render_alert_policy(r)
+        cond = policy["conditions"][0]
+        rec: Dict[str, Any] = {
+            "name": r["name"],
+            "technique": r["technique"],
+            "display_name": policy["displayName"],
+            "description": r["description"],
+            "documentation": policy["documentation"]["content"],
+            "severity": r["severity"],
+            "kind": r["kind"],
+            "condition_name": cond["displayName"],
+            "filter": r["filter"],
+            "label_extractors": cond.get("conditionMatchedLog", {}).get("labelExtractors"),
+            "promql": None,
+            "metric_label": None,
+            "metric_label_extractor": None,
+        }
+        if r["kind"] == "log_threshold":
+            metric = render_log_metric(r)
+            label = metric["metricDescriptor"]["labels"][0]["key"]
+            rec.update(promql=promql_query(r), metric_label=label,
+                       metric_label_extractor=metric["labelExtractors"][label])
+        out.append(rec)
+    return out
+
+
+def render_terraform_baseline(manifest: Dict[str, Any]) -> Dict[str, str]:
+    return {
+        "org-policies.json": json.dumps(render_org_policy_baseline(manifest), indent=2) + "\n",
+        "detections.json": json.dumps(render_terraform_detections(detection_rules(manifest)), indent=2) + "\n",
+    }
+
+
+# ---------------------------------------------------------------------------
 # Telemetry verification (runs the simulations)
 # ---------------------------------------------------------------------------
 
@@ -1035,6 +1193,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     dp.add_argument("-o", "--output", type=Path)
     xp = sub.add_parser("export-detections")
     xp.add_argument("-o", "--output", type=Path, default=DETECTIONS_DIR)
+    tp = sub.add_parser("terraform")
+    tp.add_argument("-o", "--output", type=Path, default=TERRAFORM_BASELINE_DIR)
     vp = sub.add_parser("verify-telemetry")
     vp.add_argument("techniques", nargs="*")
     sp = sub.add_parser("scc-filter")
@@ -1073,6 +1233,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     if args.cmd == "export-detections":
         written = write_detection_exports(detection_rules(manifest), args.output)
         print(f"wrote {len(written)} detection files under {args.output}", file=sys.stderr)
+        return 0
+    if args.cmd == "terraform":
+        args.output.mkdir(parents=True, exist_ok=True)
+        for name, text in render_terraform_baseline(manifest).items():
+            (args.output / name).write_text(text)
+        print(f"wrote Terraform baseline data under {args.output}", file=sys.stderr)
         return 0
     if args.cmd == "verify-telemetry":
         errors = verify_telemetry(manifest, args.techniques or None)
