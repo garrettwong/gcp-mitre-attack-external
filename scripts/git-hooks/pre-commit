@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# pre-commit: scan staged changes and the full git history for secrets and
+# real Google Cloud identifiers. Installed by `make install-hooks`.
+# Skip once with `git commit --no-verify` (CI still scans).
+exec "$(git rev-parse --show-toplevel)/scripts/secret-scan.sh" --all

@@ -19,6 +19,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # full history for --history
 
       - uses: actions/setup-python@v5
         with:
@@ -32,11 +34,18 @@ jobs:
       - name: Check sample audit logs are sanitized
         run: python scripts/sanitize_audit_logs.py --check
 
+      - name: Scan every file version in git history
+        # Values already public in history are baselined (as hashes) in
+        # .github/sensitive-data-history-baseline.json; anything new fails.
+        run: python scripts/scan_sensitive_data.py --history
+
   gitleaks:
     name: gitleaks secret scan
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # full history for the git scan
 
       - name: Install gitleaks (pinned, checksum-verified)
         run: |
@@ -50,6 +59,8 @@ jobs:
           gitleaks version
 
       - name: Scan the working tree
-        # Scans the current tree (what is being merged). Values in older
-        # commits are not re-scanned here.
+        # The current tree; the next step covers every commit.
         run: gitleaks dir . --config .gitleaks.toml --redact --no-banner --exit-code 1 --verbose
+
+      - name: Scan the full git history
+        run: gitleaks git . --log-opts=--all --config .gitleaks.toml --redact --no-banner --exit-code 1 --verbose

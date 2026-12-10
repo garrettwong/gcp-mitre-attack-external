@@ -1,0 +1,19 @@
+{
+  "_comment": [
+    "SHA-256 of '<rule>:<value>' for sensitive values that are already in this repository's",
+    "public git history. Deleting them from new commits cannot un-publish them, so the history",
+    "scan (scripts/scan_sensitive_data.py --history) accepts these and fails on anything new.",
+    "Regenerate with: scripts/scan_sensitive_data.py --history --update-baseline"
+  ],
+  "sha256": [
+    "09d516dd4b3b9bc07956d238f63971dc0c1f11060bcebfd3627aec49ef2713ea",
+    "492cc39d95965f30b8e478e4d9ca0e95fbb288fe93ab6eef3429d97a96d9531f",
+    "577444631256b617c0156c291f626ab243c320e26f895ed4f4482d95acd42506",
+    "5fa6953c5240b0c4df33454dd25bf54463cdc63bc4ce0c73ffe4db78ad907635",
+    "a7c7c53627e53076844fe93ae476fbd4cc5b6ea3098524c507c05b92f5aca710",
+    "c80329f727068be5aa6f59b3c8c81864965a65abad5efd6f366ee74a3c01093c",
+    "cc2053c20dddf93a20ca9ede21d9385b1e05dfcbd84588140bef63d29ccb2faf",
+    "e0bbf4476cbdf0ce6a9f02289ed3be33a25cf7bc7a1bea06e6f7115ced4c3884",
+    "e73cfb6ec7576ca8d3b5f28bfdb0ee2ae072a236a859fc41f511e4bfe52d359e"
+  ]
+}
