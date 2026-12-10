@@ -1,7 +1,7 @@
 PYTHON ?= python3
 SHELL_SCRIPTS := $(shell git ls-files '*.sh' 2>/dev/null || find . -name '*.sh' -not -path './.git/*')
 
-.PHONY: help scan test lint validate verify-telemetry artifacts simulate dashboard clean
+.PHONY: help scan test lint validate verify-telemetry artifacts terraform-test simulate dashboard clean
 
 help:
 	@echo "make scan              secrets / real GCP identifier scan (CI prerequisite)"
@@ -10,7 +10,9 @@ help:
 	@echo "make validate          validate the ATT&CK coverage manifest"
 	@echo "make verify-telemetry  run every simulation; check its telemetry and that its detection fires"
 	@echo "make artifacts         regenerate the coverage matrix, Navigator layer and detections"
-	@echo "                       (alert policies, Sigma, YARA-L, Splunk under static/mitre/detections/)"
+	@echo "                       (alert policies, Sigma, YARA-L, Splunk under static/mitre/detections/,"
+	@echo "                       Terraform data under terraform/baseline/)"
+	@echo "make terraform-test    terraform fmt/validate/test (mocked provider) for every module"
 	@echo "make simulate          run orchestrate.sh in simulation mode"
 	@echo "make dashboard         render visual_results.svg / summary.json from logs/"
 
@@ -39,6 +41,18 @@ artifacts:
 	$(PYTHON) scripts/mitre_coverage.py detections --format gcloud -o scripts/create_detections.sh
 	chmod +x scripts/create_detections.sh
 	$(PYTHON) scripts/mitre_coverage.py export-detections -o static/mitre/detections
+	$(PYTHON) scripts/mitre_coverage.py terraform -o terraform/baseline
+
+TERRAFORM_DIRS := $(sort $(dir $(wildcard terraform/modules/*/main.tf terraform/examples/*/main.tf)))
+
+terraform-test:
+	terraform fmt -recursive -check terraform
+	@for d in $(TERRAFORM_DIRS); do \
+		echo "== $$d"; \
+		terraform -chdir=$$d init -backend=false -input=false >/dev/null && \
+		terraform -chdir=$$d validate && \
+		terraform -chdir=$$d test || exit 1; \
+	done
 
 simulate:
 	FORCE_SIMULATE=true ./orchestrate.sh

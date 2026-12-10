@@ -1,0 +1,21 @@
+# Copy to terraform.tfvars and replace the placeholders.
+org_id                = "123456789012"
+monitoring_project_id = "my-security-project"
+
+# Pilot on a folder before applying to the whole organization.
+# policy_parent = "folders/123456789012"
+
+notification_channels = [
+  # "projects/my-security-project/notificationChannels/1234567890",
+]
+
+org_policy_values = {
+  "iam.allowedPolicyMemberDomains" = ["C0xxxxxxx"]       # your Cloud Identity customer ID
+  "gcp.resourceLocations"          = ["in:us-locations"] # where resources may be created
+}
+
+# log_sink_destination = "logging.googleapis.com/projects/my-security-project/locations/global/buckets/security"
+
+# access_policy             = "123456789012"
+# perimeter_project_numbers = ["123456789012"]
+# enforce_perimeter         = false

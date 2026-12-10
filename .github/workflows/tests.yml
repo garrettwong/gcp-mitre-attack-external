@@ -30,6 +30,24 @@ jobs:
       - name: bash -n and shellcheck (errors)
         run: make lint
 
+  terraform:
+    name: Terraform ${{ matrix.terraform-version }} (fmt, validate, test)
+    needs: sensitive-data
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Oldest supported (required_version >= 1.7: mock providers) and newest.
+        terraform-version: ["1.7.5", "latest"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ matrix.terraform-version }}
+          terraform_wrapper: false
+      - name: terraform fmt / validate / test (mocked google provider, no credentials)
+        run: make terraform-test
+
   test:
     name: Test (Python ${{ matrix.python-version }})
     needs: sensitive-data

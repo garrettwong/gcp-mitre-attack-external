@@ -21,3 +21,10 @@ gcp.*.json
 
 # OS
 .DS_Store
+
+# Terraform
+.terraform/
+.terraform.lock.hcl
+*.tfstate
+*.tfstate.*
+terraform.tfvars
